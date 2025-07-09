@@ -1,0 +1,200 @@
+import React, { useState } from "react";
+import {
+  ColumnDef,
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+  getPaginationRowModel,
+  SortingState,
+  getSortedRowModel,
+  ColumnFiltersState,
+  getFilteredRowModel,
+} from "@tanstack/react-table";
+
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { FaAngleUp, FaAngleDown } from "react-icons/fa6";
+import { SiMicrosoftexcel } from "react-icons/si";
+import * as XLSX from "xlsx";
+import { format } from "date-fns";
+import { Prospect } from "../../../types/prospects";
+import SearchBar from "../SearchBar";
+
+interface DataTableProps<TData, TValue> {
+  columns: ColumnDef<TData, TValue>[];
+  data: TData[];
+}
+
+export function DataTable<TData extends Prospect, TValue>({
+  columns,
+  data,
+  onRowClick,
+}: DataTableProps<TData, TValue> & { onRowClick: (customer: TData) => void }) {
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [rowSelection, setRowSelection] = useState({});
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+
+  const table = useReactTable({
+    data,
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    onSortingChange: setSorting,
+    getSortedRowModel: getSortedRowModel(),
+    onRowSelectionChange: setRowSelection,
+    onColumnFiltersChange: setColumnFilters,
+    getFilteredRowModel: getFilteredRowModel(),
+    state: {
+      sorting,
+      rowSelection,
+      columnFilters,
+    },
+  });
+
+  const downloadExcel = () => {
+    const filteredRows = table.getFilteredRowModel().rows;
+
+    const ws = XLSX.utils.aoa_to_sheet([
+      ["Prospects"],
+      [`Generated on: ${format(new Date(), "dd MMMM yyyy")}`],
+      [],
+      ["Name", "Phone Number", "Email", "Address"],
+    ]);
+
+    XLSX.utils.sheet_add_json(
+      ws,
+      filteredRows.map((row) => {
+        const item = row.original as TData;
+        return {
+          Name: format(new Date(item.createdAt || ""), "MMM dd, yyyy, h:mm a"),
+          "Phone Number": item.phoneNumber,
+          Email: item.email,
+          Address: `${item.address.english} ${item.address.chinese && item.address.chinese.trim() !== "" && `(${item.address.chinese})`}`,
+        };
+      }),
+      { origin: "A4" }
+    );
+    const columnWidths = [{ wch: 30 }, { wch: 15 }, { wch: 30 }, { wch: 50 }];
+    ws["!cols"] = columnWidths;
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Prospects");
+
+    XLSX.writeFile(wb, `prospects_${format(new Date(), "dd-MM-yyyy")}.xlsx`);
+  };
+
+  return (
+    <div>
+      <div className="flex justify-between py-4">
+        <SearchBar
+          placeholder="Filter prospects..."
+          onChange={(event) => {
+            const value = event.target.value.toLowerCase();
+            setColumnFilters([
+              { id: "name", value: value },
+              { id: "email", value: value },
+            ]);
+          }}
+        />
+        <div>
+          <Button
+            onClick={downloadExcel}
+            variant="outline"
+            className="w-full bg-opacity-0"
+          >
+            <SiMicrosoftexcel className="text-lg" />
+            <p className="ml-2">Export</p>
+          </Button>
+        </div>
+      </div>
+      <div className="rounded-md border">
+        <Table>
+          <TableHeader>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map((header) => {
+                  return (
+                    <TableHead
+                      key={header.id}
+                      className="cursor-pointer"
+                      onClick={header.column.getToggleSortingHandler()}
+                    >
+                      {header.isPlaceholder ? null : (
+                        <div className="flex items-center">
+                          {flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}
+                          {{
+                            asc: <FaAngleUp className="ml-1" />,
+                            desc: <FaAngleDown className="ml-1" />,
+                          }[header.column.getIsSorted() as string] ?? null}
+                        </div>
+                      )}
+                    </TableHead>
+                  );
+                })}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody>
+            {table.getRowModel().rows?.length ? (
+              table.getRowModel().rows.map((row) => (
+                <TableRow
+                  key={row.id}
+                  data-state={row.getIsSelected() && "selected"}
+                  className="cursor-pointer"
+                  onClick={() => onRowClick(row.original)} // Call onRowClick with the row data
+                >
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell key={cell.id}>
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center"
+                >
+                  No results.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+      <div className="flex items-center justify-end space-x-2 py-4">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => table.previousPage()}
+          disabled={!table.getCanPreviousPage()}
+        >
+          Previous
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => table.nextPage()}
+          disabled={!table.getCanNextPage()}
+        >
+          Next
+        </Button>
+      </div>
+    </div>
+  );
+}

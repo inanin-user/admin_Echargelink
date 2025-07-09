@@ -1,0 +1,30 @@
+export interface Employee {
+  _id?: string;
+  firstName: string;
+  lastName: string;
+  role: string;
+  email: string;
+  staffType: string;
+  phoneNumber: string;
+  address: string;
+  salary: number | null;
+  allowance: number | null;
+  annualLeave: number | null;
+  compensation: number | null;
+  hourlyRate: number | null;
+  hoursWorked: number | null;
+  bonus: number | null;
+  duration: number | null;
+  emergencyName: string;
+  emergencyNumber: string;
+  emergencyRelationship: string;
+  mailingAddress: string;
+  emergencyName2: string;
+  emergencyNumber2: string;
+  emergencyRelationship2: string;
+  employeeStatus: string;
+  sickLeave: number | null;
+  hkid: string;
+  startDate: Date | null;
+  endDate: Date | null;
+}
