@@ -51,7 +51,7 @@ const MobileNav = () => {
           setCompanyName(data.companyName);
 
           if (data.companyImage) {
-            setCompanyLogo(`/uploads/company/${data.companyImage}`);
+            setCompanyLogo(`${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/uploads/company/${data.companyImage}`);
           }
         }
       } catch (error) {

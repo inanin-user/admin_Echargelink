@@ -48,7 +48,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
           <div className="flex h-16 items-center justify-between p-5 sm:p-8 md:hidden shadow-[8px_10px_16px_0_rgba(117,134,148,0.05)] bg-black text-white">
             {settings.companyImage && (
               <Image
-                src={`/uploads/company/${settings.companyImage}`}
+                src={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/uploads/company/${settings.companyImage}`}
                 alt="menu"
                 width={30}
                 height={30}
