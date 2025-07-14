@@ -49,6 +49,14 @@ const PaymentMethodComponent = ({
             <SelectItem value="paypal">Paypal</SelectItem>
             <SelectItem value="stripe">Stripe</SelectItem>
             <SelectItem value="other">Other</SelectItem>
+            <SelectItem value="ALI_QR">Alipay QR (支付宝主扫)</SelectItem>
+            <SelectItem value="WX_QR">WeChat Pay QR (微信主扫)</SelectItem>
+            <SelectItem value="YSF_QR">UnionPay QR (云闪付主扫)</SelectItem>
+            <SelectItem value="UP_OP">
+              UnionPay Online (银联在线支付)
+            </SelectItem>
+            <SelectItem value="ALI_H5">Alipay H5 (支付宝H5)</SelectItem>
+            <SelectItem value="WX_H5">WeChat Pay H5 (微信H5)</SelectItem>
           </SelectContent>
         </Select>
         {otherInput && (
