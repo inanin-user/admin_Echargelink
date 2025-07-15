@@ -1,19 +1,12 @@
 import { NextResponse } from "next/server";
 import { connectMongoDB } from "../../../lib/mongodb";
 import Customers from "../../../models/customers";
-import { getSession } from "@/lib/session";
-import BackendUser from "@/models/BackendUser";
-import path from 'path'
 
 export async function GET(req) {
   await connectMongoDB();
-  const session = await getSession();
-  const currentUser = await BackendUser.findById(
-    session.user ? session.user.id : ""
-  );
 
   try {
-    const customers = await Customers.find({ client: currentUser.client });
+    const customers = await Customers.find({ client: "Alalba" });
 
     return NextResponse.json(
       { message: "Fetched Customers", customers },
@@ -53,15 +46,11 @@ export async function DELETE(req) {
 export async function POST(req) {
   try {
     await connectMongoDB();
-    const session = await getSession();
-    const currentUser = await BackendUser.findById(
-      session.user ? session.user.id : ""
-    );
     const user = await req.json();
 
     const findIfExist = await Customers.find({
       email: user.email,
-      client: currentUser.client,
+      client: "Alalba",
     });
     console.log(findIfExist);
 
@@ -104,12 +93,12 @@ export async function POST(req) {
       },
       phoneNumber: user.phoneNumber,
       additionalContact: user.additionalContact,
-      client: currentUser.client,
-      customerImage: user.tempImageFileName || null
+      client: "Alalba",
+      customerImage: user.tempImageFileName || null,
     };
 
     const newCustomer = await Customers.create(importUser);
-    
+
     return NextResponse.json(
       { message: "Customer created", customer: newCustomer },
       { status: 201 }

@@ -1,17 +1,11 @@
 import Categories from "../../../models/categories";
 import { connectMongoDB } from "../../../lib/mongodb";
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/session";
-import BackendUser from "@/models/BackendUser";
 
 export async function GET() {
   try {
     await connectMongoDB();
-    const session = await getSession();
-    const currentUser = await BackendUser.findById(
-      session.user ? session.user.id : ""
-    );
-    const categories = await Categories.find({ client: currentUser.client });
+    const categories = await Categories.find({ client: "Alalba" });
 
     return NextResponse.json(
       { message: "Fetched Categories", categories },

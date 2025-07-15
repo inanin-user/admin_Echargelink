@@ -5,11 +5,10 @@ import Client from "@/models/client";
 import React from "react";
 
 const page = async () => {
-  const currentUser = await getCurrentUser();
+  // const currentUser = await getCurrentUser();
   await connectMongoDB();
 
-  const client = await Client.findOne({ name: currentUser.client });
-  return <InventoryComponent useWarehouseInventory={client.useWarehouseInventory}/>;
+  return <InventoryComponent useWarehouseInventory={false} />;
 };
 
 export default page;

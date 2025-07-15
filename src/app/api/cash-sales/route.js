@@ -1,15 +1,12 @@
 import Orders from "../../../models/orders";
 import { connectMongoDB } from "../../../lib/mongodb";
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "../../../lib/getCurrentUser";
 
 export async function GET() {
   try {
-    const currentUser = await getCurrentUser();
-
     await connectMongoDB();
     const orders = await Orders.find({
-      client: currentUser.client,
+      client: "Alalba",
       paymentMethod: "cash",
     }).sort({
       createdAt: -1,

@@ -1,18 +1,12 @@
 import { NextResponse } from "next/server";
 import { connectMongoDB } from "../../../lib/mongodb";
 import Suppliers from "../../../models/suppliers";
-import { getSession } from "../../../lib/session";
-import BackendUser from "../../../models/BackendUser";
 
 export async function GET(req) {
   await connectMongoDB();
-  const session = await getSession();
-  const currentUser = await BackendUser.findById(
-    session.user ? session.user.id : ""
-  );
 
   try {
-    const suppliers = await Suppliers.find({ client: currentUser.client });
+    const suppliers = await Suppliers.find({ client: "Alalba" });
 
     return NextResponse.json(
       { message: "Fetched Suppliers", suppliers },
@@ -52,15 +46,11 @@ export async function DELETE(req) {
 export async function POST(req) {
   try {
     await connectMongoDB();
-    const session = await getSession();
-    const currentUser = await BackendUser.findById(
-      session.user ? session.user.id : ""
-    );
     const user = await req.json();
 
     const findIfExist = await Suppliers.find({
       email: user.email,
-      client: currentUser.client,
+      client: "Alalba",
     });
     console.log(findIfExist);
 
@@ -102,7 +92,7 @@ export async function POST(req) {
         chinese: user.address.chinese,
       },
       phoneNumber: user.phoneNumber,
-      client: currentUser.client,
+      client: "Alalba",
       additionalContact: user.additionalContact,
     };
 

@@ -3,15 +3,12 @@ import Product from "@/models/products";
 import { connectMongoDB } from "../../../lib/mongodb";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "../../../lib/getCurrentUser";
-import Client from "../../../models/client";
-import Log from '../../../models/Log';
+import Log from "../../../models/Log";
 
 export async function GET() {
   try {
-    const currentUser = await getCurrentUser();
-
     await connectMongoDB();
-    const orders = await Orders.find({ client: currentUser.client }).sort({
+    const orders = await Orders.find({ client: "Alalba" }).sort({
       createdAt: -1,
     });
 
@@ -33,12 +30,11 @@ export async function POST(req) {
     const { products } = data;
     await connectMongoDB();
     const currentUser = await getCurrentUser();
-    const client = await Client.findOne({ name: currentUser.client });
-    const useWarehouseInventory = client.useWarehouseInventory;
+    const useWarehouseInventory = false;
 
     for (const product of products) {
       if (product.itemType !== "product") {
-        continue
+        continue;
       }
       if (product.manageVariants) {
         const productInDB = await Product.findOne({
@@ -185,7 +181,7 @@ export async function POST(req) {
     }
 
     const highestOrder = await Orders.aggregate([
-      { $match: { client: currentUser.client } },
+      { $match: { client: "Alalba" } },
       { $group: { _id: null, maxOrderNumber: { $max: "$orderNumber" } } },
     ]);
 
@@ -206,15 +202,15 @@ export async function POST(req) {
           createdAt: new Date(),
         },
       ],
-      client: currentUser.client,
+      client: "Alalba",
     });
 
     await Log.create({
       title: `Order #${orderNumber} is created`,
-      page: 'Orders',
+      page: "Orders",
       username: currentUser.username,
-      client: currentUser.client
-    })
+      client: "Alalba",
+    });
 
     return NextResponse.json(
       {
@@ -252,8 +248,7 @@ export async function PATCH(req) {
     }
 
     const currentUser = await getCurrentUser();
-    const client = await Client.findOne({ name: currentUser.client });
-    const useWarehouseInventory = client.useWarehouseInventory;
+    const useWarehouseInventory = false;
 
     // Update order and product inventory
     for (const product of editProducts) {
@@ -629,10 +624,10 @@ export async function PATCH(req) {
 
     await Log.create({
       title: `Order #${order.orderNumber} is edited`,
-      page: 'Orders',
+      page: "Orders",
       username: currentUser.username,
-      client: currentUser.client
-    })
+      client: "Alalba",
+    });
 
     return NextResponse.json(
       { message: "Order updated successfully" },

@@ -7,13 +7,10 @@ import Product from "../../../models/products";
 
 export async function GET(req) {
   try {
-    const currentUser = await getCurrentUser();
     await connectMongoDB();
-    const stockTake = await StockTake.find({ client: currentUser.client }).sort(
-      {
-        createdAt: -1,
-      }
-    );
+    const stockTake = await StockTake.find({ client: "Alalba" }).sort({
+      createdAt: -1,
+    });
     return NextResponse.json(
       { message: "Fetched stock take", stockTake },
       { status: 200 }
@@ -30,8 +27,7 @@ export async function POST(req) {
   try {
     await connectMongoDB();
     const currentUser = await getCurrentUser();
-    const client = await Client.findOne({ name: currentUser.client });
-    const useWarehouseInventory = client.useWarehouseInventory;
+    const useWarehouseInventory = false;
 
     const { item: product } = await req.json();
 
