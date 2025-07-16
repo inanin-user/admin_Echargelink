@@ -76,7 +76,7 @@ export async function PATCH(request, { params }) {
       const updatedImages = await Promise.all(updateData.images.map(async (imageName) => {
         if (imageName.startsWith('temp_')) {
           // This is a new image, finalize it
-          const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/products/images`, {
+          const response = await fetch(`${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/products/images`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -113,7 +113,7 @@ export async function PATCH(request, { params }) {
       title: `Product "${updatedProduct.title}" is edited`,
       page: "Product",
       username: currentUser.username,
-      client: currentUser.client
+      client: 'Alalba'
     });
 
     return NextResponse.json({

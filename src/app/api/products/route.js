@@ -4,7 +4,6 @@ import Product from "../../../models/products";
 import Log from "../../../models/Log";
 import Categories from "../../../models/categories";
 import { getCurrentUser } from "@/lib/getCurrentUser";
-import BackendUser from "@/models/BackendUser";
 
 export async function POST(req) {
   try {
@@ -111,7 +110,7 @@ export async function DELETE(req) {
       title: `${result.deletedCount} product(s) deleted`,
       page: "Product",
       username: currentUser.username,
-      client: currentUser.client
+      client: 'Alalba'
     });
 
     return NextResponse.json(

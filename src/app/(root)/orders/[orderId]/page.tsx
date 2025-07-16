@@ -27,16 +27,9 @@ const page = async ({ params }: { params: Params }) => {
   if (!order) {
     redirect("/orders");
   }
-  const currentUser = await getCurrentUser();
-  const client = await Client.findOne({ name: currentUser.client });
 
   // console.log(order);
-  return (
-    <OrderDetailComponent
-      order={order}
-      useWarehouseInventory={client.useWarehouseInventory}
-    />
-  );
+  return <OrderDetailComponent order={order} useWarehouseInventory={false} />;
 };
 
 export default page;

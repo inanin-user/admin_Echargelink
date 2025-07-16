@@ -116,6 +116,7 @@ const OrderDetailComponent = ({
     appendix,
     void: orderVoid,
     voidRemark,
+    transactionId,
   } = order;
 
   const router = useRouter();
@@ -228,9 +229,9 @@ const OrderDetailComponent = ({
         ...(delivery.rate > 0
           ? [["Delivery:", `$${delivery.rate.toFixed(2)}`]]
           : []),
-          ...(discount.value > 0  // Add spread operator here
-            ? [["Discount:", `$${discount.value.toFixed(2)}`]]
-            : []),
+        ...(discount.value > 0 // Add spread operator here
+          ? [["Discount:", `$${discount.value.toFixed(2)}`]]
+          : []),
         ["Total Amount:", `$${total.toFixed(2)}`],
       ],
       styles: {
@@ -453,6 +454,9 @@ const OrderDetailComponent = ({
               <p className="text-xs">
                 {paymentMethod.charAt(0).toUpperCase() + paymentMethod.slice(1)}
               </p>
+              {transactionId && (
+                <p className="text-xs">Transaction ID: {transactionId}</p>
+              )}
             </div>
           </div>
         </div>
@@ -480,7 +484,11 @@ const OrderDetailComponent = ({
                 <div className="flex gap-4">
                   <div>
                     <Image
-                      src={image ? `${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/uploads/${image}` : "/product.png"}
+                      src={
+                        image
+                          ? `${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/uploads/${image}`
+                          : "/product.png"
+                      }
                       alt="product"
                       height={40}
                       width={40}

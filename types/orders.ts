@@ -126,4 +126,5 @@ export interface Order {
   appendix?: string
   void?: boolean
   voidRemark?: string
+  transactionId?: string
 }

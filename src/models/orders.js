@@ -68,7 +68,7 @@ const ordersSchema = new Schema(
     appendix: {
       type: String,
       required: false,
-      default: ""
+      default: "",
     },
     void: {
       type: Boolean,
@@ -78,8 +78,17 @@ const ordersSchema = new Schema(
     voidRemark: {
       type: String,
       required: false,
-      default: ""
-    }
+      default: "",
+    },
+    transactionId: {
+      type: String,
+      required: false,
+      default: "",
+    },
+    paypalObject: {
+      type: Object,
+      required: false,
+    },
   },
   { timestamps: true },
   { collection: "orders" }
