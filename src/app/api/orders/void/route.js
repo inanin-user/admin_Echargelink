@@ -27,7 +27,7 @@ export async function POST(req) {
     title: `Order #${order.orderNumber} is void`,
     page: "Orders",
     username: currentUser.username,
-    client: currentUser.client,
+    client: "Alalba"
   });
 
   return NextResponse.json({
