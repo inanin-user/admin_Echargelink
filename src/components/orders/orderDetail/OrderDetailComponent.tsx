@@ -32,6 +32,7 @@ import {
 import { MdOutlineEmail } from "react-icons/md";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
+import { RiRefund2Line } from "react-icons/ri";
 
 const formatDate = (dateString: string) => {
   const date = new Date(dateString);
@@ -275,7 +276,7 @@ const OrderDetailComponent = ({
     try {
       // Generate a refund order number
       const refundOrderNo = `REFUND-${orderNumber}`;
-      
+
       // Step 1: Process the refund through Entrust API
       const refundResponse = await fetch("/api/entrust/refund", {
         method: "POST",
@@ -289,9 +290,9 @@ const OrderDetailComponent = ({
           remark: `Refund for order #${orderNumber}`,
         }),
       });
-      
+
       const refundResult = await refundResponse.json();
-      
+
       if (refundResult.success) {
         // Step 2: Void the order with "refunded" as the reason
         const voidResponse = await fetch("/api/orders/void", {
@@ -299,12 +300,12 @@ const OrderDetailComponent = ({
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ 
-            orderId: _id, 
-            voidRemark: `Order refunded. Refund transaction ID: ${refundResult.transactionId || 'N/A'}` 
+          body: JSON.stringify({
+            orderId: _id,
+            voidRemark: `Order refunded. Refund transaction ID: ${refundResult.transactionId || "N/A"}`,
           }),
         });
-        
+
         if (voidResponse.ok) {
           toast({
             title: "Refund processed",
@@ -314,14 +315,16 @@ const OrderDetailComponent = ({
         } else {
           toast({
             title: "Partial success",
-            description: "Refund processed successfully but failed to void the order.",
+            description:
+              "Refund processed successfully but failed to void the order.",
             variant: "destructive",
           });
         }
       } else {
         toast({
           title: "Refund failed",
-          description: refundResult.error || "Failed to process refund. Please try again.",
+          description:
+            refundResult.error || "Failed to process refund. Please try again.",
           variant: "destructive",
         });
       }
@@ -453,7 +456,7 @@ const OrderDetailComponent = ({
                     Mark as Unpaid
                   </DropdownMenuItem>
                 )}
-                                <DropdownMenuItem
+                <DropdownMenuItem
                   className="px-4 gap-2"
                   onClick={() => router.push(`/orders/${_id}/edit`)}
                 >
@@ -463,8 +466,11 @@ const OrderDetailComponent = ({
                 {paid && transactionId && (
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <DropdownMenuItem className="px-4 gap-2" onSelect={(e) => e.preventDefault()}>
-                        <TbCurrencyDollarOff />
+                      <DropdownMenuItem
+                        className="px-4 gap-2"
+                        onSelect={(e) => e.preventDefault()}
+                      >
+                        <RiRefund2Line />
                         Refund Order
                       </DropdownMenuItem>
                     </AlertDialogTrigger>
