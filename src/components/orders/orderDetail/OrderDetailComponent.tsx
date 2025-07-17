@@ -271,6 +271,69 @@ const OrderDetailComponent = ({
     doc.save("order_summary.pdf");
   };
 
+  const handleRefundOrder = async () => {
+    try {
+      // Generate a refund order number
+      const refundOrderNo = `REFUND-${orderNumber}`;
+      
+      // Step 1: Process the refund through Entrust API
+      const refundResponse = await fetch("/api/entrust/refund", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          amount: total,
+          orderNo: refundOrderNo,
+          originalTransOrderNo: transactionId,
+          remark: `Refund for order #${orderNumber}`,
+        }),
+      });
+      
+      const refundResult = await refundResponse.json();
+      
+      if (refundResult.success) {
+        // Step 2: Void the order with "refunded" as the reason
+        const voidResponse = await fetch("/api/orders/void", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ 
+            orderId: _id, 
+            voidRemark: `Order refunded. Refund transaction ID: ${refundResult.transactionId || 'N/A'}` 
+          }),
+        });
+        
+        if (voidResponse.ok) {
+          toast({
+            title: "Refund processed",
+            description: `Refund of $${total.toFixed(2)} has been processed successfully and order has been voided.`,
+          });
+          window.location.reload();
+        } else {
+          toast({
+            title: "Partial success",
+            description: "Refund processed successfully but failed to void the order.",
+            variant: "destructive",
+          });
+        }
+      } else {
+        toast({
+          title: "Refund failed",
+          description: refundResult.error || "Failed to process refund. Please try again.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Refund failed",
+        description: `Error processing refund: ${error}`,
+        variant: "destructive",
+      });
+    }
+  };
+
   return (
     <div className="gap-8 bg-gray-25 p-8 xl:py-12">
       <BreadCrumbComponent
@@ -390,13 +453,37 @@ const OrderDetailComponent = ({
                     Mark as Unpaid
                   </DropdownMenuItem>
                 )}
-                <DropdownMenuItem
+                                <DropdownMenuItem
                   className="px-4 gap-2"
                   onClick={() => router.push(`/orders/${_id}/edit`)}
                 >
                   <LiaEditSolid />
                   Edit Order
                 </DropdownMenuItem>
+                {paid && transactionId && (
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <DropdownMenuItem className="px-4 gap-2" onSelect={(e) => e.preventDefault()}>
+                        <TbCurrencyDollarOff />
+                        Refund Order
+                      </DropdownMenuItem>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Refund this order?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This will refund ${total.toFixed(2)} to the customer.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => handleRefundOrder()}>
+                          Process Refund
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
