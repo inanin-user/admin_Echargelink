@@ -1,6 +1,45 @@
 import mongoose, { Schema, models } from "mongoose";
 import { BiPaperPlane } from "react-icons/bi";
 
+const footerItemSchema = new Schema(
+  {
+    // Don't use _id, use a custom id field instead
+    id: {
+      type: String,
+      required: true
+    },
+    title: {
+      type: String,
+      required: true,
+    },
+    url: {
+      type: String,
+      required: true,
+    },
+    order: {
+      type: Number,
+      default: 0,
+    },
+  },
+  { _id: false } // Disable automatic _id generation
+);
+
+const footerColumnSchema = new Schema(
+  {
+    // Don't use _id, use a custom id field
+    id: {
+      type: String,
+      required: true
+    },
+    title: {
+      type: String,
+      required: true,
+    },
+    items: [footerItemSchema],
+  },
+  { _id: false } // Disable automatic _id generation
+);
+
 const settingsSchema = new Schema(
   {
     email: {
@@ -50,6 +89,14 @@ const settingsSchema = new Schema(
     whatsappNumber: {
       type: String,
       required: false
+    },
+    footerColumns: {
+      type: [footerColumnSchema],
+      // default: [
+      //   { title: "COMPANY", items: [] },
+      //   { title: "SHOP", items: [] },
+      //   { title: "HELP", items: [] }
+      // ]
     }
   },
   { timestamps: true, collection: "settings" }

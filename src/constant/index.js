@@ -5,6 +5,7 @@ import {
   IoBagHandleOutline,
   IoReceiptOutline,
   IoNewspaperOutline,
+  IoFootstepsOutline,
 } from "react-icons/io5";
 import {
   MdInventory,
@@ -14,6 +15,7 @@ import {
   MdWorkOutline,
   MdLabelOutline,
   MdOutlineRememberMe,
+  MdOutlineFooter,
 } from "react-icons/md";
 import { TbMoneybag, TbShoe, TbTruckDelivery } from "react-icons/tb";
 import { LiaFileInvoiceDollarSolid } from "react-icons/lia";
@@ -36,6 +38,7 @@ import {
 import { TfiLayoutSlider } from "react-icons/tfi";
 import { RiContactsLine } from "react-icons/ri";
 import { MdBusinessCenter } from "react-icons/md";
+import { RxSection } from "react-icons/rx";
 
 const iconStyle = "relative size-6";
 export const sidebarLinks = [
@@ -174,6 +177,11 @@ export const sidebarLinks = [
         imgURL: <RiContactsLine className={iconStyle} />,
         route: "/customize/contact",
         label: "Contact",
+      },
+      {
+        imgURL: <RxSection className={iconStyle} />,
+        route: "/customize/footer",
+        label: "Footer",
       },
     ],
   },
