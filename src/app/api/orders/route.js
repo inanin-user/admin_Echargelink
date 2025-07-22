@@ -403,10 +403,9 @@ export async function PATCH(req) {
         }
 
         if (
-          warehouseQuantity.reduce(
-            (acc, warehouse) => acc + warehouse.quantity,
-            0
-          ) > 0
+          (useWarehouseInventory && 
+           warehouseQuantity.reduce((acc, warehouse) => acc + warehouse.quantity, 0) > 0) ||
+          (!useWarehouseInventory && quantity > 0)
         ) {
           order.products.push({ ...product });
         }
