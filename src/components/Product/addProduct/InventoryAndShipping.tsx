@@ -77,6 +77,7 @@ const WarehouseInventoryComponent = ({
                   value={warehouse.inventory}
                   className="w-[180px]"
                   type="number"
+                  min={0}
                   onChange={(e) =>
                     handleInventoryChange(
                       warehouse.warehouseCode,
@@ -199,6 +200,7 @@ const InventoryAndShipping: React.FC<InventoryAndShippingProps> = ({
                   value={inventory}
                   className="w-[180px]"
                   type="number"
+                  min={0}
                   onChange={(e) => setInventory(parseInt(e.target.value))}
                 />
               </div>
