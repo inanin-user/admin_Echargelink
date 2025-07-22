@@ -25,11 +25,21 @@ import Link from "next/link";
 import { IoIosSearch } from "react-icons/io";
 import SearchBar from "../SearchBar";
 import { SiMicrosoftexcel } from "react-icons/si";
-import { format, subDays, subMonths, subWeeks, isWithinInterval } from "date-fns";
+import {
+  format,
+  subDays,
+  subMonths,
+  subWeeks,
+  isWithinInterval,
+} from "date-fns";
 import * as XLSX from "xlsx";
 import { Order } from "../../../types/orders";
 import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { CalendarIcon } from "lucide-react";
 import {
@@ -47,7 +57,7 @@ interface DataTableProps<TData, TValue> {
 }
 
 export function DataTable<TData extends Order, TValue>({
-  columns, 
+  columns,
   data,
 }: // onDelete,
 DataTableProps<TData, TValue>) {
@@ -61,22 +71,22 @@ DataTableProps<TData, TValue>) {
   // Filter data based on date range
   const filteredData = React.useMemo(() => {
     if (!dateFrom && !dateTo) return data;
-    
+
     return data.filter((item) => {
       const orderDate = new Date(item.createdAt);
-      
+
       if (dateFrom && dateTo) {
         return isWithinInterval(orderDate, { start: dateFrom, end: dateTo });
       }
-      
+
       if (dateFrom && !dateTo) {
         return orderDate >= dateFrom;
       }
-      
+
       if (!dateFrom && dateTo) {
         return orderDate <= dateTo;
       }
-      
+
       return true;
     });
   }, [data, dateFrom, dateTo]);
@@ -102,7 +112,7 @@ DataTableProps<TData, TValue>) {
     setDateRange(range);
     const today = new Date();
     today.setHours(23, 59, 59, 999);
-    
+
     switch (range) {
       case "day":
         const yesterday = new Date();
@@ -131,7 +141,7 @@ DataTableProps<TData, TValue>) {
 
   const downloadExcel = () => {
     const filteredRows = table.getFilteredRowModel().rows;
-    
+
     // Create header rows
     const ws = XLSX.utils.aoa_to_sheet([
       ["Orders"],
@@ -139,10 +149,10 @@ DataTableProps<TData, TValue>) {
         dateFrom && dateTo
           ? `Period: ${format(dateFrom, "dd MMM yyyy")} - ${format(dateTo, "dd MMM yyyy")}`
           : dateFrom
-          ? `From: ${format(dateFrom, "dd MMM yyyy")}`
-          : dateTo
-          ? `To: ${format(dateTo, "dd MMM yyyy")}`
-          : `All dates (Generated on: ${format(new Date(), "dd MMMM yyyy")})`
+            ? `From: ${format(dateFrom, "dd MMM yyyy")}`
+            : dateTo
+              ? `To: ${format(dateTo, "dd MMM yyyy")}`
+              : `All dates (Generated on: ${format(new Date(), "dd MMMM yyyy")})`,
       ],
       [],
       [
@@ -156,36 +166,56 @@ DataTableProps<TData, TValue>) {
         "SKU",
         "Quantity",
         "Unit Price",
-        "Item Total"
+        "Item Total",
       ],
     ]);
 
     // Prepare data rows
-    const excelData = [];
-    
-    filteredRows.forEach(row => {
+    interface ExcelRow {
+      "Order #"?: string;
+      "Date Created"?: string;
+      Customer?: string;
+      Payment?: string;
+      Fulfillment?: string;
+      Total?: string;
+      "Product Name"?: string;
+      SKU?: string;
+      Quantity?: number;
+      "Unit Price"?: string;
+      "Item Total"?: string;
+      [key: string]: string | number | undefined;
+    }
+
+    const excelData: ExcelRow[] = [];
+
+    filteredRows.forEach((row) => {
       const item = row.original as TData;
       const products = item.products;
-      
+
       // For each product in the order, create a separate row
       products.forEach((product, index) => {
         excelData.push({
-          "Order #": index === 0 ? item.orderNumber : "",
-          "Date Created": index === 0 ? format(new Date(item.createdAt), "MMM dd, yyyy, h:mm a") : "",
-          "Customer": index === 0 ? item.name.english : "",
-          "Payment": index === 0 ? (item.paid ? "Paid" : "Unpaid") : "",
-          "Fulfillment": index === 0 ? (item.fulfillment ? "Fulfilled" : "Unfulfilled") : "",
-          "Total": index === 0 ? item.total.toFixed(2) : "",
+          "Order #": index === 0 ? String(item.orderNumber) : "",
+          "Date Created":
+            index === 0
+              ? format(new Date(item.createdAt), "MMM dd, yyyy, h:mm a")
+              : "",
+          Customer: index === 0 ? item.name.english : "",
+          Payment: index === 0 ? (item.paid ? "Paid" : "Unpaid") : "",
+          Fulfillment:
+            index === 0 ? (item.fulfillment ? "Fulfilled" : "Unfulfilled") : "",
+          Total: index === 0 ? item.total.toFixed(2) : "",
           "Product Name": product.title || "",
-          "SKU": product.sku || "",
-          "Quantity": product.quantity || 1,
+          SKU: product.sku || "",
+          Quantity: product.quantity || 1,
           "Unit Price": product.price ? product.price.toFixed(2) : "0.00",
-          "Item Total": product.price && product.quantity 
-            ? (product.price * product.quantity).toFixed(2) 
-            : "0.00"
+          "Item Total":
+            product.price && product.quantity
+              ? (product.price * product.quantity).toFixed(2)
+              : "0.00",
         });
       });
-      
+
       // Add an empty row between orders for better readability
       if (products.length > 0) {
         excelData.push({});
@@ -194,24 +224,24 @@ DataTableProps<TData, TValue>) {
 
     // Add data to worksheet
     XLSX.utils.sheet_add_json(ws, excelData, { origin: "A4" });
-    
+
     // Set column widths
     const columnWidths = [
-      { wch: 10 },  // Order
-      { wch: 20 },  // Date Created
-      { wch: 20 },  // Customer
-      { wch: 10 },  // Payment
-      { wch: 12 },  // Fulfillment
-      { wch: 10 },  // Total
-      { wch: 30 },  // Product Name
-      { wch: 15 },  // SKU
-      { wch: 10 },  // Quantity
-      { wch: 12 },  // Unit Price
-      { wch: 12 },  // Item Total
+      { wch: 10 }, // Order
+      { wch: 20 }, // Date Created
+      { wch: 20 }, // Customer
+      { wch: 10 }, // Payment
+      { wch: 12 }, // Fulfillment
+      { wch: 10 }, // Total
+      { wch: 30 }, // Product Name
+      { wch: 15 }, // SKU
+      { wch: 10 }, // Quantity
+      { wch: 12 }, // Unit Price
+      { wch: 12 }, // Item Total
     ];
-    
+
     ws["!cols"] = columnWidths;
-    
+
     // Create workbook and add worksheet
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Orders");
@@ -256,8 +286,8 @@ DataTableProps<TData, TValue>) {
             </SelectContent>
           </Select>
         </div>
-        
-        {dateRange === 'custom' && (
+
+        {dateRange === "custom" && (
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-2">
               <span className="text-sm">From:</span>
@@ -271,7 +301,11 @@ DataTableProps<TData, TValue>) {
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {dateFrom ? format(dateFrom, "dd MMM yyyy") : <span>Start date</span>}
+                    {dateFrom ? (
+                      format(dateFrom, "dd MMM yyyy")
+                    ) : (
+                      <span>Start date</span>
+                    )}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0">
@@ -284,7 +318,7 @@ DataTableProps<TData, TValue>) {
                 </PopoverContent>
               </Popover>
             </div>
-            
+
             <div className="flex items-center gap-2">
               <span className="text-sm">To:</span>
               <Popover>
@@ -297,7 +331,11 @@ DataTableProps<TData, TValue>) {
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {dateTo ? format(dateTo, "dd MMM yyyy") : <span>End date</span>}
+                    {dateTo ? (
+                      format(dateTo, "dd MMM yyyy")
+                    ) : (
+                      <span>End date</span>
+                    )}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0">
@@ -312,12 +350,8 @@ DataTableProps<TData, TValue>) {
             </div>
           </div>
         )}
-        
-        <Button
-          onClick={downloadExcel}
-          variant="outline"
-          className="ml-auto"
-        >
+
+        <Button onClick={downloadExcel} variant="outline" className="ml-auto">
           <SiMicrosoftexcel className="text-lg mr-2" />
           Export
         </Button>
@@ -353,7 +387,8 @@ DataTableProps<TData, TValue>) {
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
-                      {cell.column.id !== "select" && cell.column.id !== 'option' ? (
+                      {cell.column.id !== "select" &&
+                      cell.column.id !== "option" ? (
                         <Link
                           className="block w-full h-full"
                           href={`/orders/${row.original._id}`}

@@ -85,6 +85,7 @@ export interface IProduct {
     warehouseCode: string;
     quantity: number;
   }[]
+  sku: string
 }
 
 // Union type for items that can be either Product or CustomItem
