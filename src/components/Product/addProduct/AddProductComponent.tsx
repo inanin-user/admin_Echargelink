@@ -8,6 +8,7 @@ import ProductInfo from "./ProductInfo";
 import Pricing from "./Pricing";
 import ProductOptions from "./ProductOptions";
 import InventoryAndShipping from "./InventoryAndShipping";
+import SerialKeysManagement from "./SerialKeysManagement";
 import ManageVariants from "./ManageVariants";
 import {
   AdditionalInfoItem,
@@ -18,7 +19,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
 import BreadCrumbComponent from "@/components/BreadCrumbComponent";
 import { createVariants } from "../createVariant";
-import { warehouseInventory } from "../../../../types/product";
+import { SerialKey, warehouseInventory } from "../../../../types/product";
 import SectionComponent from "@/components/SectionComponent";
 
 const AddProductComponent = ({
@@ -50,6 +51,9 @@ const AddProductComponent = ({
   );
   const [manageVariants, setManageVariants] = useState(false);
   const [variantTrackInventory, setVariantTrackInventory] = useState(true);
+
+  const [requiresSerialKeys, setRequiresSerialKeys] = useState(false);
+  const [serialKeys, setSerialKeys] = useState<SerialKey[]>([]);
 
   const [trackInventory, setTrackInventory] = useState(true);
   const [inStock, setInStock] = useState(true);
@@ -115,10 +119,12 @@ const AddProductComponent = ({
         manageVariants,
         variantTrackInventory,
         inStock,
-        inventory,
-        trackInventory,
+        inventory: requiresSerialKeys ? serialKeys.filter(k => !k.isAssigned).length : inventory,
+        trackInventory: requiresSerialKeys ? true : trackInventory,
         sku,
         warehouseInventory: warehousesInventory,
+        requiresSerialKeys,
+        serialKeys: requiresSerialKeys ? serialKeys : [],
       };
 
       // Save product data
@@ -235,6 +241,20 @@ const AddProductComponent = ({
             Show in online store
           </label>
         </div>
+
+        <div className="flex gap-3 mt-4">
+          <Checkbox
+            className="rounded-[4px] mt-[4px]"
+            checked={requiresSerialKeys}
+            onCheckedChange={() => setRequiresSerialKeys((prev) => !prev)}
+          />
+          <label
+            onClick={() => setRequiresSerialKeys((prev) => !prev)}
+            className="cursor-pointer"
+          >
+            Product uses serial keys
+          </label>
+        </div>
       </div>
       <Images
         onImageUpload={handleImageUpload}
@@ -262,14 +282,14 @@ const AddProductComponent = ({
         salePrice={onSalePrice}
         setSalePrice={setOnSalePrice}
       />
-      <ProductOptions
+      {/* <ProductOptions
         productOptions={productOptions}
         setProductOptions={setProductOptions}
         manageVariants={manageVariants}
         setManageVariants={setManageVariants}
         productVariants={productVariants}
         setProductVariants={setProductVariants}
-      />
+      /> */}
       {manageVariants && (
         <ManageVariants
           productOptions={productOptions}
@@ -280,7 +300,15 @@ const AddProductComponent = ({
           useWarehouseInventory={useWarehouseInventory}
         />
       )}
-      {!manageVariants && (
+      {!manageVariants && requiresSerialKeys && (
+        <SerialKeysManagement
+          serialKeys={serialKeys}
+          setSerialKeys={setSerialKeys}
+          sku={sku}
+          setSku={setSku}
+        />
+      )}
+      {!manageVariants && !requiresSerialKeys && (
         <InventoryAndShipping
           trackInventory={trackInventory}
           setTrackInventory={setTrackInventory}

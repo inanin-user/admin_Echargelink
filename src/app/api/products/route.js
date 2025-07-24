@@ -4,13 +4,14 @@ import Product from "../../../models/products";
 import Log from "../../../models/Log";
 import Categories from "../../../models/categories";
 import { getCurrentUser } from "@/lib/getCurrentUser";
+import { encryptSerialKey } from "../../../lib/serialKeyEncryption"
 
 export async function POST(req) {
   try {
     const productData = await req.json();
     await connectMongoDB();
     const currentUser = await getCurrentUser();
-    console.log(currentUser)
+    console.log(currentUser);
 
     if (!productData.title) {
       return NextResponse.json(
@@ -59,6 +60,14 @@ export async function POST(req) {
       }
     }
 
+    // Encrypt serial keys if present
+    if (productData.requiresSerialKeys && productData.serialKeys?.length > 0) {
+      productData.serialKeys = productData.serialKeys.map((keyObj) => ({
+        ...keyObj,
+        key: encryptSerialKey(keyObj.key),
+      }));
+    }
+
     const newProduct = await Product.create({
       ...productData,
       client: "Alalba",
@@ -68,7 +77,7 @@ export async function POST(req) {
       title: `Product "${productData.title}" is created`,
       page: "Product",
       username: currentUser.username,
-      client: "Alalba"
+      client: "Alalba",
     });
 
     return NextResponse.json(
@@ -110,7 +119,7 @@ export async function DELETE(req) {
       title: `${result.deletedCount} product(s) deleted`,
       page: "Product",
       username: currentUser.username,
-      client: 'Alalba'
+      client: "Alalba",
     });
 
     return NextResponse.json(

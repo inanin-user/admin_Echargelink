@@ -3,6 +3,7 @@ import { connectMongoDB } from "../../../../lib/mongodb";
 import Product from "../../../../models/products";
 import { getCurrentUser } from "@/lib/getCurrentUser";
 import Log from "../../../../models/Log";
+import { decryptSerialKey, encryptSerialKey } from "@/lib/serialKeyEncryption";
 
 export async function GET(request, { params }) {
   try {
@@ -14,7 +15,16 @@ export async function GET(request, { params }) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
-    return NextResponse.json(product);
+    // Decrypt serial keys before sending to client
+    const response = product.toObject();
+    if (response.requiresSerialKeys && response.serialKeys?.length > 0) {
+      response.serialKeys = response.serialKeys.map((keyObj) => ({
+        ...keyObj,
+        key: decryptSerialKey(keyObj.key),
+      }));
+    }
+
+    return NextResponse.json(response);
   } catch (error) {
     console.error("Error fetching product:", error);
     return NextResponse.json({ message: error.message }, { status: 500 });
@@ -22,12 +32,17 @@ export async function GET(request, { params }) {
 }
 
 export async function PATCH(request, { params }) {
+   // Test encryption
+   const testKey = "TEST-1234-5678";
+   const encrypted = encryptSerialKey(testKey);
+   const decrypted = decryptSerialKey(encrypted);
+   console.log("Encryption test:", { original: testKey, encrypted, decrypted });
   try {
     const { id } = params;
     const updateData = await request.json();
     await connectMongoDB();
     const currentUser = await getCurrentUser();
-    
+
     if (!updateData.title) {
       return NextResponse.json(
         { message: "Title is required" },
@@ -41,7 +56,7 @@ export async function PATCH(request, { params }) {
         { status: 400 }
       );
     }
-    
+
     if (updateData.warehouseInventory) {
       for (const warehouse of updateData.warehouseInventory) {
         if (warehouse.inventory === null) {
@@ -64,7 +79,10 @@ export async function PATCH(request, { params }) {
         for (const warehouse of variant.warehouseInventory) {
           if (warehouse.inventory === null) {
             return NextResponse.json(
-              { message: "Inventory is required for each variant in each warehouse" },
+              {
+                message:
+                  "Inventory is required for each variant in each warehouse",
+              },
               { status: 400 }
             );
           }
@@ -73,33 +91,44 @@ export async function PATCH(request, { params }) {
     }
     // Handle image updates
     if (updateData.images) {
-      const updatedImages = await Promise.all(updateData.images.map(async (imageName) => {
-        if (imageName.startsWith('temp_')) {
-          // This is a new image, finalize it
-          const response = await fetch(`${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/products/images`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              tempFileName: imageName,
-              newFileName: imageName.replace('temp_', ''),
-              productId: id
-            })
-          });
+      const updatedImages = await Promise.all(
+        updateData.images.map(async (imageName) => {
+          if (imageName.startsWith("temp_")) {
+            // This is a new image, finalize it
+            const response = await fetch(
+              `${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/products/images`,
+              {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  tempFileName: imageName,
+                  newFileName: imageName.replace("temp_", ""),
+                  productId: id,
+                }),
+              }
+            );
 
-          if (response.ok) {
-            const { finalImageUrl } = await response.json();
-            return finalImageUrl;
-          } else {
-            throw new Error('Failed to finalize image');
+            if (response.ok) {
+              const { finalImageUrl } = await response.json();
+              return finalImageUrl;
+            } else {
+              throw new Error("Failed to finalize image");
+            }
           }
-        }
-        return imageName; // This is an existing image, keep as is
-      }));
+          return imageName; // This is an existing image, keep as is
+        })
+      );
 
       updateData.images = updatedImages;
     }
 
-
+    // Encrypt serial keys if present
+    if (updateData.requiresSerialKeys && updateData.serialKeys?.length > 0) {
+      updateData.serialKeys = updateData.serialKeys.map((keyObj) => ({
+        ...keyObj,
+        key: encryptSerialKey(keyObj.key),
+      }));
+    }
 
     const updatedProduct = await Product.findByIdAndUpdate(id, updateData, {
       new: true,
@@ -113,7 +142,7 @@ export async function PATCH(request, { params }) {
       title: `Product "${updatedProduct.title}" is edited`,
       page: "Product",
       username: currentUser.username,
-      client: 'Alalba'
+      client: "Alalba",
     });
 
     return NextResponse.json({

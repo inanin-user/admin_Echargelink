@@ -1,5 +1,12 @@
 import mongoose, { Schema, models } from "mongoose";
 
+const serialKeySchema = new Schema({
+  key: { type: String, required: true },
+  isAssigned: { type: Boolean, default: false },
+  assignedAt: { type: Date, default: null },
+  assignedTo: { type: String, default: null },
+});
+
 const warehouseInventorySchema = new Schema({
   warehouseCode: { type: String, required: true },
   inventory: { type: Number, default: 0 },
@@ -107,6 +114,14 @@ const productSchema = new Schema(
     client: {
       type: String,
       required: true,
+    },
+    serialKeys: {
+      type: [serialKeySchema],
+      default: [],
+    },
+    requiresSerialKeys: {
+      type: Boolean,
+      default: false,
     },
   },
   { timestamps: true }

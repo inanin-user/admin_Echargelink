@@ -91,6 +91,14 @@ export interface IProduct {
 // Union type for items that can be either Product or CustomItem
 export type ProductOrCustomItem = IProduct | CustomItem | Item;
 
+interface SerialKey {
+  productId: string;
+  productName: string;
+  key: string;
+  variant: boolean;
+  variantOptions?: { optionName: string; optionValue: string }[];
+}
+
 export interface Order {
   name: {
     english: string;
@@ -128,4 +136,5 @@ export interface Order {
   void?: boolean
   voidRemark?: string
   transactionId?: string
+  serialKeys?: SerialKey[];
 }

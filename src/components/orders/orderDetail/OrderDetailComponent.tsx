@@ -225,12 +225,48 @@ const OrderDetailComponent = ({
     });
 
     // @ts-ignore
+    let yPosition = doc.autoTable.previous.finalY + 10;
+
+    // Add Serial Keys section if available
+    if (order.serialKeys && order.serialKeys.length > 0) {
+      doc.setFontSize(12);
+      doc.text("Serial Keys:", 10, yPosition);
+      yPosition += 5;
+
+      // Group serial keys by product
+      const keysByProduct = order.serialKeys.reduce((acc: Record<string, string[]>, key) => {
+        if (!acc[key.productName]) {
+          acc[key.productName] = [];
+        }
+        acc[key.productName].push(key.key);
+        return acc;
+      }, {});
+
+      // Add each product's keys
+      doc.setFontSize(10);
+      Object.entries(keysByProduct).forEach(([productName, keys]) => {
+        doc.setFontSize(10);
+        doc.text(`${productName}:`, 10, yPosition);
+        yPosition += 5;
+
+        doc.setFontSize(9);
+        keys.forEach((key) => {
+          doc.text(`• ${key}`, 15, yPosition);
+          yPosition += 4;
+        });
+        yPosition += 2;
+      });
+
+      yPosition += 5;
+    }
+
+    // @ts-ignore
     doc.autoTable({
       body: [
         ...(delivery.rate > 0
           ? [["Delivery:", `$${delivery.rate.toFixed(2)}`]]
           : []),
-        ...(discount.value > 0 // Add spread operator here
+        ...(discount.value > 0
           ? [["Discount:", `$${discount.value.toFixed(2)}`]]
           : []),
         ["Total Amount:", `$${total.toFixed(2)}`],
@@ -241,32 +277,11 @@ const OrderDetailComponent = ({
         lineWidth: 0,
         halign: "right",
       },
-      tableWidth: "wrap", // This makes the table only as wide as its content
+      tableWidth: "wrap",
       margin: { top: 10, right: 10, left: doc.internal.pageSize.width - 50 },
-      // @ts-ignore
-      startY: doc.autoTable.previous.finalY + 10,
-      theme: "plain", // This ensures all rows are white
+      startY: yPosition,
+      theme: "plain",
     });
-
-    // @ts-ignore
-    let yPosition = doc.autoTable.previous.finalY;
-
-    // Add Appendix if it exists
-    if (appendix) {
-      yPosition += 10; // Add some spacing
-      doc.setFontSize(10);
-      doc.setTextColor(0, 0, 0);
-      doc.text("Appendix:", 10, yPosition);
-
-      // Split appendix text into lines that fit the page width
-      const maxWidth = pageWidth - 20; // 10mm margin on each side
-      const lines = doc.splitTextToSize(appendix, maxWidth);
-
-      yPosition += 5;
-
-      doc.setTextColor(128, 128, 128); // Sets text color to gray (RGB values)
-      doc.text(lines, 10, yPosition);
-    }
 
     // Save the PDF
     doc.save("order_summary.pdf");
@@ -568,55 +583,76 @@ const OrderDetailComponent = ({
                     return sum + warehouse.quantity;
                   }, 0)
                 : product.quantity;
+            
+            // Find associated serial keys for this product
+            const productSerialKeys = order.serialKeys?.filter(
+              (sk) => sk.productId === product.id && sk.variant === (options.length > 0)
+            ) || [];
 
             return (
               <div
                 key={index}
-                className="py-4 pl-4 pr-8 border-b rounded text-sm flex gap-3 justify-between w-full"
+                className="py-4 pl-4 pr-8 border-b rounded text-sm flex flex-col w-full"
               >
-                <div className="flex gap-4">
-                  <div>
-                    <Image
-                      src={
-                        image
-                          ? `${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/uploads/${image}`
-                          : "/product.png"
-                      }
-                      alt="product"
-                      height={40}
-                      width={40}
-                      className="rounded-full"
-                    />
-                  </div>
-                  <div className="max-w-xs overflow-hidden">
-                    <p className="font-semibold truncate">{title}</p>
-                    <ul className="text-gray-400">
-                      {options.map(
-                        (
-                          option: {
-                            optionName: string;
-                            optionValue: string;
-                          },
-                          index: number
-                        ) => {
-                          const { optionName, optionValue } = option;
-                          return (
-                            <li key={index}>
-                              {optionName}: {optionValue}
-                            </li>
-                          );
+                <div className="flex gap-3 justify-between">
+                  <div className="flex gap-4">
+                    <div>
+                      <Image
+                        src={
+                          image
+                            ? `${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/uploads/${image}`
+                            : "/product.png"
                         }
-                      )}
-                    </ul>
+                        alt="product"
+                        height={40}
+                        width={40}
+                        className="rounded-full"
+                      />
+                    </div>
+                    <div className="max-w-xs overflow-hidden">
+                      <p className="font-semibold truncate">{title}</p>
+                      <ul className="text-gray-400">
+                        {options.map(
+                          (
+                            option: {
+                              optionName: string;
+                              optionValue: string;
+                            },
+                            index: number
+                          ) => {
+                            const { optionName, optionValue } = option;
+                            return (
+                              <li key={index}>
+                                {optionName}: {optionValue}
+                              </li>
+                            );
+                          }
+                        )}
+                      </ul>
+                    </div>
+                  </div>
+                  <div className="flex gap-16">
+                    <p className="w-12 truncated">${price.toFixed(2)}</p>
+                    <p className="w-12 text-center">X {quantity}</p>
+                    <p className="w-12 truncated text-right font-semibold">
+                      ${(price * quantity).toFixed(2)}
+                    </p>
                   </div>
                 </div>
-                <div className="flex gap-16">
-                  <p className="w-12 truncated">${price.toFixed(2)}</p>
-                  <p className="w-12 text-center">X {quantity}</p>
-                  <p className="w-12 truncated text-right font-semibold">
-                    ${(price * quantity).toFixed(2)}
-                  </p>
-                </div>
+                
+                {/* Serial keys section */}
+                {productSerialKeys.length > 0 && (
+                  <div className="mt-3 ml-14">
+                    <p className="text-xs font-medium text-gray-700 mb-1">Serial Keys:</p>
+                    <div className="flex flex-col gap-1">
+                      {productSerialKeys.map((keyObj, kidx) => (
+                        <div key={kidx} className="bg-gray-50 p-2 rounded border border-gray-200">
+                          <span className="font-mono text-xs">{keyObj.key}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             );
           }

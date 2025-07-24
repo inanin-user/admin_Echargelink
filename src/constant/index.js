@@ -149,6 +149,11 @@ export const sidebarLinks = [
     label: "Logs",
   },
   {
+    imgURL: <IoNewspaperOutline className="relative size-6" />,
+    route: "/newsletter",
+    label: "Newsletter",
+  },
+  {
     imgURL: <IoSettingsOutline className="relative size-6" />,
     route: "/settings",
     label: "Settings",

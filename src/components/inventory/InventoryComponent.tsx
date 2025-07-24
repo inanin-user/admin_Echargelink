@@ -204,6 +204,23 @@ const InventoryComponent = ({
           updateInventory();
         };
 
+        if (product.requiresSerialKeys) {
+          const availableKeysCount = product.serialKeys?.filter(key => !key.isAssigned).length || 0;
+          const totalKeysCount = product.serialKeys?.length || 0;
+          
+          return (
+            <div className="flex flex-col">
+              <div className="flex items-center gap-2">
+                <span className="font-medium">{availableKeysCount}/{totalKeysCount}</span>
+                <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded">Serial Keys</span>
+              </div>
+              <p className="text-xs text-gray-500 mt-1">
+                {availableKeysCount} available of {totalKeysCount} total
+              </p>
+            </div>
+          );
+        }
+
         if (
           (product.manageVariants && product.variantTrackInventory) ||
           (!product.manageVariants && product.trackInventory)

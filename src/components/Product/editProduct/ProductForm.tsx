@@ -16,9 +16,10 @@ import {
 } from "../../../../types/addProductComponent";
 import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
-import { Product, warehouseInventory } from "../../../../types/product";
+import { Product, SerialKey, warehouseInventory } from "../../../../types/product";
 import { createVariants } from "../createVariant";
 import SectionComponent from "@/components/SectionComponent";
+import SerialKeysManagement from "../addProduct/SerialKeysManagement";
 
 interface ProductFormProps {
   initialData: Product | null;
@@ -48,6 +49,7 @@ interface ProductData {
   images: string[];
   warehouseInventory?: warehouseInventory[];
 }
+
 
 const ProductForm: React.FC<ProductFormProps> = ({
   initialData,
@@ -94,10 +96,17 @@ const ProductForm: React.FC<ProductFormProps> = ({
   const [variantTrackInventory, setVariantTrackInventory] = useState(
     initialData?.variantTrackInventory || false
   );
-
   const [trackInventory, setTrackInventory] = useState(
     initialData?.trackInventory || false
   );
+
+  const [requiresSerialKeys, setRequiresSerialKeys] = useState(
+    initialData?.requiresSerialKeys || false
+  );
+  const [serialKeys, setSerialKeys] = useState<SerialKey[]>(
+    initialData?.serialKeys || []
+  );
+
   const [inStock, setInStock] = useState(initialData?.inStock ?? true);
   const [inventory, setInventory] = useState(initialData?.inventory || 0);
   const [sku, setSku] = useState(initialData?.sku || "");
@@ -117,7 +126,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
     })) || []
   );
 
-  console.log(useWarehouseInventory);
+  console.log(requiresSerialKeys);
   const router = useRouter();
 
   const handleImageUpload = (imageUrl: string, fileName: string) => {
@@ -150,11 +159,13 @@ const ProductForm: React.FC<ProductFormProps> = ({
         manageVariants,
         variantTrackInventory,
         inStock,
-        inventory,
-        trackInventory,
+        inventory: requiresSerialKeys ? serialKeys.filter(key => !key.isAssigned).length : inventory,
+        trackInventory: requiresSerialKeys ? true : trackInventory,
         sku,
         images: uploadedImages.map((img) => img.fileName),
         warehouseInventory: warehousesInventory,
+        requiresSerialKeys,
+        serialKeys: requiresSerialKeys ? serialKeys : [],
       };
 
       const response = await fetch(`/api/products/${productId}`, {
@@ -261,6 +272,19 @@ const ProductForm: React.FC<ProductFormProps> = ({
             Show in online store
           </label>
         </div>
+        <div className="flex gap-3 mt-4">
+          <Checkbox
+            className="rounded-[4px] mt-[4px]"
+            checked={requiresSerialKeys}
+            onCheckedChange={() => setRequiresSerialKeys((prev) => !prev)}
+          />
+          <label
+            onClick={() => setRequiresSerialKeys((prev) => !prev)}
+            className="cursor-pointer"
+          >
+            Product uses serial keys
+          </label>
+        </div>
       </div>
       <Images
         productId={mode === "edit" ? initialData?._id : undefined}
@@ -290,14 +314,14 @@ const ProductForm: React.FC<ProductFormProps> = ({
         salePrice={onSalePrice}
         setSalePrice={setOnSalePrice}
       />
-      <ProductOptions
+      {/* <ProductOptions
         productOptions={productOptions}
         setProductOptions={setProductOptions}
         manageVariants={manageVariants}
         setManageVariants={setManageVariants}
         productVariants={productVariants}
         setProductVariants={setProductVariants}
-      />
+      /> */}
       {manageVariants && (
         <ManageVariants
           productOptions={productOptions}
@@ -308,7 +332,15 @@ const ProductForm: React.FC<ProductFormProps> = ({
           useWarehouseInventory={useWarehouseInventory}
         />
       )}
-      {!manageVariants && (
+      {!manageVariants && requiresSerialKeys && (
+        <SerialKeysManagement
+          serialKeys={serialKeys}
+          setSerialKeys={setSerialKeys}
+          sku={sku}
+          setSku={setSku}
+        />
+      )}
+      {!manageVariants && !requiresSerialKeys && (
         <InventoryAndShipping
           trackInventory={trackInventory}
           setTrackInventory={setTrackInventory}
