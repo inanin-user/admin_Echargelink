@@ -149,6 +149,11 @@ export const sidebarLinks = [
     label: "Logs",
   },
   {
+    imgURL: <MdOutlineInventory className="relative size-6" />,
+    route: "/inventory-in-out",
+    label: "Inventory In / Out",
+  },
+  {
     imgURL: <IoNewspaperOutline className="relative size-6" />,
     route: "/newsletter",
     label: "Newsletter",

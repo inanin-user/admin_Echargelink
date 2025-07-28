@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { connectMongoDB } from "../../../lib/mongodb";
 import Product from "../../../models/products";
+import InventoryInOut from "../../../models/inventoryInOut";
 import Log from "../../../models/Log";
 import Categories from "../../../models/categories";
 import { getCurrentUser } from "@/lib/getCurrentUser";
@@ -11,7 +12,6 @@ export async function POST(req) {
     const productData = await req.json();
     await connectMongoDB();
     const currentUser = await getCurrentUser();
-    console.log(currentUser);
 
     if (!productData.title) {
       return NextResponse.json(
@@ -72,6 +72,62 @@ export async function POST(req) {
       ...productData,
       client: "Alalba",
     });
+
+    // Create inventory in/out record if there's initial inventory
+    if (productData.inventory > 0) {
+      const inventoryChange = new InventoryInOut({
+        productId: newProduct._id,
+        productName: productData.title,
+        quantity: productData.inventory,
+        oldQuantity: 0,
+        newQuantity: productData.inventory,
+        date: new Date(),
+        type: "IN",
+        description: `Initial inventory set by ${currentUser.username} during product creation`
+      });
+      
+      await inventoryChange.save();
+    }
+
+    // Handle warehouse inventory if it exists
+    if (productData.warehouseInventory && !productData.manageVariants) {
+      for (const warehouse of productData.warehouseInventory) {
+        if (warehouse.inventory > 0) {
+          const inventoryChange = new InventoryInOut({
+            productId: newProduct._id,
+            productName: productData.title,
+            quantity: warehouse.inventory,
+            oldQuantity: 0,
+            newQuantity: warehouse.inventory,
+            date: new Date(),
+            type: "IN",
+            description: `Initial inventory set for warehouse ${warehouse.warehouseName} by ${currentUser.username}`
+          });
+          
+          await inventoryChange.save();
+        }
+      }
+    }
+
+    // Handle variant inventory if it exists
+    if (productData.manageVariants && productData.productVariants) {
+      for (const variant of productData.productVariants) {
+        if (variant.inventory > 0) {
+          const inventoryChange = new InventoryInOut({
+            productId: variant._id || newProduct._id,
+            productName: `${productData.title} - ${variant.name}`,
+            quantity: variant.inventory,
+            oldQuantity: 0,
+            newQuantity: variant.inventory,
+            date: new Date(),
+            type: "IN",
+            description: `Initial variant inventory set by ${currentUser.username}`
+          });
+          
+          await inventoryChange.save();
+        }
+      }
+    }
 
     await Log.create({
       title: `Product "${productData.title}" is created`,

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { connectMongoDB } from "../../../../lib/mongodb";
 import Product from "../../../../models/products";
+import InventoryInOut from "../../../../models/inventoryInOut";
 import { getCurrentUser } from "@/lib/getCurrentUser";
 import Log from "../../../../models/Log";
 import { decryptSerialKey, encryptSerialKey } from "@/lib/serialKeyEncryption";
@@ -89,6 +90,35 @@ export async function PATCH(request, { params }) {
         }
       }
     }
+    // Get current product to check if inventory changed
+    const currentProduct = await Product.findById(id);
+    if (!currentProduct) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+    
+    // Check if inventory has changed and create inventory record if needed
+    if (typeof updateData.inventory === 'number' && 
+        updateData.inventory !== currentProduct.inventory) {
+      
+      const oldInventory = currentProduct.inventory || 0;
+      const newInventory = updateData.inventory;
+      
+      // Create inventory in/out record
+      const inventoryChange = new InventoryInOut({
+        productId: id,
+        productName: currentProduct.title || "Unknown Product",
+        quantity: newInventory - oldInventory,
+        oldQuantity: oldInventory,
+        newQuantity: newInventory,
+        date: new Date(),
+        type: newInventory > oldInventory ? "IN" : "OUT",
+        description: `Inventory ${newInventory > oldInventory ? "added" : "removed"} by ${currentUser.username} via product edit`
+      });
+      
+      // Save the inventory record
+      await inventoryChange.save();
+    }
+
     // Handle image updates
     if (updateData.images) {
       const updatedImages = await Promise.all(

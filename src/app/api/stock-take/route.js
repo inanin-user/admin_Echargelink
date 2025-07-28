@@ -4,6 +4,7 @@ import { getCurrentUser } from "../../../lib/getCurrentUser";
 import StockTake from "../../../models/stocktake";
 import Client from "../../../models/client";
 import Product from "../../../models/products";
+import InventoryInOut from "../../../models/inventoryInOut";
 
 export async function GET(req) {
   try {
@@ -76,6 +77,13 @@ export async function POST(req) {
           // Update all warehouse inventories for the variant
           for (const wh of product.warehouseQuantity) {
             if (wh.quantity > 0) {
+              // Get current warehouse inventory before update
+              const currentWarehouse = variant.warehouseInventory.find(
+                (w) => w.warehouseCode === wh.warehouseCode
+              );
+              const oldQuantity = currentWarehouse?.inventory || 0;
+              const newQuantity = oldQuantity - wh.quantity;
+              
               await Product.updateOne(
                 {
                   "productVariants.id": product.id,
@@ -93,16 +101,43 @@ export async function POST(req) {
                   ],
                 }
               );
+              
+              // Create inventory in/out record for warehouse
+              await InventoryInOut.create({
+                productId: product.id,
+                productName: `${productInDB.title} - ${variant.name} (${wh.warehouseCode})`,
+                quantity: -wh.quantity,
+                oldQuantity: oldQuantity,
+                newQuantity: newQuantity,
+                date: new Date(),
+                type: "OUT",
+                description: `Defective product removed by ${currentUser.username} - ${product.description || "No description"}`
+              });
             }
           }
         } else {
           // Check if there's enough inventory
           if (variant.inventory >= product.quantity) {
+            const oldQuantity = variant.inventory;
+            const newQuantity = oldQuantity - product.quantity;
+            
             // Update inventory directly in the database
             await Product.updateOne(
               { "productVariants.id": product.id },
               { $inc: { "productVariants.$.inventory": -product.quantity } }
             );
+            
+            // Create inventory in/out record for variant
+            await InventoryInOut.create({
+              productId: product.id,
+              productName: `${productInDB.title} - ${variant.name}`,
+              quantity: -product.quantity,
+              oldQuantity: oldQuantity,
+              newQuantity: newQuantity,
+              date: new Date(),
+              type: "OUT",
+              description: `Defective product removed by ${currentUser.username} - ${product.description || "No description"}`
+            });
           } else {
             return NextResponse.json(400, "Insufficient inventory");
           }
@@ -148,6 +183,13 @@ export async function POST(req) {
           // Update all warehouse inventories
           for (const wh of product.warehouseQuantity) {
             if (wh.quantity > 0) {
+              // Get current warehouse inventory before update
+              const currentWarehouse = productInDB.warehouseInventory.find(
+                (w) => w.warehouseCode === wh.warehouseCode
+              );
+              const oldQuantity = currentWarehouse?.inventory || 0;
+              const newQuantity = oldQuantity - wh.quantity;
+              
               await Product.updateOne(
                 {
                   _id: product.id,
@@ -159,14 +201,41 @@ export async function POST(req) {
                   },
                 }
               );
+              
+              // Create inventory in/out record for warehouse
+              await InventoryInOut.create({
+                productId: product.id,
+                productName: `${productInDB.title} (${wh.warehouseCode})`,
+                quantity: -wh.quantity,
+                oldQuantity: oldQuantity,
+                newQuantity: newQuantity,
+                date: new Date(),
+                type: "OUT",
+                description: `Defective product removed by ${currentUser.username} - ${product.description || "No description"}`
+              });
             }
           }
         } else {
           if (productInDB.inventory >= product.quantity) {
+            const oldQuantity = productInDB.inventory;
+            const newQuantity = oldQuantity - product.quantity;
+            
             await Product.updateOne(
               { _id: product.id },
               { $inc: { inventory: -product.quantity } }
             );
+            
+            // Create inventory in/out record
+            await InventoryInOut.create({
+              productId: product.id,
+              productName: productInDB.title,
+              quantity: -product.quantity,
+              oldQuantity: oldQuantity,
+              newQuantity: newQuantity,
+              date: new Date(),
+              type: "OUT",
+              description: `Defective product removed by ${currentUser.username} - ${product.description || "No description"}`
+            });
           } else {
             return NextResponse.json(400, "Insufficient inventory");
           }
