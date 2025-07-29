@@ -547,10 +547,10 @@ export const EditSupplierDialog = ({
                 }))
               }
             />
-            <AdditionalContactComponent
+            {/* <AdditionalContactComponent
               info={editableSupplierInfo}
               setInfo={setEditableSupplierInfo}
-            />
+            /> */}
           </div>
           <div className="flex justify-between mt-5">
             <EditSupplierDropdownMenu

@@ -395,10 +395,10 @@ const AddCustomerDialog = ({
               }))
             }
           />
-          <AdditionalContactComponent
+          {/* <AdditionalContactComponent
             info={customerInfo}
             setInfo={setCustomerInfo}
-          />
+          /> */}
         </div>
         <div className="flex justify-end mt-5">
           <Button

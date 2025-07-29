@@ -3,7 +3,7 @@
 import { warehouseInventory } from "./product";
 
 export interface CustomItem {
-  id?: string
+  id?: string;
   price: number;
   title: string;
   itemInfo: string;
@@ -15,17 +15,22 @@ export interface CustomItem {
   sku?: string;
   image: string;
   warehouseInventory?: warehouseInventory[];
-  selectedWarehouse?: string; 
+  selectedWarehouse?: string;
   originalWarehouse?: string;
-  inventory?: number
+  inventory?: number;
   warehouseQuantity?: {
     warehouseCode: string;
     quantity: number;
-  }[]
+  }[];
+  requiresSerialKeys?: boolean;
+  serialKey?: {
+    _id: string;
+    key: string;
+  };
 }
 
 export interface Item {
-  id: string
+  id: string;
   price: number;
   title: string;
   options: any[]; // Adjust the type of options as needed
@@ -37,13 +42,18 @@ export interface Item {
   sku?: string;
   image: string;
   warehouseInventory?: warehouseInventory[];
-  selectedWarehouse?: string; 
+  selectedWarehouse?: string;
   originalWarehouse?: string;
-  inventory?: number
+  inventory?: number;
   warehouseQuantity?: {
     warehouseCode: string;
     quantity: number;
-  }[]
+  }[];
+  requiresSerialKeys?: boolean;
+  serialKey?: {
+    _id: string;
+    key: string;
+  };
 }
 
 export interface User {
@@ -67,7 +77,7 @@ export interface User {
 // }
 
 export interface IProduct {
-  id: string
+  id: string;
   price: number;
   title: string;
   itemType: string;
@@ -78,14 +88,19 @@ export interface IProduct {
   updateInventory?: boolean; // Optional property
   image: string;
   warehouseInventory?: warehouseInventory[];
-  selectedWarehouse?: string; 
+  selectedWarehouse?: string;
   originalWarehouse?: string;
-  inventory?: number
+  inventory?: number;
   warehouseQuantity?: {
     warehouseCode: string;
     quantity: number;
-  }[]
-  sku: string
+  }[];
+  sku: string;
+  requiresSerialKeys?: boolean;
+  serialKey?: {
+    _id: string;
+    key: string;
+  };
 }
 
 // Union type for items that can be either Product or CustomItem
@@ -110,7 +125,7 @@ export interface Order {
   _id: string;
   tax: number;
   delivery: {
-    rate: number
+    rate: number;
     name: string;
   };
   discount: {
@@ -132,9 +147,9 @@ export interface Order {
     }[];
     createdAt: string;
   }[];
-  appendix?: string
-  void?: boolean
-  voidRemark?: string
-  transactionId?: string
+  appendix?: string;
+  void?: boolean;
+  voidRemark?: string;
+  transactionId?: string;
   serialKeys?: SerialKey[];
 }

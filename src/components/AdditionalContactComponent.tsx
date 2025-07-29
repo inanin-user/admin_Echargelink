@@ -5,13 +5,16 @@ import { Button } from "./ui/button";
 import { IoTrashOutline } from "react-icons/io5";
 import { InputField } from "./customers/AddCustomerDialog";
 import { IoMdAdd } from "react-icons/io";
+import { Stakeholder } from "../../types/stakeholders";
 
 const AdditionalContactComponent = ({
   info,
   setInfo,
 }: {
-  info: Customer | Supplier;
-  setInfo: React.Dispatch<React.SetStateAction<Customer | Supplier>>;
+  info: Stakeholder;
+  setInfo: React.Dispatch<
+    React.SetStateAction<Stakeholder>
+  >;
 }) => {
   return (
     <>

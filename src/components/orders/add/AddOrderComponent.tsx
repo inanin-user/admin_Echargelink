@@ -6,10 +6,9 @@ import BreadCrumbComponent from "@/components/BreadCrumbComponent";
 import AddItemComponent from "./AddItemComponent";
 import AddCustomItem from "./AddCustomItem";
 import { CustomItem, Item } from "../../../../types/orders";
-import { Customer } from "../../../../types/customers";
+import { Stakeholder } from "../../../../types/stakeholders";
 import ItemsComponent from "./ItemsComponent";
-
-import { CustomerInfoComponent } from "./CustomerInfoComponent";
+import { StakeholderInfoComponent } from "@/components/stakeholders/StakeholderInfoComponent";
 import DiscountAndDeliveryComponent from "./DiscountAndDeliveryComponent";
 import { useToast } from "@/hooks/use-toast";
 import PaymentMethodComponent from "./PaymentMethodComponent";
@@ -23,7 +22,7 @@ const AddOrderComponent = ({
   const { toast } = useToast();
   const router = useRouter();
   const [itemList, setItemList] = useState<(CustomItem | Item)[]>([]);
-  const [customerInfo, setCustomerInfo] = useState<Customer>({
+  const [stakeholderInfo, setStakeholderInfo] = useState<Stakeholder>({
     email: "",
     name: {
       english: "",
@@ -35,6 +34,7 @@ const AddOrderComponent = ({
       chinese: "",
     },
     additionalContact: [],
+    type: "customer", // Set appropriate default type
   });
 
   const [discountValue, setDiscountValue] = useState(0);
@@ -92,12 +92,25 @@ const AddOrderComponent = ({
         },
         body: JSON.stringify({
           name: {
-            english: customerInfo.name.english,
-            chinese: customerInfo.name.chinese,
+            english: stakeholderInfo.name.english,
+            chinese: stakeholderInfo.name.chinese,
           },
-          email: customerInfo.email,
-          phoneNumber: customerInfo.phoneNumber,
-          products: itemList,
+          email: stakeholderInfo.email,
+          phoneNumber: stakeholderInfo.phoneNumber,
+          products: itemList.map(item => {
+            // Keep the original item properties but convert serial key to the format API expects
+            const itemData = { ...item };
+            
+            // Include serial key information if available
+            if (item.requiresSerialKeys && item.serialKey) {
+              itemData.serialKey = {
+                _id: item.serialKey._id,
+                key: item.serialKey.key
+              };
+            }
+            
+            return itemData;
+          }),
           discount: appliedDiscount
             ? {
                 value: appliedDiscount.value,
@@ -150,7 +163,7 @@ const AddOrderComponent = ({
           <Button
             disabled={
               itemList.length === 0 ||
-              customerInfo.email === "" ||
+              stakeholderInfo.email === "" ||
               itemList.some((item) => isNaN(item.quantity))
             }
             onClick={() => {
@@ -229,9 +242,9 @@ const AddOrderComponent = ({
           />
         )}
       </div>
-      <CustomerInfoComponent
-        customerInfo={customerInfo}
-        setCustomerInfo={setCustomerInfo}
+      <StakeholderInfoComponent
+        stakeholderInfo={stakeholderInfo}
+        setStakeholderInfo={setStakeholderInfo}
       />
       <DiscountAndDeliveryComponent
         haveItem={itemList.length > 0}

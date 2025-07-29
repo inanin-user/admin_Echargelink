@@ -1,5 +1,5 @@
 import { FaUserCircle } from "react-icons/fa";
-import CustomerCombobox from "@/components/CustomerCombobox";
+import StakeholderCombobox from "@/components/StakeholderCombobox";
 import {
   Dialog,
   DialogContent,
@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { LuTrash } from "react-icons/lu";
 import { useState } from "react";
-import { Customer } from "../../../../types/customers";
+import { Stakeholder } from "../../../../types/stakeholders";
 import AdditionalContactComponent from "@/components/AdditionalContactComponent";
 import Image from "next/image";
 
@@ -49,31 +49,34 @@ export const InputField = ({
 };
 
 export const CustomerInfoComponent = ({
-  customerInfo,
-  setCustomerInfo,
+  stakeholderInfo,
+  setStakeholderInfo,
 }: {
-  customerInfo: Customer;
-  setCustomerInfo: React.Dispatch<React.SetStateAction<Customer>>;
+  stakeholderInfo: Stakeholder;
+  setStakeholderInfo: React.Dispatch<React.SetStateAction<Stakeholder>>;
 }) => {
   const { toast } = useToast();
   const [isCustomerInfoDialogOpen, setIsCustomerInfoDialogOpen] =
     useState(false);
-  const [editableCustomerInfo, setEditableCustomerInfo] = useState<Customer>({
-    email: "",
-    name: {
-      english: "",
-      chinese: "",
-    },
-    phoneNumber: "",
-    address: {
-      english: "",
-      chinese: "",
-    },
-    additionalContact: [],
-  });
+  const [editableCustomerInfo, setEditableCustomerInfo] = useState<Stakeholder>(
+    {
+      email: "",
+      name: {
+        english: "",
+        chinese: "",
+      },
+      phoneNumber: "",
+      address: {
+        english: "",
+        chinese: "",
+      },
+      additionalContact: [],
+      type: "customer", // Set appropriate default type
+    }
+  );
 
   const handleEditCustomer = () => {
-    setEditableCustomerInfo(customerInfo);
+    setEditableCustomerInfo(stakeholderInfo);
   };
 
   const handleSaveCustomer = async () => {
@@ -84,13 +87,13 @@ export const CustomerInfoComponent = ({
       toast({ title: "Name is required" });
     }
     try {
-      const response = await fetch("/api/orders/customers/update", {
+      const response = await fetch("/api/orders/stakeholders/update", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: customerInfo?.email,
+          email: stakeholderInfo?.email,
           name: {
             english: editableCustomerInfo?.name.english,
             chinese: editableCustomerInfo?.name.chinese,
@@ -106,7 +109,7 @@ export const CustomerInfoComponent = ({
 
       if (response.ok) {
         const updatedCustomer = await response.json();
-        setCustomerInfo(updatedCustomer);
+        setStakeholderInfo(updatedCustomer);
         setEditableCustomerInfo({
           email: "",
           name: {
@@ -119,6 +122,7 @@ export const CustomerInfoComponent = ({
             chinese: "",
           },
           additionalContact: [],
+          type: "customer",
         });
         setIsCustomerInfoDialogOpen(false);
       } else {
@@ -140,18 +144,21 @@ export const CustomerInfoComponent = ({
       <h3 className="py-6 px-8 font-medium text-lg">Customer info</h3>
       <hr />
       <div className="px-8 py-6">
-        {customerInfo.email === "" ? (
+        {stakeholderInfo.email === "" ? (
           <>
             <p className="text-sm">Add a customer to the order</p>
-            <CustomerCombobox setCustomerInfo={setCustomerInfo} />
+            <StakeholderCombobox
+              setStakeholderInfo={setStakeholderInfo}
+              selectedType="customer" // Or whatever type is appropriate
+            />
           </>
         ) : (
           <div className="flex justify-between">
             <div className="flex gap-3">
               <div className="flex items-center">
-                {customerInfo.customerImage ? (
+                {stakeholderInfo.image ? (
                   <Image
-                    src={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/uploads/customers/${customerInfo.customerImage}`}
+                    src={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/uploads/stakeholders/${stakeholderInfo.image}`}
                     height="50"
                     width="50"
                     alt="customer image"
@@ -163,13 +170,15 @@ export const CustomerInfoComponent = ({
               </div>
               <div>
                 <p className="font-semibold">
-                  {customerInfo.name.english && customerInfo.name.chinese
-                    ? `${customerInfo.name.english} (${customerInfo.name.chinese})`
-                    : customerInfo.name.english || customerInfo.name.chinese}
+                  {stakeholderInfo.name.english && stakeholderInfo.name.chinese
+                    ? `${stakeholderInfo.name.english} (${stakeholderInfo.name.chinese})`
+                    : stakeholderInfo.name.english ||
+                      stakeholderInfo.name.chinese}
                 </p>
                 <p className="text-xs text-gray-500">
-                  {customerInfo.email}
-                  {customerInfo.phoneNumber && `, ${customerInfo.phoneNumber}`}
+                  {stakeholderInfo.email}
+                  {stakeholderInfo.phoneNumber &&
+                    `, ${stakeholderInfo.phoneNumber}`}
                 </p>
               </div>
             </div>
@@ -197,7 +206,8 @@ export const CustomerInfoComponent = ({
                 </DialogTrigger>
                 <DialogContent className="px-2">
                   <DialogTitle className="px-2">
-                    {customerInfo.name.english || customerInfo.name.chinese}
+                    {stakeholderInfo.name.english ||
+                      stakeholderInfo.name.chinese}
                   </DialogTitle>
                   <div className="max-h-[70vh] overflow-y-auto px-2">
                     <InputField
@@ -205,7 +215,7 @@ export const CustomerInfoComponent = ({
                       value={
                         editableCustomerInfo
                           ? editableCustomerInfo.name.english
-                          : customerInfo.name.english
+                          : stakeholderInfo.name.english
                       }
                       disabled={false}
                       type="text"
@@ -224,7 +234,7 @@ export const CustomerInfoComponent = ({
                       value={
                         editableCustomerInfo
                           ? editableCustomerInfo.name.chinese
-                          : customerInfo.name.chinese
+                          : stakeholderInfo.name.chinese
                       }
                       disabled={false}
                       type="text"
@@ -240,7 +250,7 @@ export const CustomerInfoComponent = ({
                     />
                     <InputField
                       label="Email"
-                      value={customerInfo.email}
+                      value={stakeholderInfo.email}
                       type="text"
                       disabled={true}
                       onChange={() => {}}
@@ -250,7 +260,7 @@ export const CustomerInfoComponent = ({
                       value={
                         editableCustomerInfo
                           ? editableCustomerInfo.phoneNumber
-                          : customerInfo.phoneNumber
+                          : stakeholderInfo.phoneNumber
                       }
                       type="tel"
                       disabled={false}
@@ -266,7 +276,7 @@ export const CustomerInfoComponent = ({
                       value={
                         editableCustomerInfo
                           ? editableCustomerInfo.address.english
-                          : customerInfo.address.english
+                          : stakeholderInfo.address.english
                       }
                       type="text"
                       disabled={false}
@@ -285,7 +295,7 @@ export const CustomerInfoComponent = ({
                       value={
                         editableCustomerInfo
                           ? editableCustomerInfo.address.chinese
-                          : customerInfo.address.chinese
+                          : stakeholderInfo.address.chinese
                       }
                       type="text"
                       disabled={false}
@@ -315,7 +325,7 @@ export const CustomerInfoComponent = ({
                     <div
                       className="border border-red-500 text-red-500 rounded-full p-1 hover:bg-red-500 hover:text-white cursor-pointer"
                       onClick={() =>
-                        setCustomerInfo({
+                        setStakeholderInfo({
                           email: "",
                           phoneNumber: "",
                           address: {
@@ -327,6 +337,7 @@ export const CustomerInfoComponent = ({
                             chinese: "",
                           },
                           additionalContact: [],
+                          type: "customer",
                         })
                       }
                     >

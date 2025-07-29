@@ -70,7 +70,9 @@ const AddItemComponent = ({
       inventory: baseInventory,
       warehouseInventory: baseWarehouseInventory,
       manageVariants,
-    } = selectedProduct; // Get the base price
+      requiresSerialKeys,
+      serialKeys,
+    } = selectedProduct;
     const options = Object.entries(selectedOptions).map(
       ([optionName, optionValue]) => ({
         optionName,
@@ -126,7 +128,20 @@ const AddItemComponent = ({
       }
     }
 
-    if (inventory === 0) {
+    let selectedSerialKey = null;
+    if (requiresSerialKeys && serialKeys && serialKeys.length > 0) {
+      const availableKey = serialKeys.find((key) => !key.isAssigned);
+      if (!availableKey) {
+        alert("No available serial keys for this product.");
+        return;
+      }
+      selectedSerialKey = availableKey;
+    }
+
+    if (
+      (inventory === 0 && !selectedSerialKey) ||
+      (requiresSerialKeys && !selectedSerialKey)
+    ) {
       alert("This product is out of stock.");
       return;
     }
@@ -161,6 +176,13 @@ const AddItemComponent = ({
         variantTrackInventory: selectedProduct.variantTrackInventory,
         inventory,
         warehouseQuantity,
+        requiresSerialKeys: selectedProduct.requiresSerialKeys,
+        serialKey: selectedSerialKey
+          ? {
+              _id: (selectedSerialKey as any)._id,
+              key: selectedSerialKey.key,
+            }
+          : undefined,
       },
     ]);
 

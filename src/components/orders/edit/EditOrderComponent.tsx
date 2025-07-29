@@ -18,13 +18,6 @@ import AddItemComponent from "./AddItemComponent";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { IProduct, Order, ProductOrCustomItem } from "../../../../types/orders";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 const EditOrderComponent = ({
   order,
@@ -67,6 +60,18 @@ const EditOrderComponent = ({
 
   const handleQuantityChange = (index: number, newQuantity: number) => {
     const updatedProducts = [...editProducts];
+    const product = updatedProducts[index];
+
+    // Prevent quantity reduction for serial key products
+    if (product.requiresSerialKeys && newQuantity < product.quantity) {
+      toast({
+        title: "Cannot reduce quantity",
+        description: "Products with serial keys cannot have their quantity reduced",
+        variant: "destructive",
+      });
+      return;
+    }
+
     // Check if the product should be removed
     if (updatedProducts[index].addDuringEdit && newQuantity === 0) {
       // Remove the product from the list
@@ -110,6 +115,17 @@ const EditOrderComponent = ({
 
   const handleRemoveProduct = (index: number) => {
     const updatedProducts = [...editProducts];
+    const product = updatedProducts[index];
+
+    if (product.requiresSerialKeys && !product.addDuringEdit) {
+      toast({
+        title: "Cannot remove",
+        description: "Products with serial keys cannot be removed from existing orders",
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (updatedProducts[index].addDuringEdit) {
       updatedProducts.splice(index, 1);
     } else {
@@ -347,6 +363,11 @@ const EditOrderComponent = ({
                       <p className={`${checkQuantity0 && "text-gray-300"}`}>
                         Price: ${price.toFixed(2)}
                       </p>
+                      {/* {product.requiresSerialKeys && (
+                        <p className="text-xs text-amber-600">
+                          Serial key: {product.serialKey?.key}
+                        </p>
+                      )} */}
                       {(hasWarehouseQuantityChanged(product, itemIndex) ||
                         product.quantity !== originalQuantity) &&
                         product.itemType === "product" && (

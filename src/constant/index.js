@@ -49,31 +49,36 @@ export const sidebarLinks = [
   },
   {
     imgURL: <GrStakeholder className="relative size-6" />,
+    route: "/stakeholders",
     label: "Stakeholders",
-    isGroup: true,
-    children: [
-      {
-        imgURL: <GiHumanTarget className="relative size-6" />,
-        route: "/prospects",
-        label: "Prospects",
-      },
-      {
-        imgURL: <FaRegUser className="relative size-6" />,
-        route: "/customers",
-        label: "Customers",
-      },
-      {
-        imgURL: <CiDeliveryTruck className="relative size-6" />,
-        route: "/suppliers",
-        label: "Suppliers",
-      },
-      {
-        imgURL: <BsPeople className="relative size-6" />,
-        route: "/members",
-        label: "Members",
-      },
-    ],
   },
+  // {
+  //   imgURL: <GrStakeholder className="relative size-6" />,
+  //   label: "Stakeholders",
+  //   isGroup: true,
+  //   children: [
+  //     {
+  //       imgURL: <GiHumanTarget className="relative size-6" />,
+  //       route: "/prospects",
+  //       label: "Prospects",
+  //     },
+  //     {
+  //       imgURL: <FaRegUser className="relative size-6" />,
+  //       route: "/customers",
+  //       label: "Customers",
+  //     },
+  //     {
+  //       imgURL: <CiDeliveryTruck className="relative size-6" />,
+  //       route: "/suppliers",
+  //       label: "Suppliers",
+  //     },
+  //     {
+  //       imgURL: <BsPeople className="relative size-6" />,
+  //       route: "/members",
+  //       label: "Members",
+  //     },
+  //   ],
+  // },
   {
     imgURL: <AiOutlineDollar className="relative size-6" />,
     label: "Sales",

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { IoIosSearch, IoMdAdd } from "react-icons/io";
+import { IoMdAdd } from "react-icons/io";
 import { Product } from "../../../../types/product";
 import Image from "next/image";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -13,7 +13,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
 import AddItemSearchBar from "@/components/AddItemSearchBar";
 
 const AddItemComponent = ({
@@ -65,7 +64,9 @@ const AddItemComponent = ({
       inventory: baseInventory,
       warehouseInventory: baseWarehouseInventory,
       manageVariants,
-    } = selectedProduct; // Get the base price
+      requiresSerialKeys,
+      serialKeys,
+    } = selectedProduct; // Get product info including serial keys
     const options = Object.entries(selectedOptions).map(
       ([optionName, optionValue]) => ({
         optionName,
@@ -117,7 +118,23 @@ const AddItemComponent = ({
       }
     }
 
-    if (inventory === 0) {
+    // Handle serial keys for products that require them
+    let selectedSerialKey = null;
+    if (requiresSerialKeys && serialKeys && serialKeys.length > 0) {
+      // Find the first available (unassigned) serial key
+      const availableKey = serialKeys.find((key) => !key.isAssigned);
+      if (!availableKey) {
+        alert("No available serial keys for this product.");
+        return;
+      }
+      selectedSerialKey = availableKey;
+    }
+
+    // Around line 124, modify the inventory check for serial key products
+    if (
+      (inventory === 0 && !selectedSerialKey) ||
+      (requiresSerialKeys && !selectedSerialKey)
+    ) {
       alert("This product is out of stock.");
       return;
     }
@@ -154,6 +171,13 @@ const AddItemComponent = ({
         inventory,
         variantTrackInventory: selectedProduct.variantTrackInventory,
         sku: selectedProduct.sku,
+        requiresSerialKeys: selectedProduct.requiresSerialKeys,
+        serialKey: selectedSerialKey
+          ? {
+              _id: (selectedSerialKey as any)._id,
+              key: selectedSerialKey.key,
+            }
+          : undefined,
       },
     ]);
 

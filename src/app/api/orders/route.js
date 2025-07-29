@@ -31,11 +31,25 @@ export async function POST(req) {
     await connectMongoDB();
     const currentUser = await getCurrentUser();
     const useWarehouseInventory = false;
+    
+    // Track products with serial keys to update after order creation
+    const serialKeyUpdates = [];
 
     for (const product of products) {
       if (product.itemType !== "product") {
         continue;
       }
+      
+      // Store serial key info for later processing
+      if (product.requiresSerialKeys && product.serialKey) {
+        serialKeyUpdates.push({
+          productId: product.id,
+          serialKeyId: product.serialKey.id,
+          key: product.serialKey.key
+        });
+        continue; // Skip regular inventory processing for serial key products
+      }
+      
       if (product.manageVariants) {
         const productInDB = await Product.findOne({
           "productVariants.id": product.id,
@@ -178,6 +192,26 @@ export async function POST(req) {
           }
         }
       }
+
+      // Handle serial keys for products
+      if (product.requiresSerialKeys && product.serialKey) {
+        const serialKeyId = product.serialKey.id;
+        
+        // Find the serial key in the product and mark it as assigned
+        await Product.updateOne(
+          { _id: product.id, "serialKeys._id": serialKeyId },
+          {
+            $set: {
+              "serialKeys.$.isAssigned": true,
+              "serialKeys.$.assignedAt": new Date(),
+              "serialKeys.$.assignedTo": orderNumber.toString() // Use the order number as reference
+            }
+          }
+        );
+        
+        // No need to decrease inventory as it's managed by serial key count
+        continue; // Skip regular inventory processing for serial key products
+      }
     }
 
     const highestOrder = await Orders.aggregate([
@@ -204,6 +238,20 @@ export async function POST(req) {
       ],
       client: "Alalba",
     });
+    
+    // Now update the serial keys AFTER order creation
+    for (const update of serialKeyUpdates) {
+      await Product.updateOne(
+        { _id: update.productId, "serialKeys._id": update.serialKeyId },
+        {
+          $set: {
+            "serialKeys.$.isAssigned": true,
+            "serialKeys.$.assignedAt": new Date(),
+            "serialKeys.$.assignedTo": orderNumber.toString()
+          }
+        }
+      );
+    }
 
     await Log.create({
       title: `Order #${orderNumber} is created`,
@@ -273,6 +321,25 @@ export async function PATCH(req) {
 
       // If product is being added during edit
       if (addDuringEdit) {
+        // Add this block to handle newly added serial key products
+        if (product.requiresSerialKeys && product.serialKey) {
+          // Find the product and mark its serial key as assigned
+          await Product.updateOne(
+            { _id: id, "serialKeys._id": product.serialKey._id },
+            {
+              $set: {
+                "serialKeys.$.isAssigned": true,
+                "serialKeys.$.assignedAt": new Date(),
+                "serialKeys.$.assignedTo": order.orderNumber.toString()
+              }
+            }
+          );
+          
+          // Add product to order without inventory changes
+          order.products.push({ ...product });
+          continue; // Skip the rest of inventory processing
+        }
+        
         if (manageVariants) {
           const productInDB = await Product.findOne({
             "productVariants.id": id,
@@ -414,6 +481,13 @@ export async function PATCH(req) {
       // Find existing product in order
       const orderProduct = order.products.find((p) => p.id === id);
       if (!orderProduct) continue;
+
+      // Prevent modifications to products with serial keys
+      if (orderProduct.requiresSerialKeys) {
+        // Only allow price changes for serial key products
+        orderProduct.price = price;
+        continue; // Skip quantity changes and inventory updates
+      }
 
       const originalQuantity = orderProduct.quantity;
       const quantityDifference = quantity - originalQuantity;
