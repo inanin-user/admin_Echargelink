@@ -7,7 +7,7 @@ import Log from "../../../../models/Log";
 import Warehouse from "../../../../models/warehouse";
 import { NextResponse } from "next/server";
 import { connectMongoDB } from "@/lib/mongodb";
-import Quotation from '../../../../models/quotations'
+import Quotation from "../../../../models/quotations";
 
 export async function PATCH(req) {
   try {
@@ -114,7 +114,7 @@ export async function PATCH(req) {
         title: `Warehouse inventory enabled`,
         page: "Warehouse",
         username: currentUser.username,
-        client: currentUser.client,
+        // client: currentUser.client,
       });
     } else {
       await Warehouse.deleteMany({
@@ -192,7 +192,7 @@ export async function PATCH(req) {
         title: `Warehouse inventory disabled`,
         page: "Warehouse",
         username: currentUser.username,
-        client: currentUser.client,
+        // client: currentUser.client,
       });
     }
 

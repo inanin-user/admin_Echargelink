@@ -15,13 +15,8 @@ export async function POST(req) {
       return NextResponse.json({ message: "Order not found" }, { status: 404 });
     }
 
-    if (deliveryNote.client !== currentUser.client) {
-      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-    }
-
     // Fetch existing orders to determine the order number
     const highestInvoice = await Invoice.aggregate([
-      { $match: { client: currentUser.client } },
       {
         $group: { _id: null, maxInvoiceNumber: { $max: "$invoiceNumber" } },
       },
@@ -59,7 +54,10 @@ export async function POST(req) {
       dueDate: Date(),
       appendix: deliveryNote.appendix,
       subtotal:
-      deliveryNote.total + deliveryNote.tax - deliveryNote.discount.value + deliveryNote.delivery.rate,
+        deliveryNote.total +
+        deliveryNote.tax -
+        deliveryNote.discount.value +
+        deliveryNote.delivery.rate,
     });
 
     if (!invoice) {

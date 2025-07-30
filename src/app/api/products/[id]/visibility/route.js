@@ -25,7 +25,7 @@ export async function PATCH(request, { params }) {
       }`,
       page: "Product",
       username: currentUser.username,
-      client: currentUser.client
+      // client: currentUser.client
     });
     return NextResponse.json({
       message: "Product visibility updated successfully",

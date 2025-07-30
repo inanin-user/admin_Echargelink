@@ -77,6 +77,8 @@ export const StakeholderInfoComponent = ({
     type: stakeholderType || "customer", // Default type
   });
 
+  console.log(stakeholderInfo);
+
   const handleEditStakeholder = () => {
     setEditableInfo(stakeholderInfo);
   };

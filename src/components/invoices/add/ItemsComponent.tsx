@@ -13,18 +13,22 @@ import {
 const ItemsComponent = ({
   itemList,
   setItemList,
-  // setAppliedDiscount, // Add this prop
+  disableSerialKeyQuantityChange,
 }: {
   itemList: (CustomItem | Item)[];
   setItemList: React.Dispatch<React.SetStateAction<(CustomItem | Item)[]>>;
-  // setAppliedDiscount: React.Dispatch<
-  //   React.SetStateAction<{ value: number; reason: string } | null>
-  // >; // Add this type
+  disableSerialKeyQuantityChange?: boolean;
 }) => {
   const updateQuantity = (index: number, newQuantity: number) => {
+    // Check if this item has a serial key and quantity change is disabled
+    if (disableSerialKeyQuantityChange && itemList[index].requiresSerialKeys && itemList[index].serialKey) {
+      // Maybe add a toast or alert here
+      return;
+    }
+    
     setItemList((prev) => {
       const updatedItems = [...prev];
-      updatedItems[index].quantity = newQuantity; // Update the quantity
+      updatedItems[index].quantity = newQuantity;
       return updatedItems;
     });
   };

@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { Installment, InvoiceType } from "../../../../types/invoice";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
-import { Customer } from "../../../../types/customers";
+import { Stakeholder } from "../../../../types/stakeholders";
 import { CustomItem, Item } from "../../../../types/orders";
 import AdditionalInfoComponent from "../add/AdditionalInfoComponent";
 import PaymentDetailComponent from "../add/PaymentDetailComponent";
@@ -27,7 +27,7 @@ const EditInvoiceComponent = ({
 
   const [title, setTitle] = useState("");
   const [itemList, setItemList] = useState<(CustomItem | Item)[]>([]);
-  const [customerInfo, setCustomerInfo] = useState<Customer>({
+  const [stakeholderInfo, setStakeholderInfo] = useState<Stakeholder>({
     email: "",
     name: {
       english: "",
@@ -38,7 +38,8 @@ const EditInvoiceComponent = ({
       english: "",
       chinese: "",
     },
-    additionalContact: []
+    additionalContact: [],
+    type: "customer", // Set default type
   });
   const [appendix, setAppendix] = useState("");
   const [paymentType, setPaymentType] = useState<
@@ -97,7 +98,12 @@ const EditInvoiceComponent = ({
     if (invoice) {
       setTitle(invoice.title);
       setItemList(invoice.products);
-      setCustomerInfo(invoice.customerInfo);
+      // Convert customerInfo to stakeholderInfo
+      setStakeholderInfo({
+        ...invoice.customerInfo,
+        type: "customer", // Default type
+        additionalContact: invoice.customerInfo.additionalContact || []
+      });
       setPaymentType(invoice.paymentType);
       setAppliedDiscount(invoice.discount);
       if (invoice.appendix) {
@@ -129,7 +135,7 @@ const EditInvoiceComponent = ({
     if (
       !paymentType ||
       itemList.length === 0 ||
-      !customerInfo.email ||
+      !stakeholderInfo.email ||
       !title
     ) {
       toast({
@@ -144,7 +150,13 @@ const EditInvoiceComponent = ({
     const baseInvoiceData = {
       _id: invoice._id,
       title,
-      customerInfo,
+      customerInfo: {  // Keep customerInfo structure for API compatibility
+        name: stakeholderInfo.name,
+        email: stakeholderInfo.email,
+        phoneNumber: stakeholderInfo.phoneNumber,
+        address: stakeholderInfo.address,
+        additionalContact: stakeholderInfo.additionalContact
+      },
       products: itemList,
       subtotal,
       total,
@@ -271,7 +283,7 @@ const EditInvoiceComponent = ({
           <Button
             disabled={
               itemList.length === 0 ||
-              customerInfo.email === "" ||
+              stakeholderInfo.email === "" ||
               title === "" ||
               paymentType === "" ||
               (paymentType === "balance" && !dueDate) ||
@@ -291,8 +303,8 @@ const EditInvoiceComponent = ({
       <InvoiceInfoComponent
         title={title}
         setTitle={setTitle}
-        customerInfo={customerInfo}
-        setCustomerInfo={setCustomerInfo}
+        stakeholderInfo={stakeholderInfo}  // Changed from customerInfo
+        setStakeholderInfo={setStakeholderInfo}  // Changed from setCustomerInfo
         setPaymentType={setPaymentType}
         quotationNumber={quotationNumber}
         setQuotationNumber={setQuotationNumber}
@@ -324,7 +336,7 @@ const EditInvoiceComponent = ({
           <ItemsComponent
             itemList={itemList}
             setItemList={setItemList}
-            // setAppliedDiscount={setAppliedDiscount}
+            disableSerialKeyQuantityChange={true}
           />
         )}
       </div>

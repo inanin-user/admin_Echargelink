@@ -6,7 +6,7 @@ import BreadCrumbComponent from "@/components/BreadCrumbComponent";
 import AddItemComponent from "./AddItemComponent";
 import AddCustomItem from "./AddCustomItem";
 import { CustomItem, Item } from "../../../../types/orders";
-import { Customer } from "../../../../types/customers";
+import { Stakeholder } from "../../../../types/stakeholders";
 import ItemsComponent from "./ItemsComponent";
 import { InvoiceInfoComponent } from "./InvoiceInfoComponent";
 import { useToast } from "@/hooks/use-toast";
@@ -26,7 +26,7 @@ const AddInvoiceComponent = ({
 
   const [title, setTitle] = useState("");
   const [itemList, setItemList] = useState<(CustomItem | Item)[]>([]);
-  const [customerInfo, setCustomerInfo] = useState<Customer>({
+  const [stakeholderInfo, setStakeholderInfo] = useState<Stakeholder>({
     email: "",
     name: {
       english: "",
@@ -38,6 +38,7 @@ const AddInvoiceComponent = ({
       chinese: "",
     },
     additionalContact: [],
+    type: "customer", // Set default type
   });
 
   const [discountValue, setDiscountValue] = useState(0);
@@ -101,7 +102,7 @@ const AddInvoiceComponent = ({
     if (
       !paymentType ||
       itemList.length === 0 ||
-      !customerInfo.email ||
+      !stakeholderInfo.email ||
       !title
     ) {
       toast({
@@ -115,7 +116,12 @@ const AddInvoiceComponent = ({
     // Construct base invoice data
     const baseInvoiceData = {
       title,
-      customerInfo,
+      customerInfo: { // Keep customerInfo structure for API compatibility
+        name: stakeholderInfo.name,
+        email: stakeholderInfo.email,
+        phoneNumber: stakeholderInfo.phoneNumber,
+        address: stakeholderInfo.address
+      },
       products: itemList,
       discount: appliedDiscount || undefined,
       subtotal,
@@ -244,7 +250,7 @@ const AddInvoiceComponent = ({
           <Button
             disabled={
               itemList.length === 0 ||
-              customerInfo.email === "" ||
+              stakeholderInfo.email === "" ||
               title === "" ||
               paymentType === "" ||
               (paymentType === "balance" && !dueDate) ||
@@ -264,8 +270,8 @@ const AddInvoiceComponent = ({
       <InvoiceInfoComponent
         title={title}
         setTitle={setTitle}
-        customerInfo={customerInfo}
-        setCustomerInfo={setCustomerInfo}
+        stakeholderInfo={stakeholderInfo}  // Changed from customerInfo
+        setStakeholderInfo={setStakeholderInfo}  // Changed from setCustomerInfo
         setPaymentType={setPaymentType}
         quotationNumber={quotationNumber}
         setQuotationNumber={setQuotationNumber}
@@ -297,7 +303,7 @@ const AddInvoiceComponent = ({
           <ItemsComponent
             itemList={itemList}
             setItemList={setItemList}
-            // setAppliedDiscount={setAppliedDiscount}
+            disableSerialKeyQuantityChange={true}
           />
         )}
       </div>

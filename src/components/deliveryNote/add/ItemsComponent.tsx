@@ -24,6 +24,7 @@ const ItemsComponent = ({
   setAppliedDiscount,
   setAppliedDelivery,
   useWarehouseInventory,
+  disableSerialKeyQuantityChange,
 }: {
   itemList: (CustomItem | Item)[];
   setItemList: React.Dispatch<React.SetStateAction<(Item | CustomItem)[]>>;
@@ -34,31 +35,23 @@ const ItemsComponent = ({
     React.SetStateAction<{ name: string; rate: number } | null>
   >;
   useWarehouseInventory: boolean;
+  disableSerialKeyQuantityChange?: boolean;
 }) => {
   console.log(itemList);
 
   const { toast } = useToast();
 
-  // useEffect(() => {
-  //   setItemList((prev) =>
-  //     prev.map((item) => {
-  //       if (!item.selectedWarehouse && item.warehouseInventory) {
-  //         // Find first warehouse with non-zero inventory
-  //         const defaultWarehouse = item.warehouseInventory.find(
-  //           (wh) => wh.inventory > 0
-  //         );
-  //         if (defaultWarehouse) {
-  //           return {
-  //             ...item,
-  //             selectedWarehouse: defaultWarehouse.warehouseCode,
-  //           };
-  //         }
-  //       }
-  //       return item;
-  //     })
-  //   );
-  // }, []);
   const updateIndividualQuantity = (index: number, newQuantity: number) => {
+    // Check if this item has a serial key and quantity change is disabled
+    if (disableSerialKeyQuantityChange && itemList[index].requiresSerialKeys && itemList[index].serialKey) {
+      toast({
+        title: "Cannot change quantity",
+        description: "Products with serial keys cannot have their quantity changed",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     setItemList((prev) => {
       const updatedItems = [...prev];
       updatedItems[index].quantity = newQuantity; // Update the quantity
@@ -71,6 +64,16 @@ const ItemsComponent = ({
     index: number,
     newQuantity: number
   ) => {
+    // Check if this item has a serial key and quantity change is disabled
+    if (disableSerialKeyQuantityChange && itemList[itemIndex].requiresSerialKeys && itemList[itemIndex].serialKey) {
+      toast({
+        title: "Cannot change quantity",
+        description: "Products with serial keys cannot have their quantity changed",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     setItemList((prev) => {
       const updatedItems = [...prev];
       if (useWarehouseInventory) {
@@ -96,6 +99,16 @@ const ItemsComponent = ({
   };
 
   const deleteItem = (index: number) => {
+    // Check if this item has a serial key and quantity change is disabled
+    if (disableSerialKeyQuantityChange && itemList[index].requiresSerialKeys && itemList[index].serialKey) {
+      toast({
+        title: "Cannot remove item",
+        description: "Products with serial keys cannot be removed in edit mode",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     setItemList((prev) => {
       const updatedList = prev.filter((_, i) => i !== index); // Remove the item at the specified index
       // Reset appliedDiscount and appliedDelivery if the list is empty
@@ -117,7 +130,12 @@ const ItemsComponent = ({
           image,
           warehouseInventory,
           warehouseQuantity,
+          requiresSerialKeys,
+          serialKey,
         } = item;
+
+        // Determine if this item should have quantity changes disabled
+        const isQuantityDisabled = disableSerialKeyQuantityChange && requiresSerialKeys && !!serialKey;
 
         return (
           <div
@@ -137,6 +155,9 @@ const ItemsComponent = ({
               <div className="max-w-xs overflow-hidden flex flex-col justify-center">
                 <p className="font-semibold truncate">{title}</p>
                 <p>Price: ${price}</p>
+                {serialKey && (
+                  <p className="text-blue-600">Serial Key: {serialKey.key}</p>
+                )}
                 {itemType === "custom item" &&
                   (item as CustomItem).itemInfo && (
                     <p>
@@ -159,7 +180,6 @@ const ItemsComponent = ({
                   )}
               </div>
             </div>
-            {/* <div className="flex flex-col lg:flex-row lg:items-center w-3/12 gap-2"> */}
             <div className="flex flex-col gap-3 w-3/12">
               {useWarehouseInventory &&
                 warehouseInventory?.map((warehouse, index) => {
@@ -180,6 +200,7 @@ const ItemsComponent = ({
                         type="number"
                         min={0}
                         max={warehouse.inventory}
+                        disabled={isQuantityDisabled}
                         onChange={(e) => {
                           const newQuantity = parseInt(e.target.value);
                           if (newQuantity > warehouse.inventory) {
@@ -204,12 +225,13 @@ const ItemsComponent = ({
             {!useWarehouseInventory && (
               <div className="flex items-center w-2/12">
                 <div className="flex flex-col w-full">
-                  <Input
+                  <Input 
                     className="h-8 rounded-sm"
                     type="number"
                     min={1}
                     max={item.inventory}
                     value={item.quantity}
+                    disabled={isQuantityDisabled}
                     onChange={(e) => {
                       const newQuantity = Number(e.target.value);
                       if (item.inventory && newQuantity > item.inventory) {
@@ -239,15 +261,21 @@ const ItemsComponent = ({
                 <TooltipTrigger>
                   <div>
                     <div
-                      className="border border-red-500 text-red-500 rounded-full p-1 hover:bg-red-500 hover:text-white cursor-pointer"
-                      onClick={() => deleteItem(itemIndex)}
+                      className={`border border-red-500 text-red-500 rounded-full p-1 ${
+                        isQuantityDisabled 
+                          ? "opacity-50 cursor-not-allowed" 
+                          : "hover:bg-red-500 hover:text-white cursor-pointer"
+                      }`}
+                      onClick={() => !isQuantityDisabled && deleteItem(itemIndex)}
                     >
                       <LuTrash />
                     </div>
                   </div>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>Remove item</p>
+                  {isQuantityDisabled 
+                    ? "Cannot remove items with serial keys" 
+                    : "Remove item"}
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>

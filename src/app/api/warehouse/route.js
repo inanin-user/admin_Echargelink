@@ -94,7 +94,7 @@ export async function PATCH(req) {
       title: `Warehouse inventory edited`,
       page: "Warehouse",
       username: currentUser.username,
-      client: currentUser.client,
+      // client: currentUser.client,
     });
 
     return NextResponse.json(
@@ -199,7 +199,7 @@ export async function POST(req) {
       title: `Warehouse "${warehouse.code}" created`,
       page: "Warehouse",
       username: currentUser.username,
-      client: currentUser.client,
+      // client: currentUser.client,
     });
 
     return NextResponse.json(

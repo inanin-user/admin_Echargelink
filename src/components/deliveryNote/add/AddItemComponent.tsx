@@ -65,7 +65,9 @@ const AddItemComponent = ({
       inventory: baseInventory,
       warehouseInventory: baseWarehouseInventory,
       manageVariants,
-    } = selectedProduct; // Get the base price
+      requiresSerialKeys,
+      serialKeys,
+    } = selectedProduct; // Added serialKeys properties
     const options = Object.entries(selectedOptions).map(
       ([optionName, optionValue]) => ({
         optionName,
@@ -117,10 +119,27 @@ const AddItemComponent = ({
       }
     }
 
-    if (inventory === 0) {
+    // Handle serial keys for products that require them
+    let selectedSerialKey = null;
+    if (requiresSerialKeys && serialKeys && serialKeys.length > 0) {
+      // Find the first available (unassigned) serial key
+      const availableKey = serialKeys.find((key) => !key.isAssigned);
+      if (!availableKey) {
+        alert("No available serial keys for this product.");
+        return;
+      }
+      selectedSerialKey = availableKey;
+    }
+
+    // Check inventory, considering serial keys
+    if (
+      (inventory === 0 && !selectedSerialKey) ||
+      (requiresSerialKeys && !selectedSerialKey)
+    ) {
       alert("This product is out of stock.");
       return;
     }
+    
     if (itemList.find((p) => p.id === id)) {
       alert("This product is already in the delivery note.");
       return;
@@ -154,6 +173,13 @@ const AddItemComponent = ({
         inventory,
         variantTrackInventory: selectedProduct.variantTrackInventory,
         sku: selectedProduct.sku,
+        requiresSerialKeys: selectedProduct.requiresSerialKeys,
+        serialKey: selectedSerialKey
+          ? {
+              _id: (selectedSerialKey as any)._id,
+              key: selectedSerialKey.key,
+            }
+          : undefined,
       },
     ]);
 
@@ -300,9 +326,6 @@ const AddItemComponent = ({
                       {Object.keys(selectedOptions).length > 0 &&
                         selectedProduct?._id === product._id && (
                           <p className="text-sm text-gray-500">
-                            {/* {Object.entries(selectedOptions)
-                              .map(([value]) => `${value}`)
-                              .join(" | ")} */}
                             {Object.values(selectedOptions).join(" | ")}
                           </p>
                         )}

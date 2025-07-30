@@ -350,21 +350,20 @@ const InvoiceDetailComponent = ({
       <div className="bg-white py-6 mt-6 rounded-md ">
         <div className="flex justify-between px-8 mb-4">
           <Image
-            src="/images/alalba-logo.png"
+            src="/1752480929904-logo (1).png"
             width={60}
             height={60}
             alt="logo"
           />
           <p className="text-sm text-right">
-            Shop 221, 荷里活廣場, 鑽石山, <br />
-            Kowloon Shop B77A Windsor House, <br />
-            CWB Hong Kong
+          Unit H, 25/F., Legend Tower, 7 Shing Yip Street,<br />
+          Kowloon, Hong Kong
           </p>
         </div>
         <div className="px-8 flex justify-between">
           <div>
             <h3 className="font-semibold">
-              {client === "Ms.Cheung" ? "Expander" : "Alalba"}
+              eChargeLink
             </h3>
           </div>
           <div

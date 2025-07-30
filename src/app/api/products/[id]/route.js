@@ -172,7 +172,7 @@ export async function PATCH(request, { params }) {
       title: `Product "${updatedProduct.title}" is edited`,
       page: "Product",
       username: currentUser.username,
-      client: "Alalba",
+      // client: "Alalba",
     });
 
     return NextResponse.json({

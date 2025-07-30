@@ -133,7 +133,7 @@ export async function POST(req) {
       title: `Product "${productData.title}" is created`,
       page: "Product",
       username: currentUser.username,
-      client: "Alalba",
+      // client: "Alalba",
     });
 
     return NextResponse.json(
@@ -175,7 +175,7 @@ export async function DELETE(req) {
       title: `${result.deletedCount} product(s) deleted`,
       page: "Product",
       username: currentUser.username,
-      client: "Alalba",
+      // client: "Alalba",
     });
 
     return NextResponse.json(

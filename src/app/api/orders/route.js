@@ -257,7 +257,7 @@ export async function POST(req) {
       title: `Order #${orderNumber} is created`,
       page: "Orders",
       username: currentUser.username,
-      client: "Alalba",
+      // client: "Alalba",
     });
 
     return NextResponse.json(
@@ -699,7 +699,7 @@ export async function PATCH(req) {
       title: `Order #${order.orderNumber} is edited`,
       page: "Orders",
       username: currentUser.username,
-      client: "Alalba",
+      // client: "Alalba",
     });
 
     return NextResponse.json(

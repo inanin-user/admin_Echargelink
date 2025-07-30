@@ -6,10 +6,10 @@ import BreadCrumbComponent from "@/components/BreadCrumbComponent";
 import AddItemComponent from "./AddItemComponent";
 import AddCustomItem from "./AddCustomItem";
 import { CustomItem, Item } from "../../../../types/orders";
-import { Customer } from "../../../../types/customers";
+import { Stakeholder } from "../../../../types/stakeholders";
 import ItemsComponent from "../add/ItemsComponent";
 
-import { CustomerInfoComponent } from "../add/CustomerInfoComponent";
+import { StakeholderInfoComponent } from "@/components/stakeholders/StakeholderInfoComponent";
 import DiscountAndDeliveryComponent from "../add/DiscountAndDeliveryComponent";
 import { useToast } from "@/hooks/use-toast";
 import AdditionalInfoComponent from "../add/AdditionalInfoComponent";
@@ -25,7 +25,7 @@ const EditDeliveryNoteComponent = ({
   const { toast } = useToast();
   const router = useRouter();
   const [itemList, setItemList] = useState<(CustomItem | Item)[]>([]);
-  const [customerInfo, setCustomerInfo] = useState<Customer>({
+  const [stakeholderInfo, setStakeholderInfo] = useState<Stakeholder>({
     email: "",
     name: {
       english: "",
@@ -37,6 +37,7 @@ const EditDeliveryNoteComponent = ({
       chinese: "",
     },
     additionalContact: [],
+    type: "customer", // Set default type
   });
 
   const [discountValue, setDiscountValue] = useState(0);
@@ -57,7 +58,18 @@ const EditDeliveryNoteComponent = ({
 
   useEffect(() => {
     setItemList(deliveryNote.products);
-    setCustomerInfo(deliveryNote.customerInfo);
+    
+    // Convert customerInfo to stakeholderInfo format
+    const customerInfo = deliveryNote.customerInfo;
+    setStakeholderInfo({
+      email: customerInfo.email,
+      name: customerInfo.name,
+      phoneNumber: customerInfo.phoneNumber,
+      address: customerInfo.address,
+      additionalContact: customerInfo.additionalContact || [],
+      type: "customer", // Set as customer by default
+    });
+    
     setDeliveryName(deliveryNote.delivery.name);
     setDeliveryRate(deliveryNote.delivery.rate);
     setAppendix(deliveryNote.appendix || "");
@@ -95,6 +107,12 @@ const EditDeliveryNoteComponent = ({
 
   const handleUpdateDeliveryButton = async () => {
     try {
+      // Prepare items with updateInventory flag
+      const productsWithUpdateFlag = itemList.map(item => ({
+        ...item,
+        updateInventory: true // Make sure inventory is updated
+      }));
+
       const response = await fetch("/api/delivery-note", {
         method: "PATCH",
         headers: {
@@ -103,18 +121,18 @@ const EditDeliveryNoteComponent = ({
         body: JSON.stringify({
           deliveryId: deliveryNote._id,
           customerInfo: {
-            email: customerInfo.email,
-            phoneNumber: customerInfo.phoneNumber,
+            email: stakeholderInfo.email,
+            phoneNumber: stakeholderInfo.phoneNumber,
             name: {
-              english: customerInfo.name.english,
-              chinese: customerInfo.name.chinese,
+              english: stakeholderInfo.name.english,
+              chinese: stakeholderInfo.name.chinese,
             },
             address: {
-              english: customerInfo.address.english,
-              chinese: customerInfo.address.chinese,
+              english: stakeholderInfo.address.english,
+              chinese: stakeholderInfo.address.chinese,
             },
           },
-          products: itemList,
+          products: productsWithUpdateFlag,  // Use the modified products array
           discount: appliedDiscount
             ? {
                 value: appliedDiscount.value,
@@ -139,12 +157,12 @@ const EditDeliveryNoteComponent = ({
       });
       if (response.ok) {
         toast({
-          title: "Delivery note added successfully",
+          title: "Delivery note updated successfully",
         });
         router.push(`/deliverynote`);
       }
     } catch (error) {
-      console.error("Error adding delivery note:", error);
+      console.error("Error updating delivery note:", error);
     }
   };
 
@@ -153,11 +171,11 @@ const EditDeliveryNoteComponent = ({
       <BreadCrumbComponent
         rootLink={"/deliverynote"}
         rootTitle="Delivery Note"
-        pageTitle="Add Delivery Note"
+        pageTitle="Edit Delivery Note"
       />
       <div className="flex justify-between gap-2">
         <h1 className="text-[24px] leading-[30px] lg:text-[30px] lg:leading-[38px] font-semibold border-none bg-gray-100">
-          New Delivery Note
+          Edit Delivery Note
         </h1>
         <div className="flex gap-2">
           <Button
@@ -169,7 +187,7 @@ const EditDeliveryNoteComponent = ({
           <Button
             disabled={
               itemList.length === 0 ||
-              customerInfo.email === "" ||
+              stakeholderInfo.email === "" ||
               itemList.some((item) => isNaN(item.quantity))
             }
             onClick={() => {
@@ -243,12 +261,13 @@ const EditDeliveryNoteComponent = ({
             setAppliedDiscount={setAppliedDiscount}
             setAppliedDelivery={setAppliedDelivery}
             useWarehouseInventory={useWarehouseInventory}
+            disableSerialKeyQuantityChange={true}
           />
         )}
       </div>
-      <CustomerInfoComponent
-        customerInfo={customerInfo}
-        setCustomerInfo={setCustomerInfo}
+      <StakeholderInfoComponent
+        stakeholderInfo={stakeholderInfo}
+        setStakeholderInfo={setStakeholderInfo}
       />
       <DiscountAndDeliveryComponent
         haveItem={itemList.length > 0}

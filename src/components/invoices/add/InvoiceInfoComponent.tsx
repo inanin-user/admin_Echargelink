@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { LuTrash } from "react-icons/lu";
 import { useState } from "react";
-import { Customer } from "../../../../types/customers";
+import { Stakeholder } from "../../../../types/stakeholders";
 import {
   Select,
   SelectContent,
@@ -29,6 +29,7 @@ import {
 import QuotationCombobox from "./QuotationCombobox";
 import AdditionalContactComponent from "@/components/AdditionalContactComponent";
 import Image from "next/image";
+import StakeholderCombobox from "@/components/StakeholderCombobox";
 
 export const InputField = ({
   label,
@@ -59,15 +60,15 @@ export const InputField = ({
 export const InvoiceInfoComponent = ({
   title,
   setTitle,
-  customerInfo,
-  setCustomerInfo,
+  stakeholderInfo,
+  setStakeholderInfo,
   setPaymentType,
   quotationNumber,
   setQuotationNumber,
   paymentType,
 }: {
-  customerInfo: Customer;
-  setCustomerInfo: React.Dispatch<React.SetStateAction<Customer>>;
+  stakeholderInfo: Stakeholder;
+  setStakeholderInfo: React.Dispatch<React.SetStateAction<Stakeholder>>;
   title: string;
   setTitle: React.Dispatch<React.SetStateAction<string>>;
   setPaymentType: React.Dispatch<
@@ -78,9 +79,9 @@ export const InvoiceInfoComponent = ({
   paymentType: "" | "balance" | "deposit" | "installment";
 }) => {
   const { toast } = useToast();
-  const [isCustomerInfoDialogOpen, setIsCustomerInfoDialogOpen] =
+  const [isStakeholderInfoDialogOpen, setIsStakeholderInfoDialogOpen] =
     useState(false);
-  const [editableCustomerInfo, setEditableCustomerInfo] = useState<Customer>({
+  const [editableStakeholderInfo, setEditableStakeholderInfo] = useState<Stakeholder>({
     email: "",
     name: {
       english: "",
@@ -92,38 +93,39 @@ export const InvoiceInfoComponent = ({
       chinese: "",
     },
     additionalContact: [],
+    type: "customer",
   });
 
-  const handleEditCustomer = () => {
-    setEditableCustomerInfo(customerInfo);
+  const handleEditStakeholder = () => {
+    setEditableStakeholderInfo(stakeholderInfo);
   };
 
-  const handleSaveCustomer = async () => {
+  const handleSaveStakeholder = async () => {
     if (
-      editableCustomerInfo.name.english === "" &&
-      editableCustomerInfo.name.chinese === ""
+      editableStakeholderInfo.name.english === "" &&
+      editableStakeholderInfo.name.chinese === ""
     ) {
       toast({ title: "Name is required" });
     }
     try {
-      const response = await fetch("/api/orders/customers/update", {
+      const response = await fetch("/api/orders/stakeholders/update", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: customerInfo?.email,
-          name: editableCustomerInfo?.name,
-          phoneNumber: editableCustomerInfo?.phoneNumber,
-          address: editableCustomerInfo?.address,
-          additionalContact: editableCustomerInfo?.additionalContact,
+          email: stakeholderInfo?.email,
+          name: editableStakeholderInfo?.name,
+          phoneNumber: editableStakeholderInfo?.phoneNumber,
+          address: editableStakeholderInfo?.address,
+          additionalContact: editableStakeholderInfo?.additionalContact,
         }),
       });
 
       if (response.ok) {
-        const updatedCustomer = await response.json();
-        setCustomerInfo(updatedCustomer);
-        setEditableCustomerInfo({
+        const updatedStakeholder = await response.json();
+        setStakeholderInfo(updatedStakeholder);
+        setEditableStakeholderInfo({
           email: "",
           name: {
             english: "",
@@ -135,19 +137,20 @@ export const InvoiceInfoComponent = ({
             chinese: "",
           },
           additionalContact: [],
+          type: "customer",
         });
-        setIsCustomerInfoDialogOpen(false);
+        setIsStakeholderInfoDialogOpen(false);
       } else {
         const errorResult = await response.json();
         toast({
-          title: "Failed to update customer",
+          title: "Failed to update stakeholder",
           description: errorResult.message || "An unknown error occurred.",
           variant: "destructive",
         });
-        console.error("Failed to update customer:", await response.json());
+        console.error("Failed to update stakeholder:", await response.json());
       }
     } catch (error) {
-      console.error("Error saving customer:", error);
+      console.error("Error saving stakeholder:", error);
     }
   };
 
@@ -162,21 +165,21 @@ export const InvoiceInfoComponent = ({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
-        {customerInfo.email === "" ? (
+        {stakeholderInfo.email === "" ? (
           <>
-            <p className="text-sm">Add a customer to the invoice *</p>
-            <CustomerCombobox setCustomerInfo={setCustomerInfo} />
+            <p className="text-sm">Add a stakeholder to the invoice *</p>
+            <StakeholderCombobox setStakeholderInfo={setStakeholderInfo} selectedType="customer" />
           </>
         ) : (
           <div className="flex justify-between my-6">
             <div className="flex gap-3">
               <div className="flex items-center">
-                {customerInfo.customerImage ? (
+                {stakeholderInfo.image ? (
                   <Image
-                    src={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/uploads/customers/${customerInfo.customerImage}`}
+                    src={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/uploads/stakeholders/${stakeholderInfo.image}`}
                     height="50"
                     width="50"
-                    alt="customer image"
+                    alt="stakeholder image"
                     className="rounded-full"
                   />
                 ) : (
@@ -185,20 +188,20 @@ export const InvoiceInfoComponent = ({
               </div>
               <div>
                 <p className="font-semibold">
-                  {customerInfo.name.english && customerInfo.name.chinese
-                    ? `${customerInfo.name.english} (${customerInfo.name.chinese})`
-                    : customerInfo.name.english || customerInfo.name.chinese}
+                  {stakeholderInfo.name.english && stakeholderInfo.name.chinese
+                    ? `${stakeholderInfo.name.english} (${stakeholderInfo.name.chinese})`
+                    : stakeholderInfo.name.english || stakeholderInfo.name.chinese}
                 </p>
                 <p className="text-xs text-gray-500">
-                  {customerInfo.email}
-                  {customerInfo.phoneNumber && `, ${customerInfo.phoneNumber}`}
+                  {stakeholderInfo.email}
+                  {stakeholderInfo.phoneNumber && `, ${stakeholderInfo.phoneNumber}`}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-5">
               <Dialog
-                open={isCustomerInfoDialogOpen}
-                onOpenChange={setIsCustomerInfoDialogOpen}
+                open={isStakeholderInfoDialogOpen}
+                onOpenChange={setIsStakeholderInfoDialogOpen}
               >
                 <DialogTrigger>
                   <TooltipProvider>
@@ -206,33 +209,33 @@ export const InvoiceInfoComponent = ({
                       <TooltipTrigger>
                         <button
                           className="border border-red-500 text-red-500 rounded-full p-1 hover:bg-red-500 hover:text-white cursor-pointer"
-                          onClick={handleEditCustomer}
+                          onClick={handleEditStakeholder}
                         >
                           <MdOutlineModeEdit />
                         </button>
                       </TooltipTrigger>
                       <TooltipContent>
-                        <p>Edit customer</p>
+                        <p>Edit stakeholder</p>
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
                 </DialogTrigger>
                 <DialogContent className="px-2">
                   <DialogTitle className="px-2">
-                    {customerInfo.name.english || customerInfo.name.chinese}
+                    {stakeholderInfo.name.english || stakeholderInfo.name.chinese}
                   </DialogTitle>
                   <div className="max-h-[70vh] overflow-y-auto px-2">
                     <InputField
                       label="Name (English) *"
                       value={
-                        editableCustomerInfo
-                          ? editableCustomerInfo.name.english
-                          : customerInfo.name.english
+                        editableStakeholderInfo
+                          ? editableStakeholderInfo.name.english
+                          : stakeholderInfo.name.english
                       }
                       disabled={false}
                       type="text"
                       onChange={(e) =>
-                        setEditableCustomerInfo((prev) => ({
+                        setEditableStakeholderInfo((prev) => ({
                           ...prev,
                           name: {
                             ...prev.name,
@@ -244,14 +247,14 @@ export const InvoiceInfoComponent = ({
                     <InputField
                       label="Name (Chinese)"
                       value={
-                        editableCustomerInfo
-                          ? editableCustomerInfo.name.chinese
-                          : customerInfo.name.chinese
+                        editableStakeholderInfo
+                          ? editableStakeholderInfo.name.chinese
+                          : stakeholderInfo.name.chinese
                       }
                       disabled={false}
                       type="text"
                       onChange={(e) =>
-                        setEditableCustomerInfo((prev) => ({
+                        setEditableStakeholderInfo((prev) => ({
                           ...prev,
                           name: {
                             ...prev.name,
@@ -262,7 +265,7 @@ export const InvoiceInfoComponent = ({
                     />
                     <InputField
                       label="Email"
-                      value={customerInfo.email}
+                      value={stakeholderInfo.email}
                       type="text"
                       disabled={true}
                       onChange={() => {}}
@@ -270,15 +273,15 @@ export const InvoiceInfoComponent = ({
                     <InputField
                       label="Phone"
                       value={
-                        editableCustomerInfo
-                          ? editableCustomerInfo.phoneNumber
-                          : customerInfo.phoneNumber
+                        editableStakeholderInfo
+                          ? editableStakeholderInfo.phoneNumber
+                          : stakeholderInfo.phoneNumber
                       }
                       type="tel"
                       disabled={false}
                       onChange={(e) =>
-                        setEditableCustomerInfo({
-                          ...editableCustomerInfo,
+                        setEditableStakeholderInfo({
+                          ...editableStakeholderInfo,
                           phoneNumber: e.target.value,
                         })
                       }
@@ -286,14 +289,14 @@ export const InvoiceInfoComponent = ({
                     <InputField
                       label="Address (English)"
                       value={
-                        editableCustomerInfo
-                          ? editableCustomerInfo.address.english
-                          : customerInfo.address.english
+                        editableStakeholderInfo
+                          ? editableStakeholderInfo.address.english
+                          : stakeholderInfo.address.english
                       }
                       type="text"
                       disabled={false}
                       onChange={(e) =>
-                        setEditableCustomerInfo((prev) => ({
+                        setEditableStakeholderInfo((prev) => ({
                           ...prev,
                           address: {
                             ...prev.address,
@@ -305,14 +308,14 @@ export const InvoiceInfoComponent = ({
                     <InputField
                       label="Address (Chinese)"
                       value={
-                        editableCustomerInfo
-                          ? editableCustomerInfo.address.chinese
-                          : customerInfo.address.chinese
+                        editableStakeholderInfo
+                          ? editableStakeholderInfo.address.chinese
+                          : stakeholderInfo.address.chinese
                       }
                       type="text"
                       disabled={false}
                       onChange={(e) =>
-                        setEditableCustomerInfo((prev) => ({
+                        setEditableStakeholderInfo((prev) => ({
                           ...prev,
                           address: {
                             ...prev.address,
@@ -322,12 +325,12 @@ export const InvoiceInfoComponent = ({
                       }
                     />
                     {/* <AdditionalContactComponent
-                      info={editableCustomerInfo}
-                      setInfo={setEditableCustomerInfo}
+                      info={editableStakeholderInfo}
+                      setInfo={setEditableStakeholderInfo}
                     /> */}
                   </div>
                   <div className="flex justify-end mt-5">
-                    <Button onClick={handleSaveCustomer}>Save</Button>
+                    <Button onClick={handleSaveStakeholder}>Save</Button>
                   </div>
                 </DialogContent>
               </Dialog>
@@ -337,7 +340,7 @@ export const InvoiceInfoComponent = ({
                     <div
                       className="border border-red-500 text-red-500 rounded-full p-1 hover:bg-red-500 hover:text-white cursor-pointer"
                       onClick={() =>
-                        setCustomerInfo({
+                        setStakeholderInfo({
                           email: "",
                           phoneNumber: "",
                           address: {
@@ -349,6 +352,7 @@ export const InvoiceInfoComponent = ({
                             chinese: "",
                           },
                           additionalContact: [],
+                          type: "customer",
                         })
                       }
                     >
@@ -356,7 +360,7 @@ export const InvoiceInfoComponent = ({
                     </div>
                   </TooltipTrigger>
                   <TooltipContent>
-                    <p>Remove customer</p>
+                    <p>Remove stakeholder</p>
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
@@ -391,11 +395,11 @@ export const InvoiceInfoComponent = ({
             />
           </PopoverContent>
         </Popover> */}
-        <p className="text-sm mt-5 mb-2">Quotation Number (Reference)</p>
+        {/* <p className="text-sm mt-5 mb-2">Quotation Number (Reference)</p>
         <QuotationCombobox
           quotationNumber={quotationNumber}
           setQuotationNumber={setQuotationNumber}
-        />
+        /> */}
         <p className="text-sm mt-5 mb-2">Payment Type *</p>
         <Select
           value={paymentType}

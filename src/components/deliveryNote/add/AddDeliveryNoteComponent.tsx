@@ -6,10 +6,9 @@ import BreadCrumbComponent from "@/components/BreadCrumbComponent";
 import AddItemComponent from "./AddItemComponent";
 import AddCustomItem from "./AddCustomItem";
 import { CustomItem, Item } from "../../../../types/orders";
-import { Customer } from "../../../../types/customers";
+import { Stakeholder } from "../../../../types/stakeholders";
 import ItemsComponent from "./ItemsComponent";
-
-import { CustomerInfoComponent } from "./CustomerInfoComponent";
+import { StakeholderInfoComponent } from "@/components/stakeholders/StakeholderInfoComponent";
 import DiscountAndDeliveryComponent from "./DiscountAndDeliveryComponent";
 import { useToast } from "@/hooks/use-toast";
 import AdditionalInfoComponent from "./AdditionalInfoComponent";
@@ -22,7 +21,7 @@ const AddDeliveryNoteComponent = ({
   const { toast } = useToast();
   const router = useRouter();
   const [itemList, setItemList] = useState<(CustomItem | Item)[]>([]);
-  const [customerInfo, setCustomerInfo] = useState<Customer>({
+  const [stakeholderInfo, setStakeholderInfo] = useState<Stakeholder>({
     email: "",
     name: {
       english: "",
@@ -34,6 +33,7 @@ const AddDeliveryNoteComponent = ({
       chinese: "",
     },
     additionalContact: [],
+    type: "customer", // Set appropriate default type
   });
 
   const [discountValue, setDiscountValue] = useState(0);
@@ -90,12 +90,12 @@ const AddDeliveryNoteComponent = ({
         body: JSON.stringify({
           customerInfo: {
             name: {
-              english: customerInfo.name.english,
-              chinese: customerInfo.name.chinese,
+              english: stakeholderInfo.name.english,
+              chinese: stakeholderInfo.name.chinese,
             },
-            email: customerInfo.email,
-            phoneNumber: customerInfo.phoneNumber,
-            address: customerInfo.address
+            email: stakeholderInfo.email,
+            phoneNumber: stakeholderInfo.phoneNumber,
+            address: stakeholderInfo.address,
           },
           products: itemList,
           discount: appliedDiscount
@@ -152,7 +152,7 @@ const AddDeliveryNoteComponent = ({
           <Button
             disabled={
               itemList.length === 0 ||
-              customerInfo.email === "" ||
+              stakeholderInfo.email === "" ||
               itemList.some((item) => isNaN(item.quantity))
             }
             onClick={() => {
@@ -229,9 +229,9 @@ const AddDeliveryNoteComponent = ({
           />
         )}
       </div>
-      <CustomerInfoComponent
-        customerInfo={customerInfo}
-        setCustomerInfo={setCustomerInfo}
+      <StakeholderInfoComponent
+        stakeholderInfo={stakeholderInfo}
+        setStakeholderInfo={setStakeholderInfo}
       />
       <DiscountAndDeliveryComponent
         haveItem={itemList.length > 0}

@@ -57,11 +57,11 @@ const deliveryNoteSchema = new Schema(
       type: Number,
       required: true,
     },
-    client: {
-      type: String,
-      required: false,
-      default: "",
-    },
+    // client: {
+    //   type: String,
+    //   required: false,
+    //   default: "",
+    // },
     appendix: {
       type: String,
       required: false,

@@ -18,10 +18,10 @@ const logSchema = new Schema(
       type: String,
       required: false,
     },
-    client: {
-      type: String,
-      required: true,
-    }
+    // client: {
+    //   type: String,
+    //   required: true,
+    // }
   },
   { timestamps: true },
   { collection: "logs" }

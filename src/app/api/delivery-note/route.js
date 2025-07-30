@@ -8,11 +8,11 @@ import Log from "../../../models/Log";
 
 export async function GET() {
   try {
-    const currentUser = await getCurrentUser();
+    // const currentUser = await getCurrentUser();
 
     await connectMongoDB();
     const deliveryNotes = await DeliveryNote.find({
-      client: currentUser.client,
+      // client: currentUser.client,
     }).sort({
       createdAt: -1,
     });
@@ -32,16 +32,28 @@ export async function GET() {
 export async function POST(req) {
   try {
     const data = await req.json();
+    console.log(data);
     const { products } = data;
     await connectMongoDB();
     const currentUser = await getCurrentUser();
-    const client = await Client.findOne({ name: currentUser.client });
-    const useWarehouseInventory = client.useWarehouseInventory;
+    // const client = await Client.findOne({ name: currentUser.client });
+    const useWarehouseInventory = false;
 
     for (const product of products) {
       if (product.itemType !== "product") {
-        continue
+        continue;
       }
+
+      // Handle serial keys if product requires them
+      if (product.requiresSerialKeys && product.serialKey) {
+        // Mark the serial key as assigned
+        const serialKeyId = product.serialKey._id;
+        await Product.updateOne(
+          { _id: product.id, "serialKeys._id": serialKeyId },
+          { $set: { "serialKeys.$.isAssigned": true } }
+        );
+      }
+
       if (product.manageVariants) {
         const productInDB = await Product.findOne({
           "productVariants.id": product.id,
@@ -187,7 +199,6 @@ export async function POST(req) {
     }
 
     const highestDeliveryNote = await DeliveryNote.aggregate([
-      { $match: { client: currentUser.client } },
       { $group: { _id: null, maxDeliveryNumber: { $max: "$deliveryNumber" } } },
     ]);
 
@@ -199,14 +210,12 @@ export async function POST(req) {
     const newDeliveryNote = await DeliveryNote.create({
       ...data,
       deliveryNumber,
-      client: currentUser.client,
     });
 
     await Log.create({
       title: `Delivery Note #${deliveryNumber} is created`,
       page: "Delivery Notes",
       username: currentUser.username,
-      client: currentUser.client,
     });
 
     return NextResponse.json(
@@ -255,9 +264,10 @@ export async function PATCH(req) {
     }
 
     const currentUser = await getCurrentUser();
-    const client = await Client.findOne({ name: currentUser.client });
-    const useWarehouseInventory = client.useWarehouseInventory;
+    // const client = await Client.findOne({ name: currentUser.client });
+    const useWarehouseInventory = false
 
+    // Handle serial keys for products that might be added during edit
     for (const product of editProducts) {
       const {
         updateInventory,
@@ -269,7 +279,18 @@ export async function PATCH(req) {
         trackInventory,
         variantTrackInventory,
         warehouseQuantity,
+        requiresSerialKeys,
+        serialKey,
       } = product;
+
+      // Handle serial keys if this is a new product being added with a serial key
+      if (addDuringEdit && requiresSerialKeys && serialKey) {
+        // Mark the serial key as assigned
+        await Product.updateOne(
+          { _id: id, "serialKeys._id": serialKey._id },
+          { $set: { "serialKeys.$.isAssigned": true } }
+        );
+      }
 
       if (quantity < 0) {
         return NextResponse.json(
@@ -423,6 +444,12 @@ export async function PATCH(req) {
         (p) => p.id === id
       );
       if (!deliveryNoteProduct) continue;
+
+      // Check if this product has a serial key - if so, don't allow quantity changes
+      if (deliveryNoteProduct.requiresSerialKeys && deliveryNoteProduct.serialKey) {
+        // Skip quantity updates for products with serial keys
+        continue;
+      }
 
       const originalQuantity = deliveryNoteProduct.quantity;
       const quantityDifference = quantity - originalQuantity;
@@ -642,7 +669,7 @@ export async function PATCH(req) {
       title: `Delivery Note #${updatedDeliveryNote.deliveryNumber} is edited`,
       page: "Delivery Notes",
       username: currentUser.username,
-      client: currentUser.client,
+      // client: currentUser.client,
     });
 
     return NextResponse.json(
@@ -663,7 +690,9 @@ export async function DELETE(req) {
     await connectMongoDB();
     const { ids } = await req.json();
 
-    const deleteDeliveryNote = await DeliveryNote.deleteMany({ _id: { $in: ids } });
+    const deleteDeliveryNote = await DeliveryNote.deleteMany({
+      _id: { $in: ids },
+    });
 
     if (deleteDeliveryNote.deletedCount === 0) {
       return NextResponse.json(
