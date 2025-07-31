@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import JoditEditor from "jodit-react";
 import {
   Select,
@@ -9,7 +9,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import SearchCustomerSupplier from "./SearchCustomerSupplier";
 import { IoIosClose } from "react-icons/io";
 import { RecipientType } from "../../../types/newsletter";
 import { Button } from "../ui/button";
@@ -20,6 +19,8 @@ import { IconType } from "react-icons/lib";
 import { TiFolderOpen } from "react-icons/ti";
 import SaveAsComponent from "./SaveAsComponent";
 import OpenNewsletterComponent from "./OpenNewsletterComponent";
+import SearchStakeholder from "./SearchStakeholder";
+import { StakeholderType } from "../../../types/stakeholderType";
 
 const NewsletterComponent = () => {
   const { toast } = useToast();
@@ -35,49 +36,43 @@ const NewsletterComponent = () => {
   });
 
   const [recipientStatus, setRecipientStatus] = useState("");
-
-  const [recipients, setRecipients] = useState<RecipientType>({
-    prospects: false,
-    customers: false,
-    suppliers: false,
-    customList: [],
-  });
+  const [stakeholderTypes, setStakeholderTypes] = useState<StakeholderType[]>(
+    []
+  );
+  const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [recipients, setRecipients] = useState<string[]>([]);
 
   const [id, setId] = useState<string | null>(null);
   const [saveAsOpen, setSaveAsOpen] = useState(false);
   const [openDialogOpen, setOpenDialogOpen] = useState(false);
 
-  const handleRecipientChange = (
-    type: keyof Omit<RecipientType, "customList">
-  ) => {
-    setRecipients((prev) => ({
-      ...prev,
-      [type]: !prev[type],
-    }));
-  };
+  console.log(selectedTypes);
+
+  // Fetch stakeholder types on component mount
+  useEffect(() => {
+    const fetchStakeholderTypes = async () => {
+      try {
+        const response = await fetch("/api/stakeholder-types");
+        const data = await response.json();
+
+        setStakeholderTypes(data.types);
+      } catch (error) {
+        console.error("Failed to fetch stakeholder types:", error);
+      }
+    };
+
+    fetchStakeholderTypes();
+  }, []);
 
   const handleTextEditorChange = (content: string) => {
     setContent(content);
   };
 
-  const handleDeleteRecipient = (index: number) => {
-    setRecipients((prev) => ({
-      ...prev,
-      customList: prev.customList?.filter((_, i) => i !== index),
-    }));
-  };
-
   const buttonSendCondition = () => {
-    if (
-      recipientStatus === "all" &&
-      (recipients.customers || recipients.suppliers)
-    ) {
-      return true;
-    } else if (
-      recipientStatus === "custom" &&
-      recipients.customList.length > 0
-    ) {
-      return true;
+    if (recipientStatus === "all") {
+      return selectedTypes.length > 0;
+    } else if (recipientStatus === "custom") {
+      return recipients.length > 0;
     }
     return false;
   };
@@ -87,30 +82,23 @@ const NewsletterComponent = () => {
       let emailList: string[] = [];
       // Gather emails based on selection
       if (recipientStatus === "all") {
-        if (recipients.customers) {
-          // Fetch customer emails from your database
-          const customerEmails = await fetch(
-            "/api/newsletter/emails/customers"
-          ).then((res) => res.json());
-          emailList = [...emailList, ...customerEmails];
+        // Get all selected stakeholder types
+
+        if (selectedTypes.length > 0) {
+          // Fetch emails for all selected types
+          const response = await fetch("/api/stakeholders/email", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ types: selectedTypes }),
+          });
+
+          const emails = await response.json();
+          emailList = [...emailList, ...emails];
         }
-        if (recipients.suppliers) {
-          // Fetch supplier emails from your database
-          const supplierEmails = await fetch(
-            "/api/newsletter/emails/suppliers"
-          ).then((res) => res.json());
-          emailList = [...emailList, ...supplierEmails];
-        }
-        if (recipients.prospects) {
-          // Fetch prospect emails from your database
-          const prospectEmails = await fetch(
-            "/api/newsletter/emails/prospects"
-          ).then((res) => res.json());
-          emailList = [...emailList, ...prospectEmails];
-        }
-        emailList = Array.from(new Set(emailList));
       } else if (recipientStatus === "custom") {
-        emailList = recipients.customList;
+        emailList = recipients;
       }
 
       console.log(emailList);
@@ -130,14 +118,18 @@ const NewsletterComponent = () => {
         }),
       });
 
-      if (!response.ok) throw new Error("Failed to schedule newsletter");
+      if (!response.ok) {
+        const result = await response.json();
+        toast({
+          title: result.error,
+          variant: "destructive",
+        });
+        return;
+      }
 
       toast({
         title: "Newsletter scheduled successfully!",
       });
-      // setContent("");
-      // setSubject("");
-      // setRecipients({ customers: false, suppliers: false, customList: [] });
     } catch (error) {
       console.error("Failed to send newsletter:", error);
       toast({
@@ -247,44 +239,48 @@ const NewsletterComponent = () => {
       <div className="mt-4 px-4 py-6 bg-white rounded-2xl">
         <div className="flex gap-2 items-center">
           <p className="w-20">Send To</p>
-          <Select onValueChange={setRecipientStatus}>
+          <Select
+            value={recipientStatus}
+            onValueChange={(value) => {
+              setRecipientStatus(value);
+              if (value === "all") {
+                setRecipients([]);
+              } else if (value === "custom") {
+                setSelectedTypes([]);
+              }
+            }}
+          >
             <SelectTrigger className="w-[260px]">
               <SelectValue placeholder="Select Recipients" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">
-                All Prospects/Customers/Suppliers
-              </SelectItem>
+              <SelectItem value="all">All Stakeholders</SelectItem>
               <SelectItem value="custom">Send to Custom List</SelectItem>
             </SelectContent>
           </Select>
         </div>
         {recipientStatus === "all" && (
           <div className="mt-4 space-y-4">
-            {[
-              { id: "prospects", label: "All Prospects" },
-              { id: "customers", label: "All Customers" },
-              { id: "suppliers", label: "All Suppliers" },
-            ].map((recipient) => (
-              <div key={recipient.id} className="flex items-center space-x-2">
+            {stakeholderTypes.map((type) => (
+              <div key={type.name} className="flex items-center space-x-2">
                 <Checkbox
-                  id={recipient.id}
-                  checked={
-                    recipients[
-                      recipient.id as keyof Omit<RecipientType, "customList">
-                    ]
-                  }
-                  onCheckedChange={() =>
-                    handleRecipientChange(
-                      recipient.id as keyof Omit<RecipientType, "customList">
-                    )
-                  }
+                  id={type.name}
+                  checked={selectedTypes.includes(type.name)}
+                  onCheckedChange={() => {
+                    if (selectedTypes.includes(type.name)) {
+                      setSelectedTypes(
+                        selectedTypes.filter((t) => t !== type.name)
+                      );
+                    } else {
+                      setSelectedTypes([...selectedTypes, type.name]);
+                    }
+                  }}
                 />
                 <label
-                  htmlFor={recipient.id}
+                  htmlFor={type.name}
                   className="leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                 >
-                  {recipient.label}
+                  All {type.name}s
                 </label>
               </div>
             ))}
@@ -292,10 +288,10 @@ const NewsletterComponent = () => {
         )}
         {recipientStatus === "custom" && (
           <>
-            <SearchCustomerSupplier setRecipients={setRecipients} />
-            {recipients.customList.length > 0 && (
+            <SearchStakeholder setRecipients={setRecipients} />
+            {recipients.length > 0 && (
               <div className="flex flex-wrap gap-2 mt-5">
-                {recipients.customList.map((recipient, index) => (
+                {recipients.map((recipient, index) => (
                   <div
                     key={index}
                     className="bg-pink-200 pl-4 pr-2 py-1 rounded-3xl text-pink-800 flex items-center gap-1"
@@ -303,7 +299,9 @@ const NewsletterComponent = () => {
                     {recipient}
                     <div
                       className="flex items-center cursor-pointer"
-                      onClick={() => handleDeleteRecipient(index)}
+                      onClick={() => {
+                        setRecipients(recipients.filter((_, i) => i !== index));
+                      }}
                     >
                       <IoIosClose />
                     </div>
@@ -335,6 +333,7 @@ const NewsletterComponent = () => {
         saveAsOpen={saveAsOpen}
         setSaveAsOpen={setSaveAsOpen}
         recipients={recipients}
+        selectedTypes={selectedTypes}
         subject={subject}
         setSubject={setSubject}
         content={content}
@@ -346,6 +345,8 @@ const NewsletterComponent = () => {
         openDialogOpen={openDialogOpen}
         setId={setId}
         setSubject={setSubject}
+        setRecipientStatus={setRecipientStatus}
+        setRecipients={setRecipients}
         id={id}
       />
     </div>

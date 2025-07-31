@@ -76,7 +76,7 @@ export class NewsletterScheduler {
 
   async sendEmail(email, emailContent) {
     const mailOptions = {
-      from: `Alalba <${process.env.EMAIL_USER}>`,
+      from: `eChargeLink <${process.env.EMAIL_USER}>`,
       to: email,
       subject: emailContent.subject,
       html: emailContent.content, // Using HTML content from Jodit

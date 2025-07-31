@@ -6,14 +6,14 @@ import { getCurrentUser } from "../../../../lib/getCurrentUser";
 export async function POST(req) {
   const currentUser = await getCurrentUser();
   await connectMongoDB();
-  const { recipients, subject, content } = await req.json();
+  const { recipients, subject, content, selectedTypes } = await req.json();
   try {
     const newsletter = await NewsLetter.create({
       username: currentUser.username,
-      client: currentUser.client,
       subject: subject,
       recipients,
       content,
+      selectedTypes,
     });
 
     if (newsletter) {

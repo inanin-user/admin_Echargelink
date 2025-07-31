@@ -1,5 +1,4 @@
 import React from "react";
-import { RecipientType } from "../../../types/newsletter";
 import { useToast } from "@/hooks/use-toast";
 import {
   Dialog,
@@ -14,6 +13,7 @@ import { Button } from "../ui/button";
 
 const SaveAsComponent = ({
   recipients,
+  selectedTypes,
   subject,
   setSubject,
   content,
@@ -21,7 +21,8 @@ const SaveAsComponent = ({
   setSaveAsOpen,
   setId,
 }: {
-  recipients: RecipientType;
+  recipients: string[];
+  selectedTypes: string[];
   subject: string;
   setSubject: React.Dispatch<React.SetStateAction<string>>;
   content: string;
@@ -41,6 +42,7 @@ const SaveAsComponent = ({
           recipients,
           subject,
           content,
+          selectedTypes,
         }),
       });
 

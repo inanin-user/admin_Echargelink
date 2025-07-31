@@ -103,6 +103,8 @@ const OpenNewsletterComponent = ({
   openDialogOpen,
   setOpenDialogOpen,
   id,
+  setRecipientStatus,
+  setRecipients,
 }: {
   setContent: React.Dispatch<React.SetStateAction<string>>;
   setSubject: React.Dispatch<React.SetStateAction<string>>;
@@ -110,6 +112,8 @@ const OpenNewsletterComponent = ({
   openDialogOpen: boolean;
   setOpenDialogOpen: React.Dispatch<React.SetStateAction<boolean>>;
   id: string | null;
+  setRecipientStatus: React.Dispatch<React.SetStateAction<string>>;
+  setRecipients: React.Dispatch<React.SetStateAction<string[]>>;
 }) => {
   const { toast } = useToast();
   const [newsletterList, setNewsletterList] = useState([]);
@@ -161,6 +165,14 @@ const OpenNewsletterComponent = ({
         setSubject(newsletter.subject);
         setId(newsletter._id);
         setOpenDialogOpen(false);
+
+        setRecipients(newsletter.recipients);
+
+        if (newsletter.selectedTypes.length > 0) {
+          setRecipientStatus("all");
+        } else {
+          setRecipientStatus("custom");
+        }
       }
     } catch (err) {
       console.error("Failed to fetch individual newsletter:", err);

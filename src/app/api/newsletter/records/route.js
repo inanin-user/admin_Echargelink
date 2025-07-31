@@ -9,7 +9,6 @@ export async function GET() {
   try {
     const newsletters = await NewsLetter.find({
       username: currentUser.username,
-      client: currentUser.client,
     })
       .select("subject createdAt _id")
       .sort({ createdAt: -1 });

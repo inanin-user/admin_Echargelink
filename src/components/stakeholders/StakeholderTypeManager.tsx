@@ -125,13 +125,15 @@ const StakeholderTypeManager = ({
                 className="flex justify-between items-center p-2 border rounded-md"
               >
                 <span className="capitalize">{type}</span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleDeleteType(type)}
-                >
-                  <LuTrash className="h-4 w-4 text-red-500" />
-                </Button>
+                {type !== "customer" && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleDeleteType(type)}
+                  >
+                    <LuTrash className="h-4 w-4 text-red-500" />
+                  </Button>
+                )}
               </div>
             ))}
           </div>

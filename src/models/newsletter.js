@@ -6,10 +6,6 @@ const newsletterSchema = new Schema(
       type: String,
       required: true,
     },
-    client: {
-      type: String,
-      required: true,
-    },
     subject: {
       type: String,
       required: false,
@@ -18,14 +14,13 @@ const newsletterSchema = new Schema(
       type: String,
       required: false,
     },
+    selectedTypes: {
+      type: [String],
+      default: [],
+    },
     recipients: {
-      type: {
-        prospects: Boolean,
-        customers: Boolean,
-        suppliers: Boolean,
-        customList: [String],
-      },
-      required: true,
+      type: [String],
+      default: [],
     },
   },
   { timestamps: true },

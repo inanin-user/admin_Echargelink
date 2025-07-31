@@ -181,7 +181,7 @@ export const StakeholderInfoComponent = ({
                       ? `${stakeholderInfo.name.english} (${stakeholderInfo.name.chinese})`
                       : stakeholderInfo.name.english || stakeholderInfo.name.chinese}
                   </p>
-                  <Badge className={`capitalize ${getTypeColor(stakeholderInfo.type)}`}>
+                  <Badge className={`capitalize ${getTypeColor(stakeholderInfo.type)} hover:no-underline`}>
                     {stakeholderInfo.customType || stakeholderInfo.type}
                   </Badge>
                 </div>

@@ -5,6 +5,9 @@ export async function POST(request) {
   try {
     const { emails, subject, content, windowStart, windowEnd } =
       await request.json();
+
+    console.log(emails);
+    
     if (!emails?.length || !subject || !content) {
       return NextResponse.json(
         { error: "Missing required fields" },
