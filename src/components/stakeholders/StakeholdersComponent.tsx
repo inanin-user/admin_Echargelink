@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { DataTable } from "./DataTable";
+import { DataTable as StakeholderDataTable } from "./DataTable";
 import { ColumnDef, FilterFn } from "@tanstack/react-table";
 import { toast } from "@/hooks/use-toast";
 import { SkeletonTable } from "../SkeletonTable";
@@ -10,14 +10,17 @@ import EditStakeholderDialog from "./EditStakeholderDialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { Button } from "../ui/button";
 import StakeholderTypeManager from "./StakeholderTypeManager";
+import { User } from "../../../types/frontendUsers";
+import { DataTable as MembersDataTable } from "../members/DataTable";
 
 const StakeholdersComponent = () => {
   const [data, setData] = useState<Stakeholder[]>([]);
+  const [membersData, setMembersData] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedStakeholder, setSelectedStakeholder] =
     useState<Stakeholder | null>(null);
   const [isEditDialogOpen, setEditDialogOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("all");
+  const [activeTab, setActiveTab] = useState("customer");
   const [stakeholderTypes, setStakeholderTypes] = useState<string[]>([]);
   const [isTypeManagerOpen, setIsTypeManagerOpen] = useState(false);
 
@@ -49,6 +52,27 @@ const StakeholdersComponent = () => {
     }
   };
 
+  const fetchMembers = async () => {
+    setIsLoading(true);
+    try {
+      const response = await fetch("/api/members");
+      if (!response.ok) {
+        throw new Error("Failed to fetch members");
+      }
+      const result = await response.json();
+      setMembersData(result.users);
+    } catch (error) {
+      console.error("Error fetching members:", error);
+      toast({
+        title: "Error fetching members",
+        description: "Failed to load members. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const fetchStakeholderTypes = async () => {
     try {
       const response = await fetch("/api/stakeholder-types");
@@ -56,8 +80,8 @@ const StakeholdersComponent = () => {
         throw new Error("Failed to fetch stakeholder types");
       }
       const result = await response.json();
-      // Combine default types with custom types
-      setStakeholderTypes([...result.types.map((type: any) => type.name)]);
+      // Combine default types with custom types and add "member"
+      setStakeholderTypes([...result.types.map((type: any) => type.name), "member"]);
     } catch (error) {
       console.error("Error fetching stakeholder types:", error);
     }
@@ -69,10 +93,10 @@ const StakeholdersComponent = () => {
   }, []);
 
   useEffect(() => {
-    if (activeTab !== "all") {
-      fetchStakeholders(activeTab);
+    if (activeTab === "member") {
+      fetchMembers();
     } else {
-      fetchStakeholders();
+      fetchStakeholders(activeTab);
     }
   }, [activeTab]);
 
@@ -154,6 +178,42 @@ const StakeholdersComponent = () => {
     },
   ];
 
+  // Member columns definition
+  const memberColumns: ColumnDef<User>[] = [
+    {
+      accessorKey: "name",
+      header: "Name",
+      cell: ({ row }) => {
+        const name: string = row.getValue("name");
+        return <div>{name}</div>;
+      },
+    },
+    {
+      accessorKey: "email",
+      header: "Email",
+      cell: ({ row }) => {
+        const email: string = row.getValue("email");
+        return email;
+      },
+    },
+    {
+      accessorKey: "phoneNumber",
+      header: "Phone Number",
+      cell: ({ row }) => {
+        const phoneNumber: string = row.getValue("phoneNumber");
+        return phoneNumber;
+      },
+    },
+    {
+      accessorKey: "points",
+      header: "Points",
+      cell: ({ row }) => {
+        const points: number = row.getValue("points");
+        return points;
+      },
+    },
+  ];
+
   const handleRowClick = (stakeholder: Stakeholder) => {
     setSelectedStakeholder(stakeholder);
     setEditDialogOpen(true);
@@ -163,37 +223,31 @@ const StakeholdersComponent = () => {
     <div className="gap-8 bg-gray-25 p-8 xl:py-12">
       <div className="flex justify-between items-center">
         <h1 className="text-[24px] leading-[30px] lg:text-[30px] lg:leading-[38px] font-semibold">
-          Stakeholders <span className="text-gray-500">{data.length}</span>
+          Stakeholders <span className="text-gray-500">{activeTab === "member" ? membersData.length : data.length}</span>
         </h1>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setIsTypeManagerOpen(true)}>
-            Manage Types
-          </Button>
-          <AddStakeholderDialog
-            fetchStakeholders={fetchStakeholders}
-            stakeholderTypes={stakeholderTypes}
-          />
+          {activeTab !== "member" && (
+            <AddStakeholderDialog
+              fetchStakeholders={fetchStakeholders}
+              stakeholderTypes={stakeholderTypes.filter(type => type !== "member")}
+            />
+          )}
         </div>
       </div>
 
       <Tabs
-        defaultValue="all"
+        defaultValue="customer"
         className="mt-6"
         value={activeTab}
         onValueChange={setActiveTab}
       >
         <TabsList className="grid grid-cols-5 mb-4">
-          <TabsTrigger value="all">All</TabsTrigger>
-          {stakeholderTypes.slice(0, 4).map((type) => (
+          {stakeholderTypes.slice(0, 5).map((type) => (
             <TabsTrigger key={type} value={type} className="capitalize">
               {type}
             </TabsTrigger>
           ))}
         </TabsList>
-
-        <TabsContent value="all" className="p-0">
-          {renderContent()}
-        </TabsContent>
 
         {stakeholderTypes.map((type) => (
           <TabsContent key={type} value={type} className="p-0">
@@ -208,31 +262,45 @@ const StakeholdersComponent = () => {
           setStakeholderInfo={setSelectedStakeholder}
           open={isEditDialogOpen}
           setOpen={setEditDialogOpen}
-          fetchStakeholders={() =>
-            fetchStakeholders(activeTab !== "all" ? activeTab : undefined)
-          }
+          fetchStakeholders={() => fetchStakeholders(activeTab)}
           stakeholderTypes={stakeholderTypes}
         />
       )}
 
-      <StakeholderTypeManager
+      {/* <StakeholderTypeManager
         open={isTypeManagerOpen}
         setOpen={setIsTypeManagerOpen}
         stakeholderTypes={stakeholderTypes} // Only custom types
         fetchStakeholderTypes={fetchStakeholderTypes}
         fetchStakeholders={fetchStakeholders}
-      />
+      /> */}
     </div>
   );
 
   function renderContent() {
-    return isLoading ? (
+    if (isLoading) {
+      return (
+        <div className="p-8 bg-white rounded-lg">
+          <SkeletonTable />
+        </div>
+      );
+    }
+
+    if (activeTab === "member") {
+      return (
+        <div className="p-8 bg-white rounded-lg">
+          {/* Use DataTable with explicit generic type parameters */}
+          <MembersDataTable
+            columns={memberColumns} 
+            data={membersData}
+          />
+        </div>
+      );
+    }
+    
+    return (
       <div className="p-8 bg-white rounded-lg">
-        <SkeletonTable />
-      </div>
-    ) : (
-      <div className="p-8 bg-white rounded-lg">
-        <DataTable columns={columns} data={data} onRowClick={handleRowClick} />
+        <StakeholderDataTable columns={columns} data={data} onRowClick={handleRowClick} />
       </div>
     );
   }

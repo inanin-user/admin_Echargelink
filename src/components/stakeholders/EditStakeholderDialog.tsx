@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
+import ConvertToMemberDialog from "./ConvertToMemberDialog";
 
 export const EditStakeholderDialog = ({
   stakeholderInfo,
@@ -45,13 +46,14 @@ export const EditStakeholderDialog = ({
   } | null>(
     stakeholderInfo.image
       ? {
-          // url: stakeholderInfo.image,
           url: `${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/uploads/stakeholders/${stakeholderInfo.image}`,
-          // fileName: stakeholderInfo.image.split("/").pop() || "",
           fileName: stakeholderInfo.image,
         }
       : null
   );
+  const [isUserExistsChecking, setIsUserExistsChecking] = useState(false);
+  const [userExists, setUserExists] = useState(false);
+  const [isConvertDialogOpen, setIsConvertDialogOpen] = useState(false);
 
   const handleImageUpload = async (
     event: React.ChangeEvent<HTMLInputElement>
@@ -224,187 +226,245 @@ export const EditStakeholderDialog = ({
     }
   };
 
+  // Check if user exists with this email
+  const checkUserExists = async () => {
+    if (!editedStakeholder.email) return;
+
+    setIsUserExistsChecking(true);
+    try {
+      const response = await fetch(
+        `/api/members/check-exists?email=${encodeURIComponent(editedStakeholder.email)}`
+      );
+      const data = await response.json();
+      setUserExists(data.exists);
+    } catch (error) {
+      console.error("Error checking if user exists:", error);
+      setUserExists(false);
+    } finally {
+      setIsUserExistsChecking(false);
+    }
+  };
+
+  // Call this when the dialog opens
+  React.useEffect(() => {
+    if (open && editedStakeholder.email) {
+      checkUserExists();
+    }
+  }, [open, editedStakeholder.email]);
+
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(newOpen) => {
-        setOpen(newOpen);
-        if (!newOpen) {
-          setStakeholderInfo(null);
-        }
-      }}
-    >
-      <DialogContent className="px-2">
-        <DialogTitle className="px-2">Edit Stakeholder</DialogTitle>
-        <div className="p-2 rounded-sm flex justify-center">
-          {stakeholderImage ? (
-            <div className="w-[150px] h-[170px] relative border-gray-400 py-2 rounded-sm border border-dashed">
-              <Image
-                src={stakeholderImage.url}
-                alt="Stakeholder image"
-                width="150"
-                height="150"
-                className="rounded-lg"
-              />
-              <button
-                onClick={handleDeleteImage}
-                className="absolute top-2 right-2 bg-red-500 text-white p-2 rounded-full"
+    <>
+      <Dialog
+        open={open}
+        onOpenChange={(newOpen) => {
+          setOpen(newOpen);
+          if (!newOpen) {
+            setStakeholderInfo(null);
+          }
+        }}
+      >
+        <DialogContent className="px-2">
+          <DialogTitle className="px-2">Edit Stakeholder</DialogTitle>
+          <div className="p-2 rounded-sm flex justify-center">
+            {stakeholderImage ? (
+              <div className="w-[150px] h-[170px] relative border-gray-400 py-2 rounded-sm border border-dashed">
+                <Image
+                  src={stakeholderImage.url}
+                  alt="Stakeholder image"
+                  width="150"
+                  height="150"
+                  className="rounded-lg"
+                />
+                <button
+                  onClick={handleDeleteImage}
+                  className="absolute top-2 right-2 bg-red-500 text-white p-2 rounded-full"
+                >
+                  <HiOutlineTrash className="h-5 w-5" />
+                </button>
+              </div>
+            ) : (
+              <div
+                className="w-[150px] h-[150px] border-gray-400 py-4 rounded-sm border border-dashed flex items-center justify-center cursor-pointer"
+                onClick={() => fileInputRef.current?.click()}
               >
-                <HiOutlineTrash className="h-5 w-5" />
-              </button>
+                {isLoading ? (
+                  <div className="loader"></div>
+                ) : (
+                  <IoAddOutline className="text-gray-400 text-4xl" />
+                )}
+              </div>
+            )}
+          </div>
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleImageUpload}
+            className="hidden"
+            accept="image/*"
+          />
+          <div className="max-h-[60vh] overflow-y-auto px-2">
+            <div className="mt-3">
+              <label className="text-sm">Stakeholder Type *</label>
+              <Select
+                value={editedStakeholder.type}
+                onValueChange={(value) =>
+                  setEditedStakeholder({ ...editedStakeholder, type: value })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select stakeholder type" />
+                </SelectTrigger>
+                <SelectContent>
+                  {stakeholderTypes.map((type) => (
+                    <SelectItem key={type} value={type} className="capitalize">
+                      {type}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-          ) : (
-            <div
-              className="w-[150px] h-[150px] border-gray-400 py-4 rounded-sm border border-dashed flex items-center justify-center cursor-pointer"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              {isLoading ? (
-                <div className="loader"></div>
-              ) : (
-                <IoAddOutline className="text-gray-400 text-4xl" />
+
+            <InputField
+              label="Email *"
+              value={editedStakeholder.email}
+              type="text"
+              disabled={false}
+              onChange={(e) =>
+                setEditedStakeholder({
+                  ...editedStakeholder,
+                  email: e.target.value,
+                })
+              }
+            />
+            <InputField
+              label="Name (English) *"
+              value={editedStakeholder.name.english}
+              disabled={false}
+              type="text"
+              onChange={(e) =>
+                setEditedStakeholder({
+                  ...editedStakeholder,
+                  name: {
+                    ...editedStakeholder.name,
+                    english: e.target.value,
+                  },
+                })
+              }
+            />
+            <InputField
+              label="Name (Chinese)"
+              value={editedStakeholder.name.chinese}
+              disabled={false}
+              type="text"
+              onChange={(e) =>
+                setEditedStakeholder({
+                  ...editedStakeholder,
+                  name: {
+                    ...editedStakeholder.name,
+                    chinese: e.target.value,
+                  },
+                })
+              }
+            />
+            <InputField
+              label="Phone"
+              value={editedStakeholder.phoneNumber}
+              type="tel"
+              disabled={false}
+              onChange={(e) =>
+                setEditedStakeholder({
+                  ...editedStakeholder,
+                  phoneNumber: e.target.value,
+                })
+              }
+            />
+            <InputField
+              label="Address (English)"
+              value={editedStakeholder.address.english}
+              disabled={false}
+              type="text"
+              onChange={(e) =>
+                setEditedStakeholder({
+                  ...editedStakeholder,
+                  address: {
+                    ...editedStakeholder.address,
+                    english: e.target.value,
+                  },
+                })
+              }
+            />
+            <InputField
+              label="Address (Chinese)"
+              value={editedStakeholder.address.chinese}
+              disabled={false}
+              type="text"
+              onChange={(e) =>
+                setEditedStakeholder({
+                  ...editedStakeholder,
+                  address: {
+                    ...editedStakeholder.address,
+                    chinese: e.target.value,
+                  },
+                })
+              }
+            />
+            <AdditionalContactComponent
+              info={editedStakeholder}
+              setInfo={setEditedStakeholder}
+            />
+          </div>
+          <div className="flex justify-between mt-5">
+            <div className="flex gap-2">
+              <Button
+                variant="destructive"
+                onClick={handleDeleteStakeholder}
+                disabled={isDeleting || isLoading}
+              >
+                {isDeleting ? "Deleting..." : "Delete"}
+              </Button>
+
+              {!userExists && editedStakeholder.email && (
+                <Button
+                  variant="outline"
+                  onClick={() => setIsConvertDialogOpen(true)}
+                  disabled={isLoading || isUserExistsChecking}
+                >
+                  {isUserExistsChecking ? "Checking..." : "Convert to Member"}
+                </Button>
+              )}
+
+              {userExists && (
+                <span className="self-center text-sm text-blue-600">
+                  Already a member
+                </span>
               )}
             </div>
-          )}
-        </div>
-        <input
-          type="file"
-          ref={fileInputRef}
-          onChange={handleImageUpload}
-          className="hidden"
-          accept="image/*"
-        />
-        <div className="max-h-[60vh] overflow-y-auto px-2">
-          <div className="mt-3">
-            <label className="text-sm">Stakeholder Type *</label>
-            <Select
-              value={editedStakeholder.type}
-              onValueChange={(value) =>
-                setEditedStakeholder({ ...editedStakeholder, type: value })
+
+            <Button
+              onClick={handleSaveStakeholder}
+              disabled={
+                isLoading ||
+                !editedStakeholder.email ||
+                !editedStakeholder.name.english
               }
             >
-              <SelectTrigger>
-                <SelectValue placeholder="Select stakeholder type" />
-              </SelectTrigger>
-              <SelectContent>
-                {stakeholderTypes.map((type) => (
-                  <SelectItem key={type} value={type} className="capitalize">
-                    {type}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              {isLoading ? "Saving..." : "Save Changes"}
+            </Button>
           </div>
+        </DialogContent>
+      </Dialog>
 
-          <InputField
-            label="Email *"
-            value={editedStakeholder.email}
-            type="text"
-            disabled={false}
-            onChange={(e) =>
-              setEditedStakeholder({
-                ...editedStakeholder,
-                email: e.target.value,
-              })
-            }
-          />
-          <InputField
-            label="Name (English) *"
-            value={editedStakeholder.name.english}
-            disabled={false}
-            type="text"
-            onChange={(e) =>
-              setEditedStakeholder({
-                ...editedStakeholder,
-                name: {
-                  ...editedStakeholder.name,
-                  english: e.target.value,
-                },
-              })
-            }
-          />
-          <InputField
-            label="Name (Chinese)"
-            value={editedStakeholder.name.chinese}
-            disabled={false}
-            type="text"
-            onChange={(e) =>
-              setEditedStakeholder({
-                ...editedStakeholder,
-                name: {
-                  ...editedStakeholder.name,
-                  chinese: e.target.value,
-                },
-              })
-            }
-          />
-          <InputField
-            label="Phone"
-            value={editedStakeholder.phoneNumber}
-            type="tel"
-            disabled={false}
-            onChange={(e) =>
-              setEditedStakeholder({
-                ...editedStakeholder,
-                phoneNumber: e.target.value,
-              })
-            }
-          />
-          <InputField
-            label="Address (English)"
-            value={editedStakeholder.address.english}
-            disabled={false}
-            type="text"
-            onChange={(e) =>
-              setEditedStakeholder({
-                ...editedStakeholder,
-                address: {
-                  ...editedStakeholder.address,
-                  english: e.target.value,
-                },
-              })
-            }
-          />
-          <InputField
-            label="Address (Chinese)"
-            value={editedStakeholder.address.chinese}
-            disabled={false}
-            type="text"
-            onChange={(e) =>
-              setEditedStakeholder({
-                ...editedStakeholder,
-                address: {
-                  ...editedStakeholder.address,
-                  chinese: e.target.value,
-                },
-              })
-            }
-          />
-          <AdditionalContactComponent
-            info={editedStakeholder}
-            setInfo={setEditedStakeholder}
-          />
-        </div>
-        <div className="flex justify-between mt-5">
-          <Button
-            variant="destructive"
-            onClick={handleDeleteStakeholder}
-            disabled={isDeleting || isLoading}
-          >
-            {isDeleting ? "Deleting..." : "Delete"}
-          </Button>
-          <Button
-            onClick={handleSaveStakeholder}
-            disabled={
-              isLoading ||
-              !editedStakeholder.email ||
-              !editedStakeholder.name.english
-            }
-          >
-            {isLoading ? "Saving..." : "Save Changes"}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+      <ConvertToMemberDialog
+        stakeholderInfo={editedStakeholder}
+        open={isConvertDialogOpen}
+        setOpen={setIsConvertDialogOpen}
+        onSuccess={() => {
+          checkUserExists();
+          fetchStakeholders();
+          setOpen(false);
+        }}
+      />
+    </>
   );
 };
 
