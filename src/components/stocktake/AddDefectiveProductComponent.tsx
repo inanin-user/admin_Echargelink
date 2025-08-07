@@ -11,7 +11,7 @@ import { Button } from "../ui/button";
 import { IoIosAdd, IoMdAdd } from "react-icons/io";
 import { Textarea } from "../ui/textarea";
 import Image from "next/image";
-import AddItemComponent from "../AddItemComponent";
+import AddItemComponent from "./AddItemComponent";
 import { StockTakeProduct } from "../../../types/stockTake";
 import { IoTrashOutline } from "react-icons/io5";
 import { Input } from "../ui/input";
