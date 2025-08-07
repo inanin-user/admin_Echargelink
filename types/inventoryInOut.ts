@@ -2,6 +2,7 @@ export interface InventoryLog {
   _id: string;
   productId: string;
   productName: string;
+  sku: string;
   quantity: number;
   oldQuantity: number;
   newQuantity: number;

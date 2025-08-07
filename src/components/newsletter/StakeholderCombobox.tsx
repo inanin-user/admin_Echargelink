@@ -84,13 +84,26 @@ const StakeholderCombobox = ({
     }
   };
 
+  const handleAddManualEmail = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && query.trim() && query.includes("@")) {
+      // Basic email validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (emailRegex.test(query)) {
+        setRecipients((prev) => [...prev, query.trim()]);
+        setQuery("");
+        setIsOpen(false);
+      }
+    }
+  };
+
   return (
     <div className="relative w-full mt-2" ref={comboBoxRef}>
       <input
         type="text"
         value={query}
         onChange={handleChange}
-        placeholder="Search by email, name, or phone number..."
+        onKeyDown={handleAddManualEmail}
+        placeholder="Search stakeholders or type email address and press Enter"
         className="w-full pl-3 py-1 border border-gray-300 rounded-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
       {isOpen && (results.length > 0 || stakeholderResults.length > 0) && (

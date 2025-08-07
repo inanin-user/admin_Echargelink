@@ -105,6 +105,8 @@ const StakeholderCombobox = ({
     }
   };
 
+  
+
   return (
     <div className="relative w-full mt-2" ref={comboBoxRef}>
       <input

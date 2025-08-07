@@ -215,11 +215,11 @@ DataTableProps<TData, TValue>) {
               : "0.00",
         });
       });
-
-      // Add an empty row between orders for better readability
-      if (products.length > 0) {
-        excelData.push({});
-      }
+      
+      // Remove these lines to eliminate the gap between orders
+      // if (products.length > 0) {
+      //   excelData.push({});
+      // }
     });
 
     // Add data to worksheet

@@ -8,14 +8,16 @@ import { useToast } from "@/hooks/use-toast";
 
 type FooterItem = {
   id: string;
-  title: string;
+  titleEn: string;
+  titleCn: string;
   url: string;
   order: number;
 };
 
 type FooterColumn = {
   id: string;
-  title: string;
+  titleEn: string;
+  titleCn: string;
   items: FooterItem[];
 };
 
@@ -24,16 +26,21 @@ const FooterComponent = () => {
   const [columns, setColumns] = useState<FooterColumn[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [editingColumnId, setEditingColumnId] = useState<string | null>(null);
-  const [editingColumnTitle, setEditingColumnTitle] = useState<string>("");
+  const [editingColumnTitle, setEditingColumnTitle] = useState<{
+    en: string;
+    cn: string;
+  }>({ en: "", cn: "" });
   const [editingItem, setEditingItem] = useState<{
     columnId: string | null;
     itemId: string | null;
-    title: string;
+    titleEn: string;
+    titleCn: string;
     url: string;
   }>({
     columnId: null,
     itemId: null,
-    title: "",
+    titleEn: "",
+    titleCn: "",
     url: "",
   });
   const [activeColumn, setActiveColumn] = useState<string | null>(null);
@@ -107,10 +114,10 @@ const FooterComponent = () => {
   };
 
   // Handle column title editing
-  const startEditingColumn = (columnId: string, title: string) => {
-    console.log("Editing column:", columnId, title); // Add this for debugging
+  const startEditingColumn = (columnId: string, titleEn: string, titleCn: string) => {
+    console.log("Editing column:", columnId, titleEn); // Add this for debugging
     setEditingColumnId(columnId);
-    setEditingColumnTitle(title);
+    setEditingColumnTitle({ en: titleEn, cn: titleCn });
   };
 
   const saveColumnTitle = () => {
@@ -118,25 +125,31 @@ const FooterComponent = () => {
 
     setColumns((prevColumns) =>
       prevColumns.map((col) =>
-        col.id === editingColumnId ? { ...col, title: editingColumnTitle } : col
+        col.id === editingColumnId ? { 
+          ...col, 
+          titleEn: editingColumnTitle.en,
+          titleCn: editingColumnTitle.cn 
+        } : col
       )
     );
 
     setEditingColumnId(null);
-    setEditingColumnTitle("");
+    setEditingColumnTitle({ en: "", cn: "" });
   };
 
   // Handle item editing
   const startEditingItem = (
     columnId: string,
     itemId: string | null,
-    title: string = "",
+    titleEn: string = "",
+    titleCn: string = "",
     url: string = ""
   ) => {
     setEditingItem({
       columnId,
       itemId,
-      title,
+      titleEn,
+      titleCn,
       url,
     });
     setActiveColumn(columnId);
@@ -145,7 +158,7 @@ const FooterComponent = () => {
   const saveItem = () => {
     if (!editingItem.columnId) return;
 
-    const { columnId, itemId, title, url } = editingItem;
+    const { columnId, itemId, titleEn, titleCn, url } = editingItem;
 
     setColumns((prevColumns) => {
       return prevColumns.map((col) => {
@@ -155,7 +168,8 @@ const FooterComponent = () => {
         if (!itemId) {
           const newItem: FooterItem = {
             id: `item_${Date.now()}`,
-            title,
+            titleEn,
+            titleCn,
             url,
             order: col.items.length,
           };
@@ -169,7 +183,7 @@ const FooterComponent = () => {
         return {
           ...col,
           items: col.items.map((item) =>
-            item.id === itemId ? { ...item, title, url } : item
+            item.id === itemId ? { ...item, titleEn, titleCn, url } : item
           ),
         };
       });
@@ -179,7 +193,8 @@ const FooterComponent = () => {
     setEditingItem({
       columnId: null,
       itemId: null,
-      title: "",
+      titleEn: "",
+      titleCn: "",
       url: "",
     });
     setActiveColumn(null);
@@ -249,7 +264,7 @@ const FooterComponent = () => {
     // Reset editing states if the column being edited is deleted
     if (editingColumnId === columnId) {
       setEditingColumnId(null);
-      setEditingColumnTitle("");
+      setEditingColumnTitle({ en: "", cn: "" });
     }
 
     if (activeColumn === columnId) {
@@ -257,7 +272,8 @@ const FooterComponent = () => {
       setEditingItem({
         columnId: null,
         itemId: null,
-        title: "",
+        titleEn: "",
+        titleCn: "",
         url: "",
       });
     }
@@ -267,14 +283,15 @@ const FooterComponent = () => {
   const addNewColumn = () => {
     const newColumn: FooterColumn = {
       id: `col_${Date.now()}`,
-      title: `New Column`,
+      titleEn: `New Column`,
+      titleCn: `新栏目`,
       items: [],
     };
 
     setColumns([...columns, newColumn]);
     // Optionally start editing the new column title immediately
     setEditingColumnId(newColumn.id);
-    setEditingColumnTitle(newColumn.title);
+    setEditingColumnTitle({ en: newColumn.titleEn, cn: newColumn.titleCn });
   };
 
   if (loading) {
@@ -296,32 +313,45 @@ const FooterComponent = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {columns.map((column) => (
               <div
-                key={column.id || column.title}
+                key={column.id || column.titleEn}
                 className="border rounded-md p-4 space-y-4"
               >
                 <div className="flex items-center justify-between">
                   {editingColumnId === column.id ? (
-                    <div className="flex items-center gap-2 w-full">
-                      <Input
-                        value={editingColumnTitle}
-                        onChange={(e) => setEditingColumnTitle(e.target.value)}
-                        className="flex-grow"
-                        placeholder="Column title"
-                      />
-                      <Button size="icon" onClick={saveColumnTitle}>
-                        <Check className="h-4 w-4" />
-                      </Button>
+                    <div className="flex flex-col gap-2 w-full">
+                      <div className="flex items-center gap-2 w-full">
+                        <Input
+                          value={editingColumnTitle.en}
+                          onChange={(e) => setEditingColumnTitle({...editingColumnTitle, en: e.target.value})}
+                          className="flex-grow"
+                          placeholder="English title"
+                        />
+                      </div>
+                      <div className="flex items-center gap-2 w-full">
+                        <Input
+                          value={editingColumnTitle.cn}
+                          onChange={(e) => setEditingColumnTitle({...editingColumnTitle, cn: e.target.value})}
+                          className="flex-grow"
+                          placeholder="Chinese title"
+                        />
+                        <Button size="icon" onClick={saveColumnTitle}>
+                          <Check className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </div>
                   ) : (
                     <>
-                      <h2 className="text-lg font-medium">{column.title}</h2>
+                      <div>
+                        <h2 className="text-lg font-medium">{column.titleEn}</h2>
+                        <h3 className="text-sm text-gray-500">{column.titleCn}</h3>
+                      </div>
                       <div className="flex gap-1">
                         <Button
                           variant="outline"
                           size="icon"
                           onClick={(e) => {
                             e.stopPropagation();
-                            startEditingColumn(column.id, column.title);
+                            startEditingColumn(column.id, column.titleEn, column.titleCn);
                           }}
                         >
                           <Pencil className="h-4 w-4" />
@@ -340,10 +370,9 @@ const FooterComponent = () => {
                         className="flex items-center justify-between border p-2 rounded-md"
                       >
                         <div>
-                          <div className="font-medium">{item.title}</div>
-                          <div className="text-sm text-gray-500 truncate">
-                            {item.url}
-                          </div>
+                          <div className="font-medium">{item.titleEn}</div>
+                          <div className="text-sm">{item.titleCn}</div>
+                          <div className="text-sm text-gray-500 truncate">{item.url}</div>
                         </div>
                         <div className="flex gap-1">
                           <Button
@@ -354,7 +383,8 @@ const FooterComponent = () => {
                               startEditingItem(
                                 column.id,
                                 item.id,
-                                item.title,
+                                item.titleEn,
+                                item.titleCn,
                                 item.url
                               );
                             }}
@@ -436,12 +466,23 @@ const FooterComponent = () => {
                       {editingItem.itemId ? "Edit Link" : "Add New Link"}
                     </h3>
                     <Input
-                      placeholder="Title"
-                      value={editingItem.title}
+                      placeholder="English Title"
+                      value={editingItem.titleEn}
                       onChange={(e) =>
                         setEditingItem({
                           ...editingItem,
-                          title: e.target.value,
+                          titleEn: e.target.value,
+                        })
+                      }
+                      className="mb-2"
+                    />
+                    <Input
+                      placeholder="Chinese Title"
+                      value={editingItem.titleCn}
+                      onChange={(e) =>
+                        setEditingItem({
+                          ...editingItem,
+                          titleCn: e.target.value,
                         })
                       }
                       className="mb-2"
@@ -461,7 +502,8 @@ const FooterComponent = () => {
                           setEditingItem({
                             columnId: null,
                             itemId: null,
-                            title: "",
+                            titleEn: "",
+                            titleCn: "",
                             url: "",
                           });
                           setActiveColumn(null);

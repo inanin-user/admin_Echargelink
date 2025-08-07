@@ -51,9 +51,9 @@ export function DataTable({ data }: DataTableProps) {
       cell: ({ row }) => <div>{row.getValue("productName")}</div>,
     },
     {
-      accessorKey: "productId",
-      header: "Product ID",
-      cell: ({ row }) => <div className="text-gray-500 text-sm">{row.getValue("productId")}</div>,
+      accessorKey: "sku",
+      header: "SKU",
+      cell: ({ row }) => <div className="text-gray-500 text-sm">{row.getValue("sku")}</div>,
     },
     {
       accessorKey: "type",
@@ -116,7 +116,7 @@ export function DataTable({ data }: DataTableProps) {
       ["Inventory In/Out Records"], 
       [`Generated on: ${format(new Date(), "dd MMMM yyyy")}`],
       [],
-      ['Date', 'Product Name', 'Product ID', 'Type', 'Quantity Changed', 'Previous Qty', 'New Qty', 'Description']
+      ['Date', 'Product Name', 'SKU', 'Type', 'Quantity Changed', 'Previous Qty', 'New Qty', 'Description']
     ]);
   
     XLSX.utils.sheet_add_json(
@@ -126,7 +126,7 @@ export function DataTable({ data }: DataTableProps) {
         return {
           Date: format(new Date(item.date), "MMM dd, yyyy, h:mm a"),
           'Product Name': item.productName,
-          'Product ID': item.productId,
+          'SKU': item.sku,
           Type: item.type,
           'Quantity Changed': item.quantity > 0 ? `+${item.quantity}` : item.quantity,
           'Previous Qty': item.oldQuantity,
@@ -140,7 +140,7 @@ export function DataTable({ data }: DataTableProps) {
     const columnWidths = [
       { wch: 30 }, // Date
       { wch: 30 }, // Product Name
-      { wch: 15 }, // Product ID
+      { wch: 15 }, // SKU
       { wch: 10 }, // Type
       { wch: 15 }, // Quantity Changed
       { wch: 15 }, // Previous Qty
@@ -164,7 +164,7 @@ export function DataTable({ data }: DataTableProps) {
             const value = event.target.value;
             setColumnFilters([
               { id: "productName", value: value },
-              { id: "productId", value: value },
+              { id: "sku", value: value },
               { id: "description", value: value },
               { id: "type", value: value },
             ]);

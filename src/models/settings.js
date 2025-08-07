@@ -3,12 +3,15 @@ import { BiPaperPlane } from "react-icons/bi";
 
 const footerItemSchema = new Schema(
   {
-    // Don't use _id, use a custom id field instead
     id: {
       type: String,
       required: true
     },
-    title: {
+    titleEn: {
+      type: String,
+      required: true,
+    },
+    titleCn: {
       type: String,
       required: true,
     },
@@ -21,23 +24,26 @@ const footerItemSchema = new Schema(
       default: 0,
     },
   },
-  { _id: false } // Disable automatic _id generation
+  { _id: false }
 );
 
 const footerColumnSchema = new Schema(
   {
-    // Don't use _id, use a custom id field
     id: {
       type: String,
       required: true
     },
-    title: {
+    titleEn: {
+      type: String,
+      required: true,
+    },
+    titleCn: {
       type: String,
       required: true,
     },
     items: [footerItemSchema],
   },
-  { _id: false } // Disable automatic _id generation
+  { _id: false }
 );
 
 const settingsSchema = new Schema(
