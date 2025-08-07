@@ -272,9 +272,7 @@ const DiscountAndDeliveryComponent = ({
 
   return (
     <div className="bg-white rounded-md mt-8">
-      <h3 className="py-6 px-8 font-medium text-lg">
-        Discounts and delivery method
-      </h3>
+      <h3 className="py-6 px-8 font-medium text-lg">Discounts</h3>
       <hr />
       <div className="px-8 py-6 flex flex-col">
         {appliedDiscount ? (
@@ -358,7 +356,7 @@ const DiscountAndDeliveryComponent = ({
             </DialogContent>
           </Dialog>
         )}
-        {appliedDelivery ? (
+        {/* {appliedDelivery ? (
           <div className="flex justify-between mt-4">
             <p className="text-sm">Delivery Method: {appliedDelivery.name}</p>
             <div className="flex gap-5 items-center">
@@ -462,7 +460,7 @@ const DiscountAndDeliveryComponent = ({
               </div>
             </DialogContent>
           </Dialog>
-        )}
+        )} */}
       </div>
     </div>
   );

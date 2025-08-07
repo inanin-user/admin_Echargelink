@@ -136,7 +136,7 @@ const InventoryAndShipping: React.FC<InventoryAndShippingProps> = ({
   return (
     <div className="mt-10 bg-white rounded-lg py-8">
       <h2 className="text-xl font-semibold px-8 pb-5">
-        Inventory and shipping
+        Inventory
       </h2>
       <div className="px-8 flex gap-2 pb-5">
         <Switch
