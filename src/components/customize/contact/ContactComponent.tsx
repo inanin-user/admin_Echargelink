@@ -13,6 +13,7 @@ const ContactComponent = () => {
   const [email, setEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [address, setAddress] = useState("");
+  const [addressCn, setAddressCn] = useState("");
   const [facebookUrl, setFacebookUrl] = useState("");
   const [instagramUrl, setInstagramUrl] = useState("");
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -33,6 +34,7 @@ const ContactComponent = () => {
           setEmail(data.email || "");
           setPhoneNumber(data.phoneNumber || "");
           setAddress(data.address || "");
+          setAddressCn(data.addressCn || "");
           setFacebookUrl(data.facebookUrl || "");
           setInstagramUrl(data.instagramUrl || "");
           setWhatsappNumber(data.whatsappNumber || "");
@@ -65,6 +67,7 @@ const ContactComponent = () => {
           email,
           phoneNumber,
           address,
+          addressCn,
           facebookUrl,
           instagramUrl,
           whatsappNumber,
@@ -137,7 +140,7 @@ const ContactComponent = () => {
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium">Address</label>
+              <label className="text-sm font-medium">Address (English)</label>
               <Textarea
                 placeholder="123 Business Street, City, Country"
                 value={address}
@@ -145,6 +148,17 @@ const ContactComponent = () => {
                 rows={3}
               />
             </div>
+            
+            <div className="flex flex-col gap-2">
+              <label className="text-sm font-medium">Address (Chinese / 中文地址)</label>
+              <Textarea
+                placeholder=""
+                value={addressCn}
+                onChange={(e) => setAddressCn(e.target.value)}
+                rows={3}
+              />
+            </div>
+
             <div className="flex flex-col gap-2">
               <label className="text-sm font-medium">
                 Whatsapp (For Whatsapp link)
@@ -178,6 +192,7 @@ const ContactComponent = () => {
                 />
               </div>
             </div>
+
             <div className="flex flex-col gap-2">
               <label className="text-sm font-medium">Facebook URL</label>
               <Input

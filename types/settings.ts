@@ -3,6 +3,7 @@ export interface Settings {
   email?: string;
   phoneNumber?: string;
   address?: string;
+  addressCn?: string;
   aboutUs?: string;
   aboutUsImage?: string;
   contactUsImage?: string;

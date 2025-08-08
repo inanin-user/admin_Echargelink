@@ -60,7 +60,15 @@ const settingsSchema = new Schema(
       type: String,
       required: false,
     },
+    addressCn: {
+      type: String,
+      required: false,
+    },
     aboutUs: {
+      type: String,
+      required: false,
+    },
+    aboutUsCn: {
       type: String,
       required: false,
     },
