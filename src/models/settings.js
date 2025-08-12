@@ -1,5 +1,4 @@
 import mongoose, { Schema, models } from "mongoose";
-import { BiPaperPlane } from "react-icons/bi";
 
 const footerItemSchema = new Schema(
   {
@@ -102,6 +101,10 @@ const settingsSchema = new Schema(
     },
     whatsappNumber: {
       type: String,
+      required: false
+    },
+    membershipPoint: {
+      type: Boolean,
       required: false
     },
     footerColumns: {
