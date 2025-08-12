@@ -4,7 +4,7 @@ const footerItemSchema = new Schema(
   {
     id: {
       type: String,
-      required: true
+      required: true,
     },
     titleEn: {
       type: String,
@@ -30,7 +30,7 @@ const footerColumnSchema = new Schema(
   {
     id: {
       type: String,
-      required: true
+      required: true,
     },
     titleEn: {
       type: String,
@@ -101,11 +101,11 @@ const settingsSchema = new Schema(
     },
     whatsappNumber: {
       type: String,
-      required: false
+      required: false,
     },
     membershipPoint: {
       type: Boolean,
-      required: false
+      required: false,
     },
     footerColumns: {
       type: [footerColumnSchema],
@@ -114,7 +114,7 @@ const settingsSchema = new Schema(
       //   { title: "SHOP", items: [] },
       //   { title: "HELP", items: [] }
       // ]
-    }
+    },
   },
   { timestamps: true, collection: "settings" }
 );
