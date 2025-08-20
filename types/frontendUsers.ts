@@ -6,5 +6,14 @@ export interface User {
   phoneNumber: string;
   points: number;
   client: string;
-  }
+  address?: {
+    english: string;
+    chinese: string;
+  };
+  additionalContact: {
+    name: string;
+    phoneNumber: string;
+  }[];
+  image?: string;
+}
   

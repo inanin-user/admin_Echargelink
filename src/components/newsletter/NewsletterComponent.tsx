@@ -83,19 +83,40 @@ const NewsletterComponent = () => {
       // Gather emails based on selection
       if (recipientStatus === "all") {
         // Get all selected stakeholder types
-
         if (selectedTypes.length > 0) {
-          // Fetch emails for all selected types
-          const response = await fetch("/api/stakeholders/email", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ types: selectedTypes }),
-          });
+          // Check if we need to fetch member emails
+          const memberTypeIndex = selectedTypes.indexOf("member");
+          let stakeholderTypeList = [...selectedTypes];
+          
+          // If members is selected, remove it from stakeholder types list and fetch separately
+          if (memberTypeIndex !== -1) {
+            stakeholderTypeList.splice(memberTypeIndex, 1);
+          }
+          
+          // Fetch stakeholder emails if there are any stakeholder types left
+          if (stakeholderTypeList.length > 0) {
+            const stakeholderResponse = await fetch("/api/stakeholders/email", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ types: stakeholderTypeList }),
+            });
 
-          const emails = await response.json();
-          emailList = [...emailList, ...emails];
+            const stakeholderEmails = await stakeholderResponse.json();
+            emailList = [...emailList, ...stakeholderEmails];
+          }
+          
+          // If members was selected, fetch member emails separately
+          if (memberTypeIndex !== -1) {
+            const memberResponse = await fetch("/api/newsletter/emails/members");
+            if (memberResponse.ok) {
+              const memberEmails = await memberResponse.json();
+              emailList = [...emailList, ...memberEmails];
+            } else {
+              throw new Error("Failed to fetch member emails");
+            }
+          }
         }
       } else if (recipientStatus === "custom") {
         emailList = recipients;
@@ -261,6 +282,30 @@ const NewsletterComponent = () => {
         </div>
         {recipientStatus === "all" && (
           <div className="mt-4 space-y-4">
+            {/* Add Members checkbox at the top */}
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="member"
+                checked={selectedTypes.includes("member")}
+                onCheckedChange={() => {
+                  if (selectedTypes.includes("member")) {
+                    setSelectedTypes(
+                      selectedTypes.filter((t) => t !== "member")
+                    );
+                  } else {
+                    setSelectedTypes([...selectedTypes, "member"]);
+                  }
+                }}
+              />
+              <label
+                htmlFor="member"
+                className="leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+              >
+                All Members
+              </label>
+            </div>
+            
+            {/* Existing stakeholder types */}
             {stakeholderTypes.map((type) => (
               <div key={type.name} className="flex items-center space-x-2">
                 <Checkbox

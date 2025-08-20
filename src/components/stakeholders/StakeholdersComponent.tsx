@@ -12,6 +12,7 @@ import { Button } from "../ui/button";
 import StakeholderTypeManager from "./StakeholderTypeManager";
 import { User } from "../../../types/frontendUsers";
 import { DataTable as MembersDataTable } from "../members/DataTable";
+import EditMemberDialog from "../members/EditMemberDialog";
 
 const StakeholdersComponent = () => {
   const [data, setData] = useState<Stakeholder[]>([]);
@@ -23,6 +24,8 @@ const StakeholdersComponent = () => {
   const [activeTab, setActiveTab] = useState("customer");
   const [stakeholderTypes, setStakeholderTypes] = useState<string[]>([]);
   const [isTypeManagerOpen, setIsTypeManagerOpen] = useState(false);
+  const [selectedMember, setSelectedMember] = useState<User | null>(null);
+  const [isEditMemberDialogOpen, setEditMemberDialogOpen] = useState(false);
 
   console.log(stakeholderTypes);
 
@@ -219,6 +222,11 @@ const StakeholdersComponent = () => {
     setEditDialogOpen(true);
   };
 
+  const handleMemberRowClick = (member: User) => {
+    setSelectedMember(member);
+    setEditMemberDialogOpen(true);
+  };
+
   return (
     <div className="gap-8 bg-gray-25 p-8 xl:py-12">
       <div className="flex justify-between items-center">
@@ -267,6 +275,16 @@ const StakeholdersComponent = () => {
         />
       )}
 
+      {selectedMember && (
+        <EditMemberDialog
+          memberInfo={selectedMember}
+          setMemberInfo={setSelectedMember}
+          open={isEditMemberDialogOpen}
+          setOpen={setEditMemberDialogOpen}
+          fetchMembers={fetchMembers}
+        />
+      )}
+
       {/* <StakeholderTypeManager
         open={isTypeManagerOpen}
         setOpen={setIsTypeManagerOpen}
@@ -293,6 +311,7 @@ const StakeholdersComponent = () => {
           <MembersDataTable
             columns={memberColumns} 
             data={membersData}
+            onRowClick={handleMemberRowClick}
           />
         </div>
       );

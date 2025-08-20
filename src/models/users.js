@@ -29,6 +29,27 @@ const usersSchema = new Schema(
       required: true,
       default: 0,
     },
+    address: {
+      type: {
+        english: { type: String },
+        chinese: { type: String },
+      },
+      required: false,
+      default: { english: "", chinese: "" },
+    },
+    additionalContact: {
+      type: [
+        {
+          name: String,
+          phoneNumber: String,
+        },
+      ],
+      required: false,
+    },
+    image: {
+      type: String,
+      required: false,
+    },
   },
   { timestamps: true },
   { collection: "users" }

@@ -27,11 +27,13 @@ import { User } from "../../../types/frontendUsers";
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
+  onRowClick?: (row: TData) => void; // Add this line
 }
 
 export function DataTable<TData extends User, TValue>({
   columns,
   data,
+  onRowClick,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [rowSelection, setRowSelection] = useState({});
@@ -105,6 +107,7 @@ export function DataTable<TData extends User, TValue>({
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
                   className="cursor-pointer"
+                  onClick={() => onRowClick && onRowClick(row.original)} // Add this line
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
