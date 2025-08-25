@@ -89,7 +89,8 @@ const AboutComponent = () => {
           <div className="flex flex-col gap-2">
             <h2 className="text-lg font-medium">Image</h2>
             <p className="text-gray-500 text-sm mb-2">
-              Upload an image to display on the About Us page
+              Upload an image to display on the About Us page. Recommended
+              resoultion: 1920 x 1080
             </p>
             <ImageComponent
               image={aboutUsImage}
