@@ -10,7 +10,7 @@ import { HiOutlineTrash } from "react-icons/hi";
 import { IoAddOutline } from "react-icons/io5";
 
 interface InputFieldProps {
-  label: string;    
+  label: string;
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   type?: string;
@@ -58,7 +58,7 @@ export const EditMemberDialog = ({
     // Initialize additionalContact if it doesn't exist
     additionalContact: memberInfo.additionalContact || [],
   });
-  
+
   const [isLoading, setIsLoading] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -107,10 +107,7 @@ export const EditMemberDialog = ({
   };
 
   const handleDeleteImage = async () => {
-    if (
-      memberImage &&
-      confirm("Are you sure you want to delete this image?")
-    ) {
+    if (memberImage && confirm("Are you sure you want to delete this image?")) {
       setIsLoading(true);
       try {
         const response = await fetch(
@@ -140,27 +137,23 @@ export const EditMemberDialog = ({
   const handleSaveMember = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch(
-        `/api/members/${editedMember._id}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            ...editedMember,
-            image: memberImage?.fileName,
-          }),
-        }
-      );
+      const response = await fetch(`/api/members/${editedMember._id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...editedMember,
+          image: memberImage?.fileName,
+        }),
+      });
 
       if (response.ok) {
         const result = await response.json();
 
         if (
           memberImage &&
-          memberImage.fileName !==
-            (memberInfo.image?.split("/").pop() || "")
+          memberImage.fileName !== (memberInfo.image?.split("/").pop() || "")
         ) {
           await fetch(
             `${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/members/image`,
@@ -202,19 +195,12 @@ export const EditMemberDialog = ({
   };
 
   const handleDeleteMember = async () => {
-    if (
-      confirm(
-        `Are you sure you want to delete ${editedMember.name}?`
-      )
-    ) {
+    if (confirm(`Are you sure you want to delete ${editedMember.name}?`)) {
       setIsDeleting(true);
       try {
-        const response = await fetch(
-          `/api/members/${editedMember._id}`,
-          {
-            method: "DELETE",
-          }
-        );
+        const response = await fetch(`/api/members/${editedMember._id}`, {
+          method: "DELETE",
+        });
 
         if (response.ok) {
           toast({
@@ -298,7 +284,7 @@ export const EditMemberDialog = ({
             label="Email *"
             value={editedMember.email}
             type="text"
-            disabled={false}
+            disabled={true}
             onChange={(e) =>
               setEditedMember({
                 ...editedMember,
@@ -330,7 +316,7 @@ export const EditMemberDialog = ({
               })
             }
           />
-          
+
           {/* Points field */}
           <InputField
             label="Points"
@@ -344,7 +330,7 @@ export const EditMemberDialog = ({
               })
             }
           />
-          
+
           <InputField
             label="Address (English)"
             value={editedMember.address?.english || ""}
@@ -360,7 +346,7 @@ export const EditMemberDialog = ({
               })
             }
           />
-          
+
           <InputField
             label="Address (Chinese)"
             value={editedMember.address?.chinese || ""}
@@ -376,7 +362,7 @@ export const EditMemberDialog = ({
               })
             }
           />
-          
+
           <AdditionalContactComponent
             info={editedMember}
             setInfo={setEditedMember}
@@ -393,11 +379,7 @@ export const EditMemberDialog = ({
 
           <Button
             onClick={handleSaveMember}
-            disabled={
-              isLoading ||
-              !editedMember.email ||
-              !editedMember.name
-            }
+            disabled={isLoading || !editedMember.email || !editedMember.name}
           >
             {isLoading ? "Saving..." : "Save Changes"}
           </Button>
@@ -407,4 +389,4 @@ export const EditMemberDialog = ({
   );
 };
 
-export default EditMemberDialog; 
+export default EditMemberDialog;

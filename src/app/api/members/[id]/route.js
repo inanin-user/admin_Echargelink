@@ -6,14 +6,29 @@ import BackendUser from "../../../../models/BackendUser";
 
 export async function PUT(req, { params }) {
   await connectMongoDB();
-  const session = await getSession();
-  const currentUser = await BackendUser.findById(
-    session.user ? session.user.id : ""
-  );
+  // const session = await getSession();
+  // const currentUser = await BackendUser.findById(
+  //   session.user ? session.user.id : ""
+  // );
 
   try {
     const { id } = params;
     const memberData = await req.json();
+
+    // Check if another user already has this phone number
+    if (memberData.phoneNumber) {
+      const existingUserWithSamePhone = await Users.findOne({
+        phoneNumber: memberData.phoneNumber,
+        _id: { $ne: id }, // Exclude the current user being updated
+      });
+
+      if (existingUserWithSamePhone) {
+        return NextResponse.json(
+          { message: "Phone number already exists for another member" },
+          { status: 409 } // 409 Conflict
+        );
+      }
+    }
 
     // Keep only the fields that are in the user model
     const updatedMember = await Users.findByIdAndUpdate(
