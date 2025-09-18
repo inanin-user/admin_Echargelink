@@ -2,6 +2,10 @@ import Categories from "../../../models/categories";
 import { connectMongoDB } from "../../../lib/mongodb";
 import { NextResponse } from "next/server";
 
+export const revalidate = 0;
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
+
 export async function GET() {
   try {
     await connectMongoDB();
