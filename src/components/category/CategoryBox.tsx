@@ -53,7 +53,7 @@ const CategoryBox = ({ category, onDelete }: CategoryBoxProps) => {
           src={
             defaultImage
               ? // ? categoryImage
-                `${process.env.NEXT_PUBLIC_CATEGORY_DEFAULT_IMAGE}`
+                `/phone.png`
               : `${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/uploads/categories/${categoryImage}`
           }
           alt={categoryName}
