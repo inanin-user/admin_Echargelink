@@ -31,6 +31,12 @@ const productSchema = new Schema(
       type: Boolean,
       required: true,
     },
+    storeDisplayOrder: {
+      type: Number,
+      default: null,
+      min: 1,
+      max: 5,
+    },
     images: {
       type: [String],
       default: [],

@@ -21,6 +21,7 @@ import BreadCrumbComponent from "@/components/BreadCrumbComponent";
 import { createVariants } from "../createVariant";
 import { SerialKey, warehouseInventory } from "../../../../types/product";
 import SectionComponent from "@/components/SectionComponent";
+import StoreDisplayOrderField from "../StoreDisplayOrderField";
 
 const AddProductComponent = ({
   useWarehouseInventory,
@@ -32,6 +33,7 @@ const AddProductComponent = ({
   const [title, setTitle] = useState("");
   const [chineseTitle, setChineseTitle] = useState("");
   const [showInOnlineStore, setShowInOnlineStore] = useState(true);
+  const [storeDisplayOrder, setStoreDisplayOrder] = useState<number | null>(null);
   const [description, setDescription] = useState("");
   const [chineseDescription, setChineseDescription] = useState("");
   const [price, setPrice] = useState(0);
@@ -104,6 +106,7 @@ const AddProductComponent = ({
       // Prepare product data
       const productData = {
         showInStore: showInOnlineStore,
+        storeDisplayOrder: showInOnlineStore ? storeDisplayOrder : null,
         // Don't include images here, we'll add them after finalizing
         title,
         chineseTitle,
@@ -241,6 +244,12 @@ const AddProductComponent = ({
             Show in online store
           </label>
         </div>
+
+        <StoreDisplayOrderField
+          value={storeDisplayOrder}
+          onChange={setStoreDisplayOrder}
+          disabled={!showInOnlineStore}
+        />
 
         <div className="flex gap-3 mt-4">
           <Checkbox

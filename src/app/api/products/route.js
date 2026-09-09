@@ -6,6 +6,10 @@ import Log from "../../../models/Log";
 import Categories from "../../../models/categories";
 import { getCurrentUser } from "@/lib/getCurrentUser";
 import { encryptSerialKey } from "../../../lib/serialKeyEncryption"
+import {
+  assignStoreDisplayOrder,
+  normalizeStoreDisplayOrder,
+} from "../../../lib/storeDisplayOrder";
 
 export async function POST(req) {
   try {
@@ -68,9 +72,19 @@ export async function POST(req) {
       }));
     }
 
+    const client = "Alalba";
+    productData.storeDisplayOrder = normalizeStoreDisplayOrder(
+      productData.storeDisplayOrder
+    );
+
+    if (productData.storeDisplayOrder) {
+      productData.showInStore = true;
+      await assignStoreDisplayOrder(client, null, productData.storeDisplayOrder);
+    }
+
     const newProduct = await Product.create({
       ...productData,
-      client: "Alalba",
+      client,
     });
 
     // Create inventory in/out record if there's initial inventory

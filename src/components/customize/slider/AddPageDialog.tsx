@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ensureHttpsUrl } from "@/lib/uploadUrl";
 
 const AddPageDialog = ({
   fetchSlider,
@@ -77,16 +78,16 @@ const AddPageDialog = ({
       const formData = new FormData();
       formData.append("file", file);
       try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/slider/image`,
-          {
-            method: "POST",
-            body: formData,
-          }
-        );
+        const response = await fetch("/api/slider/image", {
+          method: "POST",
+          body: formData,
+        });
         if (response.ok) {
           const data = await response.json();
-          setPageImage({ Url: data.imageUrl, fileName: data.fileName });
+          setPageImage({
+            Url: ensureHttpsUrl(data.imageUrl),
+            fileName: data.fileName,
+          });
         } else {
           console.error("Error uploading image");
         }
@@ -102,9 +103,7 @@ const AddPageDialog = ({
       setIsLoading(true);
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/slider/image?fileName=${encodeURIComponent(
-            pageImage.fileName
-          )}`,
+          `/api/slider/image?fileName=${encodeURIComponent(pageImage.fileName)}`,
           {
             method: "DELETE",
           }
@@ -151,7 +150,7 @@ const AddPageDialog = ({
       });
       if (response.ok) {
         if (pageImage) {
-          await fetch(`${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/slider/image`, {
+          await fetch("/api/slider/image", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -174,7 +173,8 @@ const AddPageDialog = ({
         const errorResult = await response.json();
         toast({
           title: "Failed to add page",
-          description: errorResult.message || "An unknown error occurred.",
+          description:
+            errorResult.error || errorResult.message || "An unknown error occurred.",
           variant: "destructive",
         });
       }
@@ -223,6 +223,7 @@ const AddPageDialog = ({
                   width="300"
                   height="300"
                   className="rounded-lg object-cover w-[300px] h-[300px] mt-[-6px] ml-[1px]"
+                  unoptimized
                 />
                 <button
                   onClick={handleDeleteImage}

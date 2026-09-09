@@ -1,4 +1,4 @@
-import { AiOutlineHome, AiOutlineDollar } from "react-icons/ai";
+import { AiOutlineHome, AiOutlineDollar, AiOutlineStar } from "react-icons/ai";
 import { BiCategory, BiCustomize, BiTransfer } from "react-icons/bi";
 import {
   IoSettingsOutline,
@@ -24,7 +24,7 @@ import { CiDeliveryTruck, CiHardDrive } from "react-icons/ci";
 import { IoIosNotificationsOutline } from "react-icons/io";
 import { LuWarehouse } from "react-icons/lu";
 import { FaUsers } from "react-icons/fa";
-import { GrDocumentText, GrStakeholder } from "react-icons/gr";
+import { GrStakeholder } from "react-icons/gr";
 import { PiInvoice } from "react-icons/pi";
 import { GiHumanTarget } from "react-icons/gi";
 import {
@@ -44,7 +44,7 @@ const iconStyle = "relative size-6";
 export const sidebarLinks = [
   {
     imgURL: <AiOutlineHome className="relative size-6" />,
-    route: "/",
+    route: "/product",
     label: "Home",
   },
   {
@@ -122,6 +122,11 @@ export const sidebarLinks = [
         label: "Products",
       },
       {
+        imgURL: <AiOutlineStar className="relative size-6" />,
+        route: "/product/homepage-featured",
+        label: "Homepage Featured",
+      },
+      {
         imgURL: <MdInventory className="relative size-6" />,
         route: "/inventory",
         label: "Inventory",
@@ -148,11 +153,11 @@ export const sidebarLinks = [
     route: "/notifications",
     label: "Notifications",
   },
-  {
-    imgURL: <GrDocumentText className="relative size-6" />,
-    route: "/logs",
-    label: "Logs",
-  },
+  // {
+  //   imgURL: <GrDocumentText className="relative size-6" />,
+  //   route: "/logs",
+  //   label: "Logs",
+  // },
   {
     imgURL: <MdOutlineInventory className="relative size-6" />,
     route: "/inventory-in-out",

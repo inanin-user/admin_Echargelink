@@ -45,4 +45,5 @@ export interface Product {
   purchasedQuantity?: number;
   requiresSerialKeys?: boolean;
   serialKeys?: SerialKey[];
+  storeDisplayOrder?: number | null;
 }

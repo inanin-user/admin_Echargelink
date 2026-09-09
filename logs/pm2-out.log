@@ -1,0 +1,3570 @@
+2026-05-31T19:52:38:   ▲ Next.js 14.2.14
+2026-05-31T19:52:38:   - Local:        http://127.0.0.1:3009
+2026-05-31T19:52:38:   - Network:      http://127.0.0.1:3009
+2026-05-31T19:52:38: 
+2026-05-31T19:52:38:  ✓ Starting...
+2026-05-31T19:52:38:  ✓ Ready in 129ms
+2026-05-31T20:18:02:   ▲ Next.js 14.2.14
+2026-05-31T20:18:02:   - Local:        http://127.0.0.1:3009
+2026-05-31T20:18:02:   - Network:      http://127.0.0.1:3009
+2026-05-31T20:18:02: 
+2026-05-31T20:18:02:  ✓ Starting...
+2026-05-31T20:18:02:  ✓ Ready in 266ms
+2026-05-31T20:19:51: Error connecting to MongoDB:  MongooseServerSelectionError: Could not connect to any servers in your MongoDB Atlas cluster. One common reason is that you're trying to access the database from an IP that isn't whitelisted. Make sure your current IP address is on your Atlas cluster's IP whitelist: https://www.mongodb.com/docs/atlas/security-whitelist/
+2026-05-31T20:19:51:     at _handleConnectionErrors (/home/r55gead41rbl/public_html/admin_Echargelink/.next/standalone/node_modules/mongoose/lib/connection.js:909:11)
+2026-05-31T20:19:51:     at NativeConnection.openUri (/home/r55gead41rbl/public_html/admin_Echargelink/.next/standalone/node_modules/mongoose/lib/connection.js:860:11)
+2026-05-31T20:19:51:     at async a (/home/r55gead41rbl/public_html/admin_Echargelink/.next/standalone/.next/server/app/api/login/route.js:1:1991)
+2026-05-31T20:19:51:     at async g (/home/r55gead41rbl/public_html/admin_Echargelink/.next/standalone/.next/server/app/api/login/route.js:1:1044)
+2026-05-31T20:19:51:     at async /home/r55gead41rbl/public_html/admin_Echargelink/.next/standalone/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:36957
+2026-05-31T20:19:51:     at async eC.execute (/home/r55gead41rbl/public_html/admin_Echargelink/.next/standalone/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:27552)
+2026-05-31T20:19:51:     at async eC.handle (/home/r55gead41rbl/public_html/admin_Echargelink/.next/standalone/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:38291)
+2026-05-31T20:19:51:     at async doRender (/home/r55gead41rbl/public_html/admin_Echargelink/.next/standalone/node_modules/next/dist/server/base-server.js:1345:42)
+2026-05-31T20:19:51:     at async cacheEntry.responseCache.get.routeKind (/home/r55gead41rbl/public_html/admin_Echargelink/.next/standalone/node_modules/next/dist/server/base-server.js:1567:28)
+2026-05-31T20:19:51:     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/r55gead41rbl/public_html/admin_Echargelink/.next/standalone/node_modules/next/dist/server/base-server.js:1475:28) {
+2026-05-31T20:19:51:   reason: TopologyDescription {
+2026-05-31T20:19:51:     type: 'ReplicaSetNoPrimary',
+2026-05-31T20:19:51:     servers: Map(3) {
+2026-05-31T20:19:51:       'ac-siol7to-shard-00-00.noarvaw.mongodb.net:27017' => [ServerDescription],
+2026-05-31T20:19:51:       'ac-siol7to-shard-00-01.noarvaw.mongodb.net:27017' => [ServerDescription],
+2026-05-31T20:19:51:       'ac-siol7to-shard-00-02.noarvaw.mongodb.net:27017' => [ServerDescription]
+2026-05-31T20:19:51:     },
+2026-05-31T20:19:51:     stale: false,
+2026-05-31T20:19:51:     compatible: true,
+2026-05-31T20:19:51:     heartbeatFrequencyMS: 10000,
+2026-05-31T20:19:51:     localThresholdMS: 15,
+2026-05-31T20:19:51:     setName: 'atlas-yfvj2z-shard-0',
+2026-05-31T20:19:51:     maxElectionId: null,
+2026-05-31T20:19:51:     maxSetVersion: null,
+2026-05-31T20:19:51:     commonWireVersion: 0,
+2026-05-31T20:19:51:     logicalSessionTimeoutMinutes: null
+2026-05-31T20:19:51:   },
+2026-05-31T20:19:51:   code: undefined
+2026-05-31T20:19:51: }
+2026-05-31T20:23:25: Error connecting to MongoDB:  MongooseServerSelectionError: Could not connect to any servers in your MongoDB Atlas cluster. One common reason is that you're trying to access the database from an IP that isn't whitelisted. Make sure your current IP address is on your Atlas cluster's IP whitelist: https://www.mongodb.com/docs/atlas/security-whitelist/
+2026-05-31T20:23:25:     at _handleConnectionErrors (/home/r55gead41rbl/public_html/admin_Echargelink/.next/standalone/node_modules/mongoose/lib/connection.js:909:11)
+2026-05-31T20:23:25:     at NativeConnection.openUri (/home/r55gead41rbl/public_html/admin_Echargelink/.next/standalone/node_modules/mongoose/lib/connection.js:860:11)
+2026-05-31T20:23:25:     at runNextTicks (node:internal/process/task_queues:65:5)
+2026-05-31T20:23:25:     at listOnTimeout (node:internal/timers:555:9)
+2026-05-31T20:23:25:     at process.processTimers (node:internal/timers:529:7)
+2026-05-31T20:23:25:     at async a (/home/r55gead41rbl/public_html/admin_Echargelink/.next/standalone/.next/server/app/api/login/route.js:1:1991)
+2026-05-31T20:23:25:     at async g (/home/r55gead41rbl/public_html/admin_Echargelink/.next/standalone/.next/server/app/api/login/route.js:1:1044)
+2026-05-31T20:23:25:     at async /home/r55gead41rbl/public_html/admin_Echargelink/.next/standalone/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:36957
+2026-05-31T20:23:25:     at async eC.execute (/home/r55gead41rbl/public_html/admin_Echargelink/.next/standalone/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:27552)
+2026-05-31T20:23:25:     at async eC.handle (/home/r55gead41rbl/public_html/admin_Echargelink/.next/standalone/node_modules/next/dist/compiled/next-server/app-route.runtime.prod.js:6:38291) {
+2026-05-31T20:23:25:   reason: TopologyDescription {
+2026-05-31T20:23:25:     type: 'ReplicaSetNoPrimary',
+2026-05-31T20:23:25:     servers: Map(3) {
+2026-05-31T20:23:25:       'ac-siol7to-shard-00-00.noarvaw.mongodb.net:27017' => [ServerDescription],
+2026-05-31T20:23:25:       'ac-siol7to-shard-00-02.noarvaw.mongodb.net:27017' => [ServerDescription],
+2026-05-31T20:23:25:       'ac-siol7to-shard-00-01.noarvaw.mongodb.net:27017' => [ServerDescription]
+2026-05-31T20:23:25:     },
+2026-05-31T20:23:25:     stale: false,
+2026-05-31T20:23:25:     compatible: true,
+2026-05-31T20:23:25:     heartbeatFrequencyMS: 10000,
+2026-05-31T20:23:25:     localThresholdMS: 15,
+2026-05-31T20:23:25:     setName: 'atlas-yfvj2z-shard-0',
+2026-05-31T20:23:25:     maxElectionId: null,
+2026-05-31T20:23:25:     maxSetVersion: null,
+2026-05-31T20:23:25:     commonWireVersion: 0,
+2026-05-31T20:23:25:     logicalSessionTimeoutMinutes: null
+2026-05-31T20:23:25:   },
+2026-05-31T20:23:25:   code: undefined
+2026-05-31T20:23:25: }
+2026-05-31T20:43:45:   ▲ Next.js 14.2.14
+2026-05-31T20:43:45:   - Local:        http://127.0.0.1:3009
+2026-05-31T20:43:45:   - Network:      http://127.0.0.1:3009
+2026-05-31T20:43:45: 
+2026-05-31T20:43:45:  ✓ Starting...
+2026-05-31T20:43:45:  ✓ Ready in 124ms
+2026-05-31T20:44:03: Connected to MongoDB
+2026-05-31T20:44:12: Connected to MongoDB
+2026-05-31T20:44:32: Connected to MongoDB
+2026-05-31T20:44:37: Connected to MongoDB
+2026-05-31T20:44:38: Connected to MongoDB
+2026-05-31T20:45:39: Connected to MongoDB
+2026-05-31T20:45:40: Connected to MongoDB
+2026-05-31T20:45:40: Connected to MongoDB
+2026-05-31T20:46:19: Connected to MongoDB
+2026-05-31T20:46:19: Middleware:  /product
+2026-05-31T20:46:19: Connected to MongoDB
+2026-05-31T20:46:19: Connected to MongoDB
+2026-05-31T20:46:19: Current pathname: /product
+2026-05-31T20:56:29: Connected to MongoDB
+2026-05-31T20:56:29: Middleware:  /product
+2026-05-31T20:56:29: Connected to MongoDB
+2026-05-31T20:56:29: Connected to MongoDB
+2026-05-31T20:56:29: Current pathname: /product
+2026-05-31T22:57:50: Connected to MongoDB
+2026-05-31T22:57:50: Middleware:  /product
+2026-05-31T22:57:50: Connected to MongoDB
+2026-05-31T22:57:50: Connected to MongoDB
+2026-05-31T22:57:50: Current pathname: /product
+2026-05-31T22:57:51: { id: '67038875b1b44a49bac5ccd0' }
+2026-05-31T22:57:51: Connected to MongoDB
+2026-05-31T22:57:51: Connected to MongoDB
+2026-05-31T22:57:51: Connected to MongoDB
+2026-05-31T22:57:51: Connected to MongoDB
+2026-05-31T22:57:51: Connected to MongoDB
+2026-05-31T22:57:51: Connected to MongoDB
+2026-05-31T22:57:51: Middleware:  /notifications
+2026-05-31T22:57:51: Middleware:  /accounts
+2026-05-31T22:57:59: Connected to MongoDB
+2026-05-31T22:57:59: Connected to MongoDB
+2026-05-31T22:57:59: Connected to MongoDB
+2026-05-31T22:57:59: [
+2026-05-31T22:57:59:   {
+2026-05-31T22:57:59:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-05-31T22:57:59:     name: 'customer',
+2026-05-31T22:57:59:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-05-31T22:57:59:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-05-31T22:57:59:     __v: 0
+2026-05-31T22:57:59:   }
+2026-05-31T22:57:59: ]
+2026-05-31T22:58:01: Middleware:  /orders
+2026-05-31T22:58:02: Middleware:  /orders
+2026-05-31T22:58:02: Connected to MongoDB
+2026-05-31T22:58:04: Connected to MongoDB
+2026-05-31T22:58:05: Connected to MongoDB
+2026-05-31T22:58:06: Connected to MongoDB
+2026-05-31T22:58:06: Middleware:  /inventory
+2026-05-31T22:58:06: Middleware:  /category
+2026-05-31T22:58:07: Connected to MongoDB
+2026-05-31T22:58:08: Middleware:  /inventory
+2026-05-31T22:58:08: Connected to MongoDB
+2026-05-31T22:58:08: Connected to MongoDB
+2026-05-31T22:58:09: Middleware:  /category
+2026-05-31T22:58:10: Connected to MongoDB
+2026-05-31T22:58:10: Connected to MongoDB
+2026-05-31T22:58:11: Connected to MongoDB
+2026-05-31T22:58:11: Middleware:  /accounts
+2026-05-31T22:58:11: Connected to MongoDB
+2026-05-31T22:58:11: Connected to MongoDB
+2026-05-31T22:58:12: Middleware:  /notifications
+2026-05-31T22:58:12: { id: '67038875b1b44a49bac5ccd0' }
+2026-05-31T22:58:12: Connected to MongoDB
+2026-05-31T22:58:16: Connected to MongoDB
+2026-05-31T22:58:17: Connected to MongoDB
+2026-05-31T22:58:17: [
+2026-05-31T22:58:17:   {
+2026-05-31T22:58:17:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-05-31T22:58:17:     name: 'customer',
+2026-05-31T22:58:17:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-05-31T22:58:17:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-05-31T22:58:17:     __v: 0
+2026-05-31T22:58:17:   }
+2026-05-31T22:58:17: ]
+2026-05-31T22:58:17: Connected to MongoDB
+2026-05-31T22:58:18: Connected to MongoDB
+2026-05-31T22:58:21: Connected to MongoDB
+2026-05-31T22:58:22: Connected to MongoDB
+2026-05-31T22:58:22: null
+2026-05-31T22:58:23: Connected to MongoDB
+2026-05-31T22:58:24: Connected to MongoDB
+2026-05-31T22:58:25: Connected to MongoDB
+2026-05-31T22:58:25: {
+2026-05-31T22:58:25:   _id: new ObjectId('681c3e1d5d4e8be50bcfc5dd'),
+2026-05-31T22:58:25:   createdAt: 2025-05-08T05:16:13.421Z,
+2026-05-31T22:58:25:   updatedAt: 2026-02-14T12:18:17.536Z,
+2026-05-31T22:58:25:   __v: 17,
+2026-05-31T22:58:25:   aboutUsImage: '1756099898692-Untitled-1.png',
+2026-05-31T22:58:25:   aboutUs: 'eChargelink is established in 1999, specialized in electronic sales network distribution and providing POS terminals and online logon account access to prepaid mobile and games vouchers, our products including mostly domestic mobile operators, such as CSL, China Mobile, 3 HK and Sony PSN, Gash, STEAM and etc.\n',
+2026-05-31T22:58:25:   contactUsImage: '1754019457398-503176313_3987973351463563_7742365550125820771_n.jpg',
+2026-05-31T22:58:25:   address: 'Unit H, 25/F., Legend Tower, 7 Shing Yip Street, Kowloon, Hong Kong',
+2026-05-31T22:58:25:   email: 'cs@echargelink.hk',
+2026-05-31T22:58:25:   phoneNumber: '+852 3103 6868',
+2026-05-31T22:58:25:   companyImage: '1752480929904-logo (1).png',
+2026-05-31T22:58:25:   companyName: 'eChargelink HK Limited',
+2026-05-31T22:58:25:   facebookUrl: 'https://www.facebook.com/echargelink',
+2026-05-31T22:58:25:   instagramUrl: '',
+2026-05-31T22:58:25:   whatsappCountryCode: '852',
+2026-05-31T22:58:25:   whatsappNumber: '',
+2026-05-31T22:58:25:   footerColumns: [
+2026-05-31T22:58:25:     {
+2026-05-31T22:58:25:       id: 'col_1753171227808',
+2026-05-31T22:58:25:       titleEn: 'Company',
+2026-05-31T22:58:25:       titleCn: '公司',
+2026-05-31T22:58:25:       items: [Array]
+2026-05-31T22:58:25:     },
+2026-05-31T22:58:25:     {
+2026-05-31T22:58:25:       id: 'col_1753171835464',
+2026-05-31T22:58:25:       titleEn: 'Shop',
+2026-05-31T22:58:25:       titleCn: '商店',
+2026-05-31T22:58:25:       items: [Array]
+2026-05-31T22:58:25:     },
+2026-05-31T22:58:25:     {
+2026-05-31T22:58:25:       id: 'col_1753171862240',
+2026-05-31T22:58:25:       titleEn: 'Help',
+2026-05-31T22:58:25:       titleCn: '查詢',
+2026-05-31T22:58:25:       items: [Array]
+2026-05-31T22:58:25:     }
+2026-05-31T22:58:25:   ],
+2026-05-31T22:58:25:   aboutUsCn: 'eChargelink成立於1999年，專注於電子銷售網路分銷，提供POS終端和線上登入帳號存取預付費手機和遊戲券，產品主要包括國內行動營運商，如CSL、中國移動、3HK和Sony PSN、Gash、STEAM等。',
+2026-05-31T22:58:25:   addressCn: '香港九龍觀塘成業街7號寧晉中心25樓H室',
+2026-05-31T22:58:25:   membershipPoint: false
+2026-05-31T22:58:25: }
+2026-05-31T22:59:02: Middleware:  /product
+2026-05-31T22:59:02: Connected to MongoDB
+2026-05-31T22:59:02: Connected to MongoDB
+2026-05-31T22:59:58: Connected to MongoDB
+2026-05-31T23:00:13: Connected to MongoDB
+2026-05-31T23:11:24:   ▲ Next.js 14.2.14
+2026-05-31T23:11:24:   - Local:        http://127.0.0.1:3009
+2026-05-31T23:11:24:   - Network:      http://127.0.0.1:3009
+2026-05-31T23:11:24: 
+2026-05-31T23:11:24:  ✓ Starting...
+2026-05-31T23:11:24:  ✓ Ready in 169ms
+2026-05-31T23:11:29: Middleware:  /product
+2026-05-31T23:11:30: Connected to MongoDB
+2026-05-31T23:11:30: Middleware:  /accounts
+2026-05-31T23:11:30: Connected to MongoDB
+2026-05-31T23:11:30: Middleware:  /notifications
+2026-05-31T23:11:30: Current pathname: /product
+2026-05-31T23:11:30: Connected to MongoDB
+2026-05-31T23:11:30: Connected to MongoDB
+2026-05-31T23:11:30: Connected to MongoDB
+2026-05-31T23:11:30: { id: '67038875b1b44a49bac5ccd0' }
+2026-05-31T23:11:30: Connected to MongoDB
+2026-05-31T23:11:30: Connected to MongoDB
+2026-05-31T23:11:30: Connected to MongoDB
+2026-05-31T23:11:31: Middleware:  /accounts
+2026-05-31T23:11:31: Middleware:  /notifications
+2026-05-31T23:11:34: Middleware:  /orders
+2026-05-31T23:11:35: Connected to MongoDB
+2026-05-31T23:11:35: Connected to MongoDB
+2026-05-31T23:11:35: Connected to MongoDB
+2026-05-31T23:11:35: [
+2026-05-31T23:11:35:   {
+2026-05-31T23:11:35:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-05-31T23:11:35:     name: 'customer',
+2026-05-31T23:11:35:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-05-31T23:11:35:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-05-31T23:11:35:     __v: 0
+2026-05-31T23:11:35:   }
+2026-05-31T23:11:35: ]
+2026-05-31T23:11:35: Connected to MongoDB
+2026-06-01T01:13:31: Connected to MongoDB
+2026-06-01T01:13:32: Middleware:  /product
+2026-06-01T01:13:32: Connected to MongoDB
+2026-06-01T01:13:32: Connected to MongoDB
+2026-06-01T01:13:32: Current pathname: /product
+2026-06-01T01:13:32: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-01T01:13:32: Connected to MongoDB
+2026-06-01T01:13:32: Connected to MongoDB
+2026-06-01T01:13:32: Connected to MongoDB
+2026-06-01T01:13:32: Connected to MongoDB
+2026-06-01T01:13:32: Connected to MongoDB
+2026-06-01T01:13:32: Connected to MongoDB
+2026-06-01T02:51:49: Connected to MongoDB
+2026-06-01T02:52:00: Middleware:  /product
+2026-06-01T02:52:00: Connected to MongoDB
+2026-06-01T02:52:00: Connected to MongoDB
+2026-06-01T02:52:00: Current pathname: /product
+2026-06-01T02:52:03: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-01T02:52:03: Connected to MongoDB
+2026-06-01T02:52:03: Connected to MongoDB
+2026-06-01T02:52:03: Connected to MongoDB
+2026-06-01T02:52:03: Connected to MongoDB
+2026-06-01T02:52:03: Connected to MongoDB
+2026-06-01T02:52:03: Connected to MongoDB
+2026-06-01T02:52:03: Middleware:  /accounts
+2026-06-01T02:52:03: Middleware:  /notifications
+2026-06-01T02:52:43: Middleware:  /notifications
+2026-06-01T02:54:22: Middleware:  /inventory
+2026-06-01T02:54:22: Middleware:  /category
+2026-06-01T02:54:29: Middleware:  /product
+2026-06-01T02:54:29: Connected to MongoDB
+2026-06-01T02:55:12: Connected to MongoDB
+2026-06-01T02:55:12: Connected to MongoDB
+2026-06-01T02:55:12: Connected to MongoDB
+2026-06-01T02:55:12: [
+2026-06-01T02:55:12:   {
+2026-06-01T02:55:12:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-01T02:55:12:     name: 'customer',
+2026-06-01T02:55:12:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-01T02:55:12:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-01T02:55:12:     __v: 0
+2026-06-01T02:55:12:   }
+2026-06-01T02:55:12: ]
+2026-06-01T02:55:20: Middleware:  /orders
+2026-06-01T02:55:39: Middleware:  /orders
+2026-06-01T02:55:44: Middleware:  /product
+2026-06-01T02:55:44: Connected to MongoDB
+2026-06-01T02:55:47: Connected to MongoDB
+2026-06-01T02:55:56: Connected to MongoDB
+2026-06-01T02:55:56: Connected to MongoDB
+2026-06-01T02:55:56: Connected to MongoDB
+2026-06-01T02:55:56: [
+2026-06-01T02:55:56:   {
+2026-06-01T02:55:56:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-01T02:55:56:     name: 'customer',
+2026-06-01T02:55:56:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-01T02:55:56:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-01T02:55:56:     __v: 0
+2026-06-01T02:55:56:   }
+2026-06-01T02:55:56: ]
+2026-06-01T02:56:02: Connected to MongoDB
+2026-06-01T02:56:11: Connected to MongoDB
+2026-06-01T02:56:14: Connected to MongoDB
+2026-06-01T02:56:26: Connected to MongoDB
+2026-06-01T02:56:30: Middleware:  /accounts
+2026-06-01T02:56:30: Connected to MongoDB
+2026-06-01T02:56:30: Connected to MongoDB
+2026-06-01T02:56:35: Middleware:  /notifications
+2026-06-01T02:56:35: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-01T02:56:35: Connected to MongoDB
+2026-06-01T02:56:49: Connected to MongoDB
+2026-06-01T02:56:52: Connected to MongoDB
+2026-06-01T02:56:52: Connected to MongoDB
+2026-06-01T02:56:53: [
+2026-06-01T02:56:53:   {
+2026-06-01T02:56:53:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-01T02:56:53:     name: 'customer',
+2026-06-01T02:56:53:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-01T02:56:53:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-01T02:56:53:     __v: 0
+2026-06-01T02:56:53:   }
+2026-06-01T02:56:53: ]
+2026-06-01T02:56:59: Connected to MongoDB
+2026-06-01T02:57:04: Connected to MongoDB
+2026-06-01T02:57:06: Connected to MongoDB
+2026-06-01T02:57:06: null
+2026-06-01T02:57:08: Connected to MongoDB
+2026-06-01T02:57:13: Connected to MongoDB
+2026-06-01T02:57:16: Connected to MongoDB
+2026-06-01T02:57:16: {
+2026-06-01T02:57:16:   _id: new ObjectId('681c3e1d5d4e8be50bcfc5dd'),
+2026-06-01T02:57:16:   createdAt: 2025-05-08T05:16:13.421Z,
+2026-06-01T02:57:16:   updatedAt: 2026-02-14T12:18:17.536Z,
+2026-06-01T02:57:16:   __v: 17,
+2026-06-01T02:57:16:   aboutUsImage: '1756099898692-Untitled-1.png',
+2026-06-01T02:57:16:   aboutUs: 'eChargelink is established in 1999, specialized in electronic sales network distribution and providing POS terminals and online logon account access to prepaid mobile and games vouchers, our products including mostly domestic mobile operators, such as CSL, China Mobile, 3 HK and Sony PSN, Gash, STEAM and etc.\n',
+2026-06-01T02:57:16:   contactUsImage: '1754019457398-503176313_3987973351463563_7742365550125820771_n.jpg',
+2026-06-01T02:57:16:   address: 'Unit H, 25/F., Legend Tower, 7 Shing Yip Street, Kowloon, Hong Kong',
+2026-06-01T02:57:16:   email: 'cs@echargelink.hk',
+2026-06-01T02:57:16:   phoneNumber: '+852 3103 6868',
+2026-06-01T02:57:16:   companyImage: '1752480929904-logo (1).png',
+2026-06-01T02:57:16:   companyName: 'eChargelink HK Limited',
+2026-06-01T02:57:16:   facebookUrl: 'https://www.facebook.com/echargelink',
+2026-06-01T02:57:16:   instagramUrl: '',
+2026-06-01T02:57:16:   whatsappCountryCode: '852',
+2026-06-01T02:57:16:   whatsappNumber: '',
+2026-06-01T02:57:16:   footerColumns: [
+2026-06-01T02:57:16:     {
+2026-06-01T02:57:16:       id: 'col_1753171227808',
+2026-06-01T02:57:16:       titleEn: 'Company',
+2026-06-01T02:57:16:       titleCn: '公司',
+2026-06-01T02:57:16:       items: [Array]
+2026-06-01T02:57:16:     },
+2026-06-01T02:57:16:     {
+2026-06-01T02:57:16:       id: 'col_1753171835464',
+2026-06-01T02:57:16:       titleEn: 'Shop',
+2026-06-01T02:57:16:       titleCn: '商店',
+2026-06-01T02:57:16:       items: [Array]
+2026-06-01T02:57:16:     },
+2026-06-01T02:57:16:     {
+2026-06-01T02:57:16:       id: 'col_1753171862240',
+2026-06-01T02:57:16:       titleEn: 'Help',
+2026-06-01T02:57:16:       titleCn: '查詢',
+2026-06-01T02:57:16:       items: [Array]
+2026-06-01T02:57:16:     }
+2026-06-01T02:57:16:   ],
+2026-06-01T02:57:16:   aboutUsCn: 'eChargelink成立於1999年，專注於電子銷售網路分銷，提供POS終端和線上登入帳號存取預付費手機和遊戲券，產品主要包括國內行動營運商，如CSL、中國移動、3HK和Sony PSN、Gash、STEAM等。',
+2026-06-01T02:57:16:   addressCn: '香港九龍觀塘成業街7號寧晉中心25樓H室',
+2026-06-01T02:57:16:   membershipPoint: false
+2026-06-01T02:57:16: }
+2026-06-01T02:57:20: Connected to MongoDB
+2026-06-01T02:57:23: Middleware:  /accounts
+2026-06-01T02:57:23: Middleware:  /notifications
+2026-06-01T02:57:25: Middleware:  /orders
+2026-06-01T02:57:25: Connected to MongoDB
+2026-06-01T02:57:42: Middleware:  /product
+2026-06-01T02:57:43: Connected to MongoDB
+2026-06-01T02:58:40: Connected to MongoDB
+2026-06-01T02:58:43: Middleware:  /product
+2026-06-01T02:58:43: Connected to MongoDB
+2026-06-01T02:58:44: Connected to MongoDB
+2026-06-01T02:58:51: Middleware:  /orders
+2026-06-01T02:58:52: Connected to MongoDB
+2026-06-01T02:58:54: Connected to MongoDB
+2026-06-01T02:58:56: Connected to MongoDB
+2026-06-01T02:58:58: Connected to MongoDB
+2026-06-01T02:59:34: Connected to MongoDB
+2026-06-01T02:59:34: Connected to MongoDB
+2026-06-01T03:01:23: Connected to MongoDB
+2026-06-01T03:01:24: Middleware:  /product
+2026-06-01T03:01:24: Connected to MongoDB
+2026-06-01T03:01:24: Connected to MongoDB
+2026-06-01T03:01:24: Current pathname: /product
+2026-06-01T03:01:24: Connected to MongoDB
+2026-06-01T03:01:24: Connected to MongoDB
+2026-06-01T03:01:24: Connected to MongoDB
+2026-06-01T03:01:24: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-01T03:01:24: Connected to MongoDB
+2026-06-01T03:01:24: Connected to MongoDB
+2026-06-01T03:01:24: Connected to MongoDB
+2026-06-01T03:01:24: Middleware:  /accounts
+2026-06-01T03:01:25: Middleware:  /notifications
+2026-06-01T03:02:30: Middleware:  /category
+2026-06-01T03:02:30: Middleware:  /inventory
+2026-06-01T03:02:30: Middleware:  /product
+2026-06-01T03:02:30: Connected to MongoDB
+2026-06-01T03:02:33: Middleware:  /inventory
+2026-06-01T03:02:33: Connected to MongoDB
+2026-06-01T03:02:33: Connected to MongoDB
+2026-06-01T03:02:34: Connected to MongoDB
+2026-06-01T03:02:36: Connected to MongoDB
+2026-06-01T03:02:36: Connected to MongoDB
+2026-06-01T03:03:55: Connected to MongoDB
+2026-06-01T03:03:56: Connected to MongoDB
+2026-06-01T03:03:56: Middleware:  /product
+2026-06-01T03:03:56: Connected to MongoDB
+2026-06-01T03:03:56: Connected to MongoDB
+2026-06-01T03:04:43: Middleware:  /product
+2026-06-01T03:04:43: Connected to MongoDB
+2026-06-01T03:04:43: Connected to MongoDB
+2026-06-01T03:04:43: Current pathname: /product
+2026-06-01T03:04:44: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-01T03:04:44: Connected to MongoDB
+2026-06-01T03:04:44: Connected to MongoDB
+2026-06-01T03:04:44: Connected to MongoDB
+2026-06-01T03:04:44: Connected to MongoDB
+2026-06-01T03:04:44: Connected to MongoDB
+2026-06-01T03:04:44: Connected to MongoDB
+2026-06-01T03:04:44: Middleware:  /accounts
+2026-06-01T03:04:44: Middleware:  /notifications
+2026-06-01T03:04:47: Connected to MongoDB
+2026-06-01T03:08:49: Middleware:  /product
+2026-06-01T05:29:00: Middleware:  /notifications
+2026-06-01T05:29:01: Middleware:  /product
+2026-06-01T07:54:11: Middleware:  /orders
+2026-06-01T07:54:11: Middleware:  /product
+2026-06-01T19:30:20: Connected to MongoDB
+2026-06-01T19:30:20: Middleware:  /product
+2026-06-01T19:30:20: Connected to MongoDB
+2026-06-01T19:30:20: Connected to MongoDB
+2026-06-01T19:30:20: Current pathname: /product
+2026-06-01T19:30:21: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-01T19:30:21: Connected to MongoDB
+2026-06-01T19:30:21: Connected to MongoDB
+2026-06-01T19:30:21: Connected to MongoDB
+2026-06-01T19:30:21: Connected to MongoDB
+2026-06-01T19:30:21: Connected to MongoDB
+2026-06-01T19:30:21: Connected to MongoDB
+2026-06-01T19:30:21: Middleware:  /accounts
+2026-06-01T19:30:21: Middleware:  /notifications
+2026-06-01T19:35:45: Middleware:  /inventory
+2026-06-01T19:35:45: Middleware:  /category
+2026-06-01T19:35:46: Middleware:  /product
+2026-06-01T19:35:50: Connected to MongoDB
+2026-06-01T19:35:50: Connected to MongoDB
+2026-06-01T19:36:32: Connected to MongoDB
+2026-06-01T19:36:32: Connected to MongoDB
+2026-06-01T19:36:33: Middleware:  /product
+2026-06-01T19:36:33: Connected to MongoDB
+2026-06-01T19:36:33: Connected to MongoDB
+2026-06-01T19:38:00: Connected to MongoDB
+2026-06-01T19:38:00: Connected to MongoDB
+2026-06-01T19:38:00: Connected to MongoDB
+2026-06-01T19:38:29: Middleware:  /product
+2026-06-01T19:38:29: Connected to MongoDB
+2026-06-01T19:38:29: Connected to MongoDB
+2026-06-01T19:38:50: Connected to MongoDB
+2026-06-01T19:38:51: Connected to MongoDB
+2026-06-01T19:38:51: Connected to MongoDB
+2026-06-01T19:39:10: Encryption test: {
+2026-06-01T19:39:10:   original: 'TEST-1234-5678',
+2026-06-01T19:39:10:   encrypted: '1a47ff381780d9f4bb7dd6add3860054:e6ee72f2f06c189e5911e5cf2e0cf24c',
+2026-06-01T19:39:10:   decrypted: 'TEST-1234-5678'
+2026-06-01T19:39:10: }
+2026-06-01T19:39:10: Connected to MongoDB
+2026-06-01T19:39:11: Middleware:  /product
+2026-06-01T19:39:11: Connected to MongoDB
+2026-06-01T19:39:11: Connected to MongoDB
+2026-06-01T19:40:23: Connected to MongoDB
+2026-06-01T19:40:35: Middleware:  /notifications
+2026-06-01T19:40:35: Middleware:  /notifications
+2026-06-01T19:40:35: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-01T19:40:35: Connected to MongoDB
+2026-06-01T19:40:40: Middleware:  /accounts
+2026-06-01T22:13:46: Connected to MongoDB
+2026-06-01T22:13:46: Middleware:  /product
+2026-06-01T22:13:46: Connected to MongoDB
+2026-06-01T22:13:46: Connected to MongoDB
+2026-06-01T22:13:46: Current pathname: /product
+2026-06-01T22:13:46: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-01T22:13:46: Connected to MongoDB
+2026-06-01T22:13:46: Connected to MongoDB
+2026-06-01T22:13:46: Connected to MongoDB
+2026-06-01T22:13:46: Connected to MongoDB
+2026-06-01T22:13:46: Connected to MongoDB
+2026-06-01T22:13:46: Connected to MongoDB
+2026-06-01T22:13:46: Middleware:  /accounts
+2026-06-01T22:13:46: Middleware:  /notifications
+2026-06-01T22:18:10: Middleware:  /product
+2026-06-01T22:18:10: Connected to MongoDB
+2026-06-01T22:18:30: Connected to MongoDB
+2026-06-01T22:18:30: Current pathname: 
+2026-06-01T22:18:30: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-01T22:18:30: Connected to MongoDB
+2026-06-01T22:18:30: Connected to MongoDB
+2026-06-01T22:18:30: Connected to MongoDB
+2026-06-01T22:18:30: Connected to MongoDB
+2026-06-01T22:18:30: Connected to MongoDB
+2026-06-01T22:18:30: Connected to MongoDB
+2026-06-01T22:18:30: Middleware:  /product
+2026-06-01T22:18:30: Middleware:  /accounts
+2026-06-01T22:18:31: Middleware:  /notifications
+2026-06-01T22:20:11: Connected to MongoDB
+2026-06-01T22:20:12: Middleware:  /product
+2026-06-01T22:20:12: Connected to MongoDB
+2026-06-01T22:20:12: Connected to MongoDB
+2026-06-01T22:20:12: Current pathname: /product
+2026-06-01T22:20:12: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-01T22:20:12: Connected to MongoDB
+2026-06-01T22:20:12: Connected to MongoDB
+2026-06-01T22:20:12: Connected to MongoDB
+2026-06-01T22:20:12: Connected to MongoDB
+2026-06-01T22:20:12: Connected to MongoDB
+2026-06-01T22:20:12: Connected to MongoDB
+2026-06-01T22:20:12: Middleware:  /accounts
+2026-06-01T22:20:13: Middleware:  /notifications
+2026-06-01T22:21:42: Connected to MongoDB
+2026-06-01T22:21:42: Connected to MongoDB
+2026-06-01T22:21:42: Connected to MongoDB
+2026-06-01T22:21:42: [
+2026-06-01T22:21:42:   {
+2026-06-01T22:21:42:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-01T22:21:42:     name: 'customer',
+2026-06-01T22:21:42:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-01T22:21:42:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-01T22:21:42:     __v: 0
+2026-06-01T22:21:42:   }
+2026-06-01T22:21:42: ]
+2026-06-01T22:21:45: Middleware:  /orders
+2026-06-01T22:21:47: Middleware:  /orders
+2026-06-01T22:21:47: Connected to MongoDB
+2026-06-01T22:21:51: Connected to MongoDB
+2026-06-01T22:21:54: Connected to MongoDB
+2026-06-01T22:21:56: Connected to MongoDB
+2026-06-01T22:22:00: Middleware:  /inventory
+2026-06-01T22:22:00: Middleware:  /category
+2026-06-01T22:22:01: Middleware:  /product
+2026-06-01T22:22:01: Connected to MongoDB
+2026-06-01T22:22:02: Connected to MongoDB
+2026-06-01T22:22:05: Middleware:  /inventory
+2026-06-01T22:22:05: Connected to MongoDB
+2026-06-01T22:22:05: Connected to MongoDB
+2026-06-01T22:22:09: Middleware:  /category
+2026-06-01T22:22:09: Connected to MongoDB
+2026-06-01T22:22:11: Connected to MongoDB
+2026-06-01T22:22:11: Connected to MongoDB
+2026-06-01T22:22:13: Middleware:  /accounts
+2026-06-01T22:22:13: Connected to MongoDB
+2026-06-01T22:22:13: Connected to MongoDB
+2026-06-01T22:22:16: Middleware:  /notifications
+2026-06-01T22:22:16: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-01T22:22:16: Connected to MongoDB
+2026-06-01T22:22:20: Connected to MongoDB
+2026-06-01T22:22:23: Connected to MongoDB
+2026-06-01T22:22:23: Connected to MongoDB
+2026-06-01T22:22:23: [
+2026-06-01T22:22:23:   {
+2026-06-01T22:22:23:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-01T22:22:23:     name: 'customer',
+2026-06-01T22:22:23:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-01T22:22:23:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-01T22:22:23:     __v: 0
+2026-06-01T22:22:23:   }
+2026-06-01T22:22:23: ]
+2026-06-01T22:22:25: Connected to MongoDB
+2026-06-01T22:22:32: Connected to MongoDB
+2026-06-01T22:22:36: Connected to MongoDB
+2026-06-01T22:22:36: null
+2026-06-01T22:22:43: Connected to MongoDB
+2026-06-01T22:22:45: Connected to MongoDB
+2026-06-01T22:22:48: Connected to MongoDB
+2026-06-01T22:22:48: {
+2026-06-01T22:22:48:   _id: new ObjectId('681c3e1d5d4e8be50bcfc5dd'),
+2026-06-01T22:22:48:   createdAt: 2025-05-08T05:16:13.421Z,
+2026-06-01T22:22:48:   updatedAt: 2026-02-14T12:18:17.536Z,
+2026-06-01T22:22:48:   __v: 17,
+2026-06-01T22:22:48:   aboutUsImage: '1756099898692-Untitled-1.png',
+2026-06-01T22:22:48:   aboutUs: 'eChargelink is established in 1999, specialized in electronic sales network distribution and providing POS terminals and online logon account access to prepaid mobile and games vouchers, our products including mostly domestic mobile operators, such as CSL, China Mobile, 3 HK and Sony PSN, Gash, STEAM and etc.\n',
+2026-06-01T22:22:48:   contactUsImage: '1754019457398-503176313_3987973351463563_7742365550125820771_n.jpg',
+2026-06-01T22:22:48:   address: 'Unit H, 25/F., Legend Tower, 7 Shing Yip Street, Kowloon, Hong Kong',
+2026-06-01T22:22:48:   email: 'cs@echargelink.hk',
+2026-06-01T22:22:48:   phoneNumber: '+852 3103 6868',
+2026-06-01T22:22:48:   companyImage: '1752480929904-logo (1).png',
+2026-06-01T22:22:48:   companyName: 'eChargelink HK Limited',
+2026-06-01T22:22:48:   facebookUrl: 'https://www.facebook.com/echargelink',
+2026-06-01T22:22:48:   instagramUrl: '',
+2026-06-01T22:22:48:   whatsappCountryCode: '852',
+2026-06-01T22:22:48:   whatsappNumber: '',
+2026-06-01T22:22:48:   footerColumns: [
+2026-06-01T22:22:48:     {
+2026-06-01T22:22:48:       id: 'col_1753171227808',
+2026-06-01T22:22:48:       titleEn: 'Company',
+2026-06-01T22:22:48:       titleCn: '公司',
+2026-06-01T22:22:48:       items: [Array]
+2026-06-01T22:22:48:     },
+2026-06-01T22:22:48:     {
+2026-06-01T22:22:48:       id: 'col_1753171835464',
+2026-06-01T22:22:48:       titleEn: 'Shop',
+2026-06-01T22:22:48:       titleCn: '商店',
+2026-06-01T22:22:48:       items: [Array]
+2026-06-01T22:22:48:     },
+2026-06-01T22:22:48:     {
+2026-06-01T22:22:48:       id: 'col_1753171862240',
+2026-06-01T22:22:48:       titleEn: 'Help',
+2026-06-01T22:22:48:       titleCn: '查詢',
+2026-06-01T22:22:48:       items: [Array]
+2026-06-01T22:22:48:     }
+2026-06-01T22:22:48:   ],
+2026-06-01T22:22:48:   aboutUsCn: 'eChargelink成立於1999年，專注於電子銷售網路分銷，提供POS終端和線上登入帳號存取預付費手機和遊戲券，產品主要包括國內行動營運商，如CSL、中國移動、3HK和Sony PSN、Gash、STEAM等。',
+2026-06-01T22:22:48:   addressCn: '香港九龍觀塘成業街7號寧晉中心25樓H室',
+2026-06-01T22:22:48:   membershipPoint: false
+2026-06-01T22:22:48: }
+2026-06-01T22:22:56: Middleware:  /product
+2026-06-01T22:22:56: Connected to MongoDB
+2026-06-01T22:22:56: Connected to MongoDB
+2026-06-01T22:23:11: Connected to MongoDB
+2026-06-01T22:23:11: Connected to MongoDB
+2026-06-01T22:24:20: Connected to MongoDB
+2026-06-01T22:24:20: Connected to MongoDB
+2026-06-01T22:24:20: Middleware:  /product
+2026-06-01T22:24:20: Connected to MongoDB
+2026-06-01T22:24:20: Connected to MongoDB
+2026-06-01T22:32:36: Connected to MongoDB
+2026-06-01T22:32:37: Connected to MongoDB
+2026-06-01T22:32:37: Connected to MongoDB
+2026-06-01T22:33:08: Middleware:  /product
+2026-06-01T22:33:08: Middleware:  /inventory
+2026-06-01T22:41:13: Middleware:  /product
+2026-06-01T22:41:13: Middleware:  /inventory
+2026-06-01T22:41:13: Connected to MongoDB
+2026-06-01T22:41:23: Connected to MongoDB
+2026-06-01T22:41:34: Middleware:  /category
+2026-06-01T22:41:34: Middleware:  /notifications
+2026-06-01T23:15:24: Middleware:  /product
+2026-06-01T23:15:32: Middleware:  /notifications
+2026-06-01T23:15:32: Middleware:  /accounts
+2026-06-02T00:46:06: Connected to MongoDB
+2026-06-02T00:46:07: Middleware:  /product
+2026-06-02T00:46:07: Connected to MongoDB
+2026-06-02T00:46:07: Connected to MongoDB
+2026-06-02T00:46:07: Current pathname: /product
+2026-06-02T00:46:07: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-02T00:46:07: Connected to MongoDB
+2026-06-02T00:46:07: Connected to MongoDB
+2026-06-02T00:46:07: Connected to MongoDB
+2026-06-02T00:46:07: Connected to MongoDB
+2026-06-02T00:46:07: Connected to MongoDB
+2026-06-02T00:46:07: Connected to MongoDB
+2026-06-02T00:46:07: Middleware:  /accounts
+2026-06-02T00:46:07: Middleware:  /notifications
+2026-06-02T00:46:13: Connected to MongoDB
+2026-06-02T00:46:26: Connected to MongoDB
+2026-06-02T00:46:27: Connected to MongoDB
+2026-06-02T00:46:27: Connected to MongoDB
+2026-06-02T00:46:27: Connected to MongoDB
+2026-06-02T00:46:33: Encryption test: {
+2026-06-02T00:46:33:   original: 'TEST-1234-5678',
+2026-06-02T00:46:33:   encrypted: 'b655d16000e45de81cad70ebdeef48b5:e0daf261f79663ce7cbd9eb62f99ff53',
+2026-06-02T00:46:33:   decrypted: 'TEST-1234-5678'
+2026-06-02T00:46:33: }
+2026-06-02T00:46:33: Connected to MongoDB
+2026-06-02T00:46:33: Connected to MongoDB
+2026-06-02T00:46:45: Connected to MongoDB
+2026-06-02T00:46:51: Encryption test: {
+2026-06-02T00:46:51:   original: 'TEST-1234-5678',
+2026-06-02T00:46:51:   encrypted: 'aec912a6a519a9b8483bc19e3b690c50:b1e8a4ff877a635657db005c72d9b2cd',
+2026-06-02T00:46:51:   decrypted: 'TEST-1234-5678'
+2026-06-02T00:46:51: }
+2026-06-02T00:46:51: Connected to MongoDB
+2026-06-02T00:46:51: Middleware:  /product
+2026-06-02T00:46:51: Connected to MongoDB
+2026-06-02T00:46:52: Connected to MongoDB
+2026-06-02T00:47:02: Connected to MongoDB
+2026-06-02T00:47:02: Connected to MongoDB
+2026-06-02T00:47:02: Connected to MongoDB
+2026-06-02T00:47:14: Encryption test: {
+2026-06-02T00:47:14:   original: 'TEST-1234-5678',
+2026-06-02T00:47:14:   encrypted: '281a42bdccaf5efdff8489184395aa49:582de71a06fae832a305b00819f21e71',
+2026-06-02T00:47:14:   decrypted: 'TEST-1234-5678'
+2026-06-02T00:47:14: }
+2026-06-02T00:47:14: Connected to MongoDB
+2026-06-02T00:47:15: Connected to MongoDB
+2026-06-02T00:47:25: Connected to MongoDB
+2026-06-02T00:47:30: Encryption test: {
+2026-06-02T00:47:30:   original: 'TEST-1234-5678',
+2026-06-02T00:47:30:   encrypted: 'fe527ac5ea99453d08131539ea894112:c333268f59334721191082328076a6c9',
+2026-06-02T00:47:30:   decrypted: 'TEST-1234-5678'
+2026-06-02T00:47:30: }
+2026-06-02T00:47:30: Connected to MongoDB
+2026-06-02T00:47:31: Middleware:  /product
+2026-06-02T00:47:31: Connected to MongoDB
+2026-06-02T00:47:31: Connected to MongoDB
+2026-06-02T01:31:12: Connected to MongoDB
+2026-06-02T01:31:20: Connected to MongoDB
+2026-06-02T01:31:27: Connected to MongoDB
+2026-06-02T01:31:27: Connected to MongoDB
+2026-06-02T01:31:27: Connected to MongoDB
+2026-06-02T01:31:33: Encryption test: {
+2026-06-02T01:31:33:   original: 'TEST-1234-5678',
+2026-06-02T01:31:33:   encrypted: '6497c88b381e75a30b56366eca3f9243:1d7a790ffa249ffd183acf27bf07d9b5',
+2026-06-02T01:31:33:   decrypted: 'TEST-1234-5678'
+2026-06-02T01:31:33: }
+2026-06-02T01:31:33: Connected to MongoDB
+2026-06-02T01:31:33: Middleware:  /product
+2026-06-02T01:31:33: Connected to MongoDB
+2026-06-02T01:31:34: Connected to MongoDB
+2026-06-02T01:31:52: Connected to MongoDB
+2026-06-02T01:31:57: Encryption test: {
+2026-06-02T01:31:57:   original: 'TEST-1234-5678',
+2026-06-02T01:31:57:   encrypted: '28ea3fef2818f17d5833cd786bb9df07:7def7673e3a1ee3e6646c0e1f331f20d',
+2026-06-02T01:31:57:   decrypted: 'TEST-1234-5678'
+2026-06-02T01:31:57: }
+2026-06-02T01:31:57: Connected to MongoDB
+2026-06-02T01:31:57: Connected to MongoDB
+2026-06-02T01:32:05: Connected to MongoDB
+2026-06-02T01:32:13: Connected to MongoDB
+2026-06-02T01:32:20: Connected to MongoDB
+2026-06-02T01:32:20: Connected to MongoDB
+2026-06-02T01:32:20: Connected to MongoDB
+2026-06-02T01:32:27: Encryption test: {
+2026-06-02T01:32:27:   original: 'TEST-1234-5678',
+2026-06-02T01:32:27:   encrypted: '377092542d09b53b58e14cef7183a797:99c2ed103c8d44028d5bb5fef2df7ee3',
+2026-06-02T01:32:27:   decrypted: 'TEST-1234-5678'
+2026-06-02T01:32:27: }
+2026-06-02T01:32:27: Connected to MongoDB
+2026-06-02T01:32:28: Middleware:  /product
+2026-06-02T01:32:28: Connected to MongoDB
+2026-06-02T01:32:28: Connected to MongoDB
+2026-06-02T01:32:40: Connected to MongoDB
+2026-06-02T01:32:44: Encryption test: {
+2026-06-02T01:32:44:   original: 'TEST-1234-5678',
+2026-06-02T01:32:44:   encrypted: '81f5cbe9558cd7ecd650e896a7f882f6:8879d6869cbf88ec6d9a1304d1bddd54',
+2026-06-02T01:32:44:   decrypted: 'TEST-1234-5678'
+2026-06-02T01:32:44: }
+2026-06-02T01:32:44: Connected to MongoDB
+2026-06-02T01:32:45: Connected to MongoDB
+2026-06-02T01:32:47: Connected to MongoDB
+2026-06-02T01:32:47: Connected to MongoDB
+2026-06-02T01:37:09: Connected to MongoDB
+2026-06-02T01:37:10: Middleware:  /product
+2026-06-02T01:37:10: Connected to MongoDB
+2026-06-02T01:37:10: Connected to MongoDB
+2026-06-02T01:37:10: Current pathname: /product
+2026-06-02T01:37:10: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-02T01:37:10: Connected to MongoDB
+2026-06-02T01:37:10: Connected to MongoDB
+2026-06-02T01:37:10: Connected to MongoDB
+2026-06-02T01:37:10: Connected to MongoDB
+2026-06-02T01:37:10: Connected to MongoDB
+2026-06-02T01:37:10: Connected to MongoDB
+2026-06-02T01:37:10: Middleware:  /accounts
+2026-06-02T01:37:10: Middleware:  /notifications
+2026-06-02T01:37:11: Connected to MongoDB
+2026-06-02T01:37:17: Connected to MongoDB
+2026-06-02T01:37:25: Connected to MongoDB
+2026-06-02T01:37:25: Connected to MongoDB
+2026-06-02T01:37:26: Connected to MongoDB
+2026-06-02T01:37:28: Connected to MongoDB
+2026-06-02T01:37:30: Middleware:  /notifications
+2026-06-02T01:37:30: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-02T01:37:30: Connected to MongoDB
+2026-06-02T01:37:31: Middleware:  /category
+2026-06-02T01:37:32: Middleware:  /inventory
+2026-06-02T02:28:23:   ▲ Next.js 14.2.14
+2026-06-02T02:28:23:   - Local:        http://127.0.0.1:3009
+2026-06-02T02:28:23:   - Network:      http://127.0.0.1:3009
+2026-06-02T02:28:23: 
+2026-06-02T02:28:23:  ✓ Starting...
+2026-06-02T02:28:23:  ✓ Ready in 235ms
+2026-06-02T02:31:07: Connected to MongoDB
+2026-06-02T02:31:07: Middleware:  /product
+2026-06-02T02:31:07: Connected to MongoDB
+2026-06-02T02:31:07: Connected to MongoDB
+2026-06-02T02:31:07: Current pathname: /product
+2026-06-02T02:31:08: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-02T02:31:08: Connected to MongoDB
+2026-06-02T02:31:08: Connected to MongoDB
+2026-06-02T02:31:08: Connected to MongoDB
+2026-06-02T02:31:08: Connected to MongoDB
+2026-06-02T02:31:08: Connected to MongoDB
+2026-06-02T02:31:08: Middleware:  /accounts
+2026-06-02T02:31:08: Connected to MongoDB
+2026-06-02T02:31:08: Middleware:  /notifications
+2026-06-02T02:31:14: Connected to MongoDB
+2026-06-02T02:31:14: Connected to MongoDB
+2026-06-02T02:31:14: Connected to MongoDB
+2026-06-02T02:31:14: [
+2026-06-02T02:31:14:   {
+2026-06-02T02:31:14:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-02T02:31:14:     name: 'customer',
+2026-06-02T02:31:14:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-02T02:31:14:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-02T02:31:14:     __v: 0
+2026-06-02T02:31:14:   }
+2026-06-02T02:31:14: ]
+2026-06-02T02:31:15: Middleware:  /orders
+2026-06-02T02:31:17: Middleware:  /orders
+2026-06-02T02:31:17: Connected to MongoDB
+2026-06-02T02:31:19: Connected to MongoDB
+2026-06-02T02:31:24: Connected to MongoDB
+2026-06-02T02:31:28: Connected to MongoDB
+2026-06-02T02:31:30: Middleware:  /inventory
+2026-06-02T02:31:30: Middleware:  /category
+2026-06-02T02:31:38: Connected to MongoDB
+2026-06-02T02:32:22: Connected to MongoDB
+2026-06-02T02:32:22: Connected to MongoDB
+2026-06-02T02:33:30: Connected to MongoDB
+2026-06-02T02:33:30: Connected to MongoDB
+2026-06-02T02:33:30: Middleware:  /product
+2026-06-02T02:33:30: Connected to MongoDB
+2026-06-02T02:33:30: Connected to MongoDB
+2026-06-02T02:35:07: Connected to MongoDB
+2026-06-02T02:35:07: Connected to MongoDB
+2026-06-02T02:35:07: Connected to MongoDB
+2026-06-02T02:35:20: Encryption test: {
+2026-06-02T02:35:20:   original: 'TEST-1234-5678',
+2026-06-02T02:35:20:   encrypted: '0389936b382fdec50432b8880229734b:0090e9acfeb5bc3bfa27ec9a264d33c9',
+2026-06-02T02:35:20:   decrypted: 'TEST-1234-5678'
+2026-06-02T02:35:20: }
+2026-06-02T02:35:20: Connected to MongoDB
+2026-06-02T02:35:21: Middleware:  /product
+2026-06-02T02:35:21: Connected to MongoDB
+2026-06-02T02:35:21: Connected to MongoDB
+2026-06-02T02:35:31: Connected to MongoDB
+2026-06-02T02:35:41: Encryption test: {
+2026-06-02T02:35:41:   original: 'TEST-1234-5678',
+2026-06-02T02:35:41:   encrypted: '256be01b4ea3abe14f28ac71b6af0698:9d9521d01193998b62f152eaec6e4f76',
+2026-06-02T02:35:41:   decrypted: 'TEST-1234-5678'
+2026-06-02T02:35:41: }
+2026-06-02T02:35:41: Connected to MongoDB
+2026-06-02T02:35:41: Connected to MongoDB
+2026-06-02T02:35:49: Connected to MongoDB
+2026-06-02T02:35:49: Connected to MongoDB
+2026-06-02T02:35:50: Connected to MongoDB
+2026-06-02T02:36:07: Encryption test: {
+2026-06-02T02:36:07:   original: 'TEST-1234-5678',
+2026-06-02T02:36:07:   encrypted: '3860efd0b55e619c8d8799982dd0e4cf:315b0675fca05a8e4f58cfc4c8666ce2',
+2026-06-02T02:36:07:   decrypted: 'TEST-1234-5678'
+2026-06-02T02:36:07: }
+2026-06-02T02:36:07: Connected to MongoDB
+2026-06-02T02:36:07: Middleware:  /product
+2026-06-02T02:36:07: Connected to MongoDB
+2026-06-02T02:36:07: Connected to MongoDB
+2026-06-02T02:36:15: Connected to MongoDB
+2026-06-02T02:36:20: Middleware:  /orders
+2026-06-02T02:36:27: Encryption test: {
+2026-06-02T02:36:27:   original: 'TEST-1234-5678',
+2026-06-02T02:36:27:   encrypted: '2f2a661da8d7abcea29b1ecac790d68e:739164f8b9c24e97a7db0c0d259ff624',
+2026-06-02T02:36:27:   decrypted: 'TEST-1234-5678'
+2026-06-02T02:36:27: }
+2026-06-02T02:36:27: Connected to MongoDB
+2026-06-02T02:36:28: Connected to MongoDB
+2026-06-02T02:36:34: Connected to MongoDB
+2026-06-02T02:36:34: Connected to MongoDB
+2026-06-02T02:36:35: Connected to MongoDB
+2026-06-02T02:36:55: Encryption test: {
+2026-06-02T02:36:55:   original: 'TEST-1234-5678',
+2026-06-02T02:36:55:   encrypted: '471301a5cf584fab5e79df5078094053:211fd3f1fc9c8d4e7ac6c8e56271790d',
+2026-06-02T02:36:55:   decrypted: 'TEST-1234-5678'
+2026-06-02T02:36:55: }
+2026-06-02T02:36:55: Connected to MongoDB
+2026-06-02T02:36:56: Middleware:  /product
+2026-06-02T02:36:56: Connected to MongoDB
+2026-06-02T02:36:56: Connected to MongoDB
+2026-06-02T02:37:00: Connected to MongoDB
+2026-06-02T02:37:12: Encryption test: {
+2026-06-02T02:37:12:   original: 'TEST-1234-5678',
+2026-06-02T02:37:12:   encrypted: '16d15ffd82a97fe93e8f4e05ecec9023:c3ef6d2cf70a0a35b3f5e326688ee746',
+2026-06-02T02:37:12:   decrypted: 'TEST-1234-5678'
+2026-06-02T02:37:12: }
+2026-06-02T02:37:12: Connected to MongoDB
+2026-06-02T02:37:13: Connected to MongoDB
+2026-06-02T02:37:30: Connected to MongoDB
+2026-06-02T02:38:41: Connected to MongoDB
+2026-06-02T02:38:41: Connected to MongoDB
+2026-06-02T02:39:15: Connected to MongoDB
+2026-06-02T02:39:16: Connected to MongoDB
+2026-06-02T02:39:16: Middleware:  /product
+2026-06-02T02:39:16: Connected to MongoDB
+2026-06-02T02:39:16: Connected to MongoDB
+2026-06-02T02:39:26: Connected to MongoDB
+2026-06-02T02:39:26: Connected to MongoDB
+2026-06-02T02:39:27: Connected to MongoDB
+2026-06-02T02:39:34: Encryption test: {
+2026-06-02T02:39:34:   original: 'TEST-1234-5678',
+2026-06-02T02:39:34:   encrypted: '525a7626171ce73881de1c926097b52e:b042d7a33ec8231a0797dc2723c960ad',
+2026-06-02T02:39:34:   decrypted: 'TEST-1234-5678'
+2026-06-02T02:39:34: }
+2026-06-02T02:39:34: Connected to MongoDB
+2026-06-02T02:39:34: Connected to MongoDB
+2026-06-02T02:39:59: Connected to MongoDB
+2026-06-02T02:40:25: Connected to MongoDB
+2026-06-02T02:40:58: Connected to MongoDB
+2026-06-02T02:41:46: Connected to MongoDB
+2026-06-02T02:41:51: Middleware:  /notifications
+2026-06-02T02:41:53: Middleware:  /accounts
+2026-06-02T02:41:53: Middleware:  /inventory
+2026-06-02T02:41:53: Middleware:  /category
+2026-06-02T17:44:35:   ▲ Next.js 14.2.14
+2026-06-02T17:44:35:   - Local:        http://127.0.0.1:3009
+2026-06-02T17:44:35:   - Network:      http://127.0.0.1:3009
+2026-06-02T17:44:35: 
+2026-06-02T17:44:35:  ✓ Starting...
+2026-06-02T17:44:36:  ✓ Ready in 205ms
+2026-06-02T20:10:08: Connected to MongoDB
+2026-06-02T20:10:08: Middleware:  /product
+2026-06-02T20:10:09: Connected to MongoDB
+2026-06-02T20:10:09: Connected to MongoDB
+2026-06-02T20:10:09: Current pathname: /product
+2026-06-02T20:10:10: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-02T20:10:10: Connected to MongoDB
+2026-06-02T20:10:10: Connected to MongoDB
+2026-06-02T20:10:10: Connected to MongoDB
+2026-06-02T20:10:10: Connected to MongoDB
+2026-06-02T20:10:10: Connected to MongoDB
+2026-06-02T20:10:10: Connected to MongoDB
+2026-06-02T20:10:10: Middleware:  /accounts
+2026-06-02T20:10:10: Middleware:  /notifications
+2026-06-02T20:10:14: Middleware:  /orders
+2026-06-02T20:10:21: Connected to MongoDB
+2026-06-02T20:10:21: null
+2026-06-02T20:10:33: Connected to MongoDB
+2026-06-02T20:10:35: Connected to MongoDB
+2026-06-02T20:10:40: Connected to MongoDB
+2026-06-02T20:10:40: null
+2026-06-02T20:12:28: Connected to MongoDB
+2026-06-02T20:12:30: Middleware:  /product
+2026-06-02T20:12:30: Connected to MongoDB
+2026-06-02T20:12:31: Connected to MongoDB
+2026-06-03T01:03:45: Connected to MongoDB
+2026-06-03T01:03:45: Middleware:  /product
+2026-06-03T01:03:45: Connected to MongoDB
+2026-06-03T01:03:45: Connected to MongoDB
+2026-06-03T01:03:45: Current pathname: /product
+2026-06-03T01:03:46: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-03T01:03:46: Connected to MongoDB
+2026-06-03T01:03:46: Connected to MongoDB
+2026-06-03T01:03:46: Connected to MongoDB
+2026-06-03T01:03:46: Connected to MongoDB
+2026-06-03T01:03:46: Connected to MongoDB
+2026-06-03T01:03:46: Middleware:  /accounts
+2026-06-03T01:03:46: Connected to MongoDB
+2026-06-03T01:03:46: Middleware:  /notifications
+2026-06-03T01:03:52: Connected to MongoDB
+2026-06-03T01:03:54: Connected to MongoDB
+2026-06-03T01:03:54: Connected to MongoDB
+2026-06-03T01:03:54: Connected to MongoDB
+2026-06-03T01:03:54: [
+2026-06-03T01:03:54:   {
+2026-06-03T01:03:54:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-03T01:03:54:     name: 'customer',
+2026-06-03T01:03:54:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-03T01:03:54:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-03T01:03:54:     __v: 0
+2026-06-03T01:03:54:   }
+2026-06-03T01:03:54: ]
+2026-06-03T01:03:56: Middleware:  /orders
+2026-06-03T01:04:01: Middleware:  /category
+2026-06-03T01:04:01: Middleware:  /inventory
+2026-06-03T01:04:02: Connected to MongoDB
+2026-06-03T01:04:06: Connected to MongoDB
+2026-06-03T01:04:06: Connected to MongoDB
+2026-06-03T01:04:47: Connected to MongoDB
+2026-06-03T01:04:47: Connected to MongoDB
+2026-06-03T01:04:47: Middleware:  /product
+2026-06-03T01:04:47: Connected to MongoDB
+2026-06-03T01:04:48: Connected to MongoDB
+2026-06-03T01:05:08: Connected to MongoDB
+2026-06-03T01:05:28: Connected to MongoDB
+2026-06-03T01:07:51: Connected to MongoDB
+2026-06-03T01:07:51: Middleware:  /product
+2026-06-03T01:07:51: Connected to MongoDB
+2026-06-03T01:07:51: Connected to MongoDB
+2026-06-03T01:07:51: Current pathname: /product
+2026-06-03T01:07:51: Connected to MongoDB
+2026-06-03T01:07:51: Connected to MongoDB
+2026-06-03T01:07:51: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-03T01:07:51: Connected to MongoDB
+2026-06-03T01:07:51: Connected to MongoDB
+2026-06-03T01:07:51: Connected to MongoDB
+2026-06-03T01:07:51: Connected to MongoDB
+2026-06-03T01:07:52: Middleware:  /accounts
+2026-06-03T01:07:52: Middleware:  /notifications
+2026-06-03T01:08:00: Middleware:  /category
+2026-06-03T01:08:00: Middleware:  /inventory
+2026-06-04T01:37:17:   ▲ Next.js 14.2.14
+2026-06-04T01:37:17:   - Local:        http://127.0.0.1:3009
+2026-06-04T01:37:17:   - Network:      http://127.0.0.1:3009
+2026-06-04T01:37:17: 
+2026-06-04T01:37:17:  ✓ Starting...
+2026-06-04T01:37:17:  ✓ Ready in 116ms
+2026-06-04T01:55:46: Connected to MongoDB
+2026-06-04T01:55:47: Middleware:  /product
+2026-06-04T01:55:47: Connected to MongoDB
+2026-06-04T01:55:47: Connected to MongoDB
+2026-06-04T01:55:47: Current pathname: /product
+2026-06-04T01:55:47: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-04T01:55:47: Connected to MongoDB
+2026-06-04T01:55:47: Connected to MongoDB
+2026-06-04T01:55:47: Connected to MongoDB
+2026-06-04T01:55:47: Connected to MongoDB
+2026-06-04T01:55:47: Connected to MongoDB
+2026-06-04T01:55:48: Middleware:  /accounts
+2026-06-04T01:55:48: Connected to MongoDB
+2026-06-04T01:55:48: Middleware:  /notifications
+2026-06-04T01:55:51: Connected to MongoDB
+2026-06-04T01:55:53: Middleware:  /inventory
+2026-06-04T01:55:53: Middleware:  /category
+2026-06-04T01:55:54: Connected to MongoDB
+2026-06-04T03:02:51:   ▲ Next.js 14.2.14
+2026-06-04T03:02:51:   - Local:        http://127.0.0.1:3009
+2026-06-04T03:02:51:   - Network:      http://127.0.0.1:3009
+2026-06-04T03:02:51: 
+2026-06-04T03:02:51:  ✓ Starting...
+2026-06-04T03:02:51:  ✓ Ready in 240ms
+2026-06-04T19:10:14: Connected to MongoDB
+2026-06-04T19:10:14: Middleware:  /product
+2026-06-04T19:10:15: Connected to MongoDB
+2026-06-04T19:10:15: Connected to MongoDB
+2026-06-04T19:10:15: Current pathname: /product
+2026-06-04T19:10:15: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-04T19:10:15: Connected to MongoDB
+2026-06-04T19:10:15: Connected to MongoDB
+2026-06-04T19:10:15: Connected to MongoDB
+2026-06-04T19:10:15: Connected to MongoDB
+2026-06-04T19:10:15: Connected to MongoDB
+2026-06-04T19:10:15: Connected to MongoDB
+2026-06-04T19:10:23: Middleware:  /accounts
+2026-06-04T19:10:23: Middleware:  /notifications
+2026-06-04T19:10:29: Middleware:  /category
+2026-06-04T19:10:29: Middleware:  /inventory
+2026-06-04T19:10:30: Middleware:  /inventory
+2026-06-04T19:10:30: Connected to MongoDB
+2026-06-04T19:10:30: Connected to MongoDB
+2026-06-04T19:10:33: Middleware:  /orders
+2026-06-04T19:10:36: Connected to MongoDB
+2026-06-04T19:10:53: Connected to MongoDB
+2026-06-04T19:10:53: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-04T19:10:53: Connected to MongoDB
+2026-06-04T19:10:53: Connected to MongoDB
+2026-06-04T19:10:53: Connected to MongoDB
+2026-06-04T19:10:53: Connected to MongoDB
+2026-06-04T19:10:54: Connected to MongoDB
+2026-06-04T19:10:54: Connected to MongoDB
+2026-06-04T19:10:55: Connected to MongoDB
+2026-06-05T01:08:41: Connected to MongoDB
+2026-06-05T01:08:42: Middleware:  /product
+2026-06-05T01:08:42: Connected to MongoDB
+2026-06-05T01:08:42: Connected to MongoDB
+2026-06-05T01:08:42: Current pathname: /product
+2026-06-05T01:08:42: Connected to MongoDB
+2026-06-05T01:08:42: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-05T01:08:42: Connected to MongoDB
+2026-06-05T01:08:42: Connected to MongoDB
+2026-06-05T01:08:42: Connected to MongoDB
+2026-06-05T01:08:42: Connected to MongoDB
+2026-06-05T01:08:42: Connected to MongoDB
+2026-06-05T01:08:43: Middleware:  /accounts
+2026-06-05T01:08:43: Middleware:  /notifications
+2026-06-05T01:08:45: Connected to MongoDB
+2026-06-05T01:08:45: Connected to MongoDB
+2026-06-05T01:08:45: Connected to MongoDB
+2026-06-05T01:08:45: [
+2026-06-05T01:08:45:   {
+2026-06-05T01:08:45:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-05T01:08:45:     name: 'customer',
+2026-06-05T01:08:45:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-05T01:08:45:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-05T01:08:45:     __v: 0
+2026-06-05T01:08:45:   }
+2026-06-05T01:08:45: ]
+2026-06-05T01:08:48: Middleware:  /orders
+2026-06-05T01:08:49: Middleware:  /orders
+2026-06-05T01:08:49: Connected to MongoDB
+2026-06-05T01:09:10: Middleware:  /notifications
+2026-06-05T01:09:11: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-05T01:09:11: Connected to MongoDB
+2026-06-05T01:09:16: Connected to MongoDB
+2026-06-05T01:09:16: null
+2026-06-05T01:09:19: Middleware:  /inventory
+2026-06-05T01:09:19: Middleware:  /category
+2026-06-05T01:09:20: Middleware:  /product
+2026-06-05T01:09:20: Connected to MongoDB
+2026-06-05T01:09:20: Connected to MongoDB
+2026-06-05T01:09:25: Connected to MongoDB
+2026-06-05T01:09:25: Connected to MongoDB
+2026-06-05T01:10:03: Connected to MongoDB
+2026-06-05T01:10:04: Connected to MongoDB
+2026-06-05T01:10:04: Middleware:  /product
+2026-06-05T01:10:04: Connected to MongoDB
+2026-06-05T01:10:04: Connected to MongoDB
+2026-06-05T01:10:32: Connected to MongoDB
+2026-06-05T01:10:32: Connected to MongoDB
+2026-06-05T01:10:32: Connected to MongoDB
+2026-06-05T01:10:40: Encryption test: {
+2026-06-05T01:10:40:   original: 'TEST-1234-5678',
+2026-06-05T01:10:40:   encrypted: '4c9686b4bb32041682f50d38897d6c8e:d07e99b02485dc2dffb408f322178c41',
+2026-06-05T01:10:40:   decrypted: 'TEST-1234-5678'
+2026-06-05T01:10:40: }
+2026-06-05T01:10:40: Connected to MongoDB
+2026-06-05T01:10:41: Middleware:  /product
+2026-06-05T01:10:41: Connected to MongoDB
+2026-06-05T01:10:41: Connected to MongoDB
+2026-06-05T01:10:50: Connected to MongoDB
+2026-06-05T01:11:08: Encryption test: {
+2026-06-05T01:11:08:   original: 'TEST-1234-5678',
+2026-06-05T01:11:08:   encrypted: '68c77e18f4d4a8fe4483d076ee4fe771:421c49afb51f4fc01d92238bc2e3c90b',
+2026-06-05T01:11:08:   decrypted: 'TEST-1234-5678'
+2026-06-05T01:11:08: }
+2026-06-05T01:11:08: Connected to MongoDB
+2026-06-05T01:11:08: Connected to MongoDB
+2026-06-05T01:11:17: Connected to MongoDB
+2026-06-05T01:11:28: Connected to MongoDB
+2026-06-05T01:30:20: Connected to MongoDB
+2026-06-05T01:30:20: Middleware:  /product
+2026-06-05T01:30:20: Connected to MongoDB
+2026-06-05T01:30:20: Connected to MongoDB
+2026-06-05T01:30:20: Current pathname: /product
+2026-06-05T01:30:20: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-05T01:30:20: Connected to MongoDB
+2026-06-05T01:30:20: Connected to MongoDB
+2026-06-05T01:30:20: Connected to MongoDB
+2026-06-05T01:30:20: Connected to MongoDB
+2026-06-05T01:30:20: Connected to MongoDB
+2026-06-05T01:30:21: Connected to MongoDB
+2026-06-05T01:30:21: Middleware:  /accounts
+2026-06-05T01:30:21: Middleware:  /notifications
+2026-06-05T01:30:26: Connected to MongoDB
+2026-06-05T01:30:26: Connected to MongoDB
+2026-06-05T01:31:25: Connected to MongoDB
+2026-06-05T01:31:25: Connected to MongoDB
+2026-06-05T01:31:26: Middleware:  /product
+2026-06-05T01:31:26: Connected to MongoDB
+2026-06-05T01:31:26: Connected to MongoDB
+2026-06-05T01:32:45: Connected to MongoDB
+2026-06-05T01:33:29: Connected to MongoDB
+2026-06-05T01:33:42: Connected to MongoDB
+2026-06-06T02:59:27:   ▲ Next.js 14.2.14
+2026-06-06T02:59:27:   - Local:        http://127.0.0.1:3009
+2026-06-06T02:59:27:   - Network:      http://127.0.0.1:3009
+2026-06-06T02:59:27: 
+2026-06-06T02:59:27:  ✓ Starting...
+2026-06-06T02:59:28:  ✓ Ready in 245ms
+2026-06-08T02:24:08:   ▲ Next.js 14.2.14
+2026-06-08T02:24:08:   - Local:        http://127.0.0.1:3009
+2026-06-08T02:24:08:   - Network:      http://127.0.0.1:3009
+2026-06-08T02:24:08: 
+2026-06-08T02:24:08:  ✓ Starting...
+2026-06-08T02:24:08:  ✓ Ready in 239ms
+2026-06-09T00:54:24: Connected to MongoDB
+2026-06-09T00:54:25: Middleware:  /product
+2026-06-09T00:54:25: Connected to MongoDB
+2026-06-09T00:54:25: Connected to MongoDB
+2026-06-09T00:54:26: Current pathname: /product
+2026-06-09T00:54:26: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-09T00:54:26: Connected to MongoDB
+2026-06-09T00:54:26: Connected to MongoDB
+2026-06-09T00:54:26: Connected to MongoDB
+2026-06-09T00:54:26: Connected to MongoDB
+2026-06-09T00:54:26: Connected to MongoDB
+2026-06-09T00:54:26: Connected to MongoDB
+2026-06-09T00:54:32: Connected to MongoDB
+2026-06-09T00:54:35: Middleware:  /notifications
+2026-06-09T00:54:35: Middleware:  /accounts
+2026-06-09T00:54:38: Middleware:  /inventory
+2026-06-09T00:54:38: Middleware:  /category
+2026-06-09T00:54:39: Connected to MongoDB
+2026-06-09T00:54:52: Connected to MongoDB
+2026-06-09T00:54:52: Connected to MongoDB
+2026-06-09T00:54:52: Connected to MongoDB
+2026-06-09T00:54:52: Connected to MongoDB
+2026-06-09T00:54:52: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-09T00:54:52: Connected to MongoDB
+2026-06-09T00:54:52: Connected to MongoDB
+2026-06-09T00:54:53: Connected to MongoDB
+2026-06-09T00:54:53: Connected to MongoDB
+2026-06-09T01:17:48: Connected to MongoDB
+2026-06-09T01:17:48: Middleware:  /product
+2026-06-09T01:17:48: Connected to MongoDB
+2026-06-09T01:17:48: Connected to MongoDB
+2026-06-09T01:17:48: Current pathname: /product
+2026-06-09T01:17:49: Connected to MongoDB
+2026-06-09T01:17:49: Connected to MongoDB
+2026-06-09T01:17:49: Connected to MongoDB
+2026-06-09T01:17:49: Connected to MongoDB
+2026-06-09T01:17:49: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-09T01:17:49: Connected to MongoDB
+2026-06-09T01:17:49: Connected to MongoDB
+2026-06-09T01:17:49: Middleware:  /accounts
+2026-06-09T01:17:49: Middleware:  /notifications
+2026-06-09T01:17:57: Connected to MongoDB
+2026-06-09T01:18:02: Connected to MongoDB
+2026-06-09T21:20:27: Connected to MongoDB
+2026-06-09T21:20:28: Middleware:  /product
+2026-06-09T21:20:28: Connected to MongoDB
+2026-06-09T21:20:28: Connected to MongoDB
+2026-06-09T21:20:28: Current pathname: /product
+2026-06-09T21:20:28: Connected to MongoDB
+2026-06-09T21:20:28: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-09T21:20:28: Connected to MongoDB
+2026-06-09T21:20:28: Connected to MongoDB
+2026-06-09T21:20:28: Connected to MongoDB
+2026-06-09T21:20:28: Connected to MongoDB
+2026-06-09T21:20:28: Connected to MongoDB
+2026-06-09T21:20:28: Middleware:  /accounts
+2026-06-09T21:20:28: Middleware:  /notifications
+2026-06-09T21:20:40: Connected to MongoDB
+2026-06-09T21:28:32: Connected to MongoDB
+2026-06-09T21:28:33: Middleware:  /accounts
+2026-06-09T21:28:33: Middleware:  /notifications
+2026-06-09T21:28:34: Connected to MongoDB
+2026-06-09T21:28:34: {
+2026-06-09T21:28:34:   _id: new ObjectId('681c3e1d5d4e8be50bcfc5dd'),
+2026-06-09T21:28:34:   createdAt: 2025-05-08T05:16:13.421Z,
+2026-06-09T21:28:34:   updatedAt: 2026-02-14T12:18:17.536Z,
+2026-06-09T21:28:34:   __v: 17,
+2026-06-09T21:28:34:   aboutUsImage: '1756099898692-Untitled-1.png',
+2026-06-09T21:28:34:   aboutUs: 'eChargelink is established in 1999, specialized in electronic sales network distribution and providing POS terminals and online logon account access to prepaid mobile and games vouchers, our products including mostly domestic mobile operators, such as CSL, China Mobile, 3 HK and Sony PSN, Gash, STEAM and etc.\n',
+2026-06-09T21:28:34:   contactUsImage: '1754019457398-503176313_3987973351463563_7742365550125820771_n.jpg',
+2026-06-09T21:28:34:   address: 'Unit H, 25/F., Legend Tower, 7 Shing Yip Street, Kowloon, Hong Kong',
+2026-06-09T21:28:34:   email: 'cs@echargelink.hk',
+2026-06-09T21:28:34:   phoneNumber: '+852 3103 6868',
+2026-06-09T21:28:34:   companyImage: '1752480929904-logo (1).png',
+2026-06-09T21:28:34:   companyName: 'eChargelink HK Limited',
+2026-06-09T21:28:34:   facebookUrl: 'https://www.facebook.com/echargelink',
+2026-06-09T21:28:34:   instagramUrl: '',
+2026-06-09T21:28:34:   whatsappCountryCode: '852',
+2026-06-09T21:28:34:   whatsappNumber: '',
+2026-06-09T21:28:34:   footerColumns: [
+2026-06-09T21:28:34:     {
+2026-06-09T21:28:34:       id: 'col_1753171227808',
+2026-06-09T21:28:34:       titleEn: 'Company',
+2026-06-09T21:28:34:       titleCn: '公司',
+2026-06-09T21:28:34:       items: [Array]
+2026-06-09T21:28:34:     },
+2026-06-09T21:28:34:     {
+2026-06-09T21:28:34:       id: 'col_1753171835464',
+2026-06-09T21:28:34:       titleEn: 'Shop',
+2026-06-09T21:28:34:       titleCn: '商店',
+2026-06-09T21:28:34:       items: [Array]
+2026-06-09T21:28:34:     },
+2026-06-09T21:28:34:     {
+2026-06-09T21:28:34:       id: 'col_1753171862240',
+2026-06-09T21:28:34:       titleEn: 'Help',
+2026-06-09T21:28:34:       titleCn: '查詢',
+2026-06-09T21:28:34:       items: [Array]
+2026-06-09T21:28:34:     }
+2026-06-09T21:28:34:   ],
+2026-06-09T21:28:34:   aboutUsCn: 'eChargelink成立於1999年，專注於電子銷售網路分銷，提供POS終端和線上登入帳號存取預付費手機和遊戲券，產品主要包括國內行動營運商，如CSL、中國移動、3HK和Sony PSN、Gash、STEAM等。',
+2026-06-09T21:28:34:   addressCn: '香港九龍觀塘成業街7號寧晉中心25樓H室',
+2026-06-09T21:28:34:   membershipPoint: false
+2026-06-09T21:28:34: }
+2026-06-09T21:29:23: Connected to MongoDB
+2026-06-09T21:38:19: Connected to MongoDB
+2026-06-09T21:38:35: Connected to MongoDB
+2026-06-09T21:38:35: null
+2026-06-09T21:38:45: Connected to MongoDB
+2026-06-09T21:38:48: Middleware:  /notifications
+2026-06-09T21:39:04: Connected to MongoDB
+2026-06-09T21:39:04: [
+2026-06-09T21:39:04:   {
+2026-06-09T21:39:04:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-09T21:39:04:     name: 'customer',
+2026-06-09T21:39:04:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-09T21:39:04:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-09T21:39:04:     __v: 0
+2026-06-09T21:39:04:   }
+2026-06-09T21:39:04: ]
+2026-06-09T21:39:04: Connected to MongoDB
+2026-06-09T21:39:12: Connected to MongoDB
+2026-06-09T21:39:15: Middleware:  /notifications
+2026-06-09T21:39:15: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-09T21:39:15: Connected to MongoDB
+2026-06-09T21:39:18: Middleware:  /accounts
+2026-06-09T21:39:31: Middleware:  /inventory
+2026-06-09T21:39:31: Middleware:  /category
+2026-06-09T21:39:32: Middleware:  /product
+2026-06-09T21:39:32: Connected to MongoDB
+2026-06-09T21:39:47: Middleware:  /inventory
+2026-06-09T21:39:47: Connected to MongoDB
+2026-06-09T21:39:48: Connected to MongoDB
+2026-06-09T21:40:37: Middleware:  /product
+2026-06-09T21:40:37: Connected to MongoDB
+2026-06-09T21:40:37: Connected to MongoDB
+2026-06-09T21:41:13: Connected to MongoDB
+2026-06-09T21:41:14: Connected to MongoDB
+2026-06-09T21:41:16: Connected to MongoDB
+2026-06-09T21:41:17: Middleware:  /orders
+2026-06-09T21:41:27: Middleware:  /orders
+2026-06-09T21:41:27: Connected to MongoDB
+2026-06-09T21:41:34: Connected to MongoDB
+2026-06-09T21:41:34: Connected to MongoDB
+2026-06-09T21:41:34: Connected to MongoDB
+2026-06-09T21:41:34: [
+2026-06-09T21:41:34:   {
+2026-06-09T21:41:34:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-09T21:41:34:     name: 'customer',
+2026-06-09T21:41:34:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-09T21:41:34:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-09T21:41:34:     __v: 0
+2026-06-09T21:41:34:   }
+2026-06-09T21:41:34: ]
+2026-06-09T21:41:44: Middleware:  /product
+2026-06-09T21:41:44: Connected to MongoDB
+2026-06-09T21:41:44: Connected to MongoDB
+2026-06-10T01:40:51: Connected to MongoDB
+2026-06-10T01:40:51: Middleware:  /product
+2026-06-10T01:40:51: Connected to MongoDB
+2026-06-10T01:40:51: Connected to MongoDB
+2026-06-10T01:40:51: Current pathname: /product
+2026-06-10T01:40:51: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-10T01:40:51: Connected to MongoDB
+2026-06-10T01:40:51: Connected to MongoDB
+2026-06-10T01:40:51: Connected to MongoDB
+2026-06-10T01:40:51: Connected to MongoDB
+2026-06-10T01:40:51: Connected to MongoDB
+2026-06-10T01:40:51: Connected to MongoDB
+2026-06-10T01:40:52: Middleware:  /accounts
+2026-06-10T01:40:52: Middleware:  /notifications
+2026-06-10T01:40:56: Connected to MongoDB
+2026-06-10T01:40:56: {
+2026-06-10T01:40:56:   _id: new ObjectId('681c3e1d5d4e8be50bcfc5dd'),
+2026-06-10T01:40:56:   createdAt: 2025-05-08T05:16:13.421Z,
+2026-06-10T01:40:56:   updatedAt: 2026-02-14T12:18:17.536Z,
+2026-06-10T01:40:56:   __v: 17,
+2026-06-10T01:40:56:   aboutUsImage: '1756099898692-Untitled-1.png',
+2026-06-10T01:40:56:   aboutUs: 'eChargelink is established in 1999, specialized in electronic sales network distribution and providing POS terminals and online logon account access to prepaid mobile and games vouchers, our products including mostly domestic mobile operators, such as CSL, China Mobile, 3 HK and Sony PSN, Gash, STEAM and etc.\n',
+2026-06-10T01:40:56:   contactUsImage: '1754019457398-503176313_3987973351463563_7742365550125820771_n.jpg',
+2026-06-10T01:40:56:   address: 'Unit H, 25/F., Legend Tower, 7 Shing Yip Street, Kowloon, Hong Kong',
+2026-06-10T01:40:56:   email: 'cs@echargelink.hk',
+2026-06-10T01:40:56:   phoneNumber: '+852 3103 6868',
+2026-06-10T01:40:56:   companyImage: '1752480929904-logo (1).png',
+2026-06-10T01:40:56:   companyName: 'eChargelink HK Limited',
+2026-06-10T01:40:56:   facebookUrl: 'https://www.facebook.com/echargelink',
+2026-06-10T01:40:56:   instagramUrl: '',
+2026-06-10T01:40:56:   whatsappCountryCode: '852',
+2026-06-10T01:40:56:   whatsappNumber: '',
+2026-06-10T01:40:56:   footerColumns: [
+2026-06-10T01:40:56:     {
+2026-06-10T01:40:56:       id: 'col_1753171227808',
+2026-06-10T01:40:56:       titleEn: 'Company',
+2026-06-10T01:40:56:       titleCn: '公司',
+2026-06-10T01:40:56:       items: [Array]
+2026-06-10T01:40:56:     },
+2026-06-10T01:40:56:     {
+2026-06-10T01:40:56:       id: 'col_1753171835464',
+2026-06-10T01:40:56:       titleEn: 'Shop',
+2026-06-10T01:40:56:       titleCn: '商店',
+2026-06-10T01:40:56:       items: [Array]
+2026-06-10T01:40:56:     },
+2026-06-10T01:40:56:     {
+2026-06-10T01:40:56:       id: 'col_1753171862240',
+2026-06-10T01:40:56:       titleEn: 'Help',
+2026-06-10T01:40:56:       titleCn: '查詢',
+2026-06-10T01:40:56:       items: [Array]
+2026-06-10T01:40:56:     }
+2026-06-10T01:40:56:   ],
+2026-06-10T01:40:56:   aboutUsCn: 'eChargelink成立於1999年，專注於電子銷售網路分銷，提供POS終端和線上登入帳號存取預付費手機和遊戲券，產品主要包括國內行動營運商，如CSL、中國移動、3HK和Sony PSN、Gash、STEAM等。',
+2026-06-10T01:40:56:   addressCn: '香港九龍觀塘成業街7號寧晉中心25樓H室',
+2026-06-10T01:40:56:   membershipPoint: false
+2026-06-10T01:40:56: }
+2026-06-10T01:41:56: Middleware:  /category
+2026-06-10T01:41:56: Middleware:  /inventory
+2026-06-10T01:42:00: Middleware:  /orders
+2026-06-10T02:02:22: Middleware:  /notifications
+2026-06-10T02:02:22: Middleware:  /accounts
+2026-06-10T02:02:23: Middleware:  /product
+2026-06-10T02:02:24: Connected to MongoDB
+2026-06-10T02:02:24: Connected to MongoDB
+2026-06-10T02:02:24: Connected to MongoDB
+2026-06-10T02:02:24: [
+2026-06-10T02:02:24:   {
+2026-06-10T02:02:24:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-10T02:02:24:     name: 'customer',
+2026-06-10T02:02:24:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-10T02:02:24:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-10T02:02:24:     __v: 0
+2026-06-10T02:02:24:   }
+2026-06-10T02:02:24: ]
+2026-06-10T02:02:26: Connected to MongoDB
+2026-06-10T02:02:27: Middleware:  /orders
+2026-06-10T02:02:29: Connected to MongoDB
+2026-06-10T02:02:30: Connected to MongoDB
+2026-06-10T02:02:33: Middleware:  /inventory
+2026-06-10T02:02:34: Connected to MongoDB
+2026-06-10T02:02:36: Middleware:  /inventory
+2026-06-10T02:02:36: Connected to MongoDB
+2026-06-10T02:02:36: Connected to MongoDB
+2026-06-10T02:02:36: Middleware:  /category
+2026-06-10T02:02:37: Middleware:  /category
+2026-06-10T02:02:37: Connected to MongoDB
+2026-06-10T02:02:38: Connected to MongoDB
+2026-06-10T02:02:38: Connected to MongoDB
+2026-06-10T02:02:39: Middleware:  /accounts
+2026-06-10T02:02:39: Connected to MongoDB
+2026-06-10T02:02:39: Connected to MongoDB
+2026-06-10T02:02:41: Middleware:  /notifications
+2026-06-10T02:02:41: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-10T02:02:41: Connected to MongoDB
+2026-06-10T02:02:42: Connected to MongoDB
+2026-06-10T02:02:44: Connected to MongoDB
+2026-06-10T02:02:44: Connected to MongoDB
+2026-06-10T02:02:44: [
+2026-06-10T02:02:44:   {
+2026-06-10T02:02:44:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-10T02:02:44:     name: 'customer',
+2026-06-10T02:02:44:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-10T02:02:44:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-10T02:02:44:     __v: 0
+2026-06-10T02:02:44:   }
+2026-06-10T02:02:44: ]
+2026-06-10T02:02:45: Connected to MongoDB
+2026-06-10T02:02:48: Connected to MongoDB
+2026-06-10T02:02:49: Connected to MongoDB
+2026-06-10T02:02:49: null
+2026-06-10T02:02:51: Connected to MongoDB
+2026-06-10T02:02:52: Connected to MongoDB
+2026-06-10T02:02:53: Connected to MongoDB
+2026-06-10T02:02:53: {
+2026-06-10T02:02:53:   _id: new ObjectId('681c3e1d5d4e8be50bcfc5dd'),
+2026-06-10T02:02:53:   createdAt: 2025-05-08T05:16:13.421Z,
+2026-06-10T02:02:53:   updatedAt: 2026-02-14T12:18:17.536Z,
+2026-06-10T02:02:53:   __v: 17,
+2026-06-10T02:02:53:   aboutUsImage: '1756099898692-Untitled-1.png',
+2026-06-10T02:02:53:   aboutUs: 'eChargelink is established in 1999, specialized in electronic sales network distribution and providing POS terminals and online logon account access to prepaid mobile and games vouchers, our products including mostly domestic mobile operators, such as CSL, China Mobile, 3 HK and Sony PSN, Gash, STEAM and etc.\n',
+2026-06-10T02:02:53:   contactUsImage: '1754019457398-503176313_3987973351463563_7742365550125820771_n.jpg',
+2026-06-10T02:02:53:   address: 'Unit H, 25/F., Legend Tower, 7 Shing Yip Street, Kowloon, Hong Kong',
+2026-06-10T02:02:53:   email: 'cs@echargelink.hk',
+2026-06-10T02:02:53:   phoneNumber: '+852 3103 6868',
+2026-06-10T02:02:53:   companyImage: '1752480929904-logo (1).png',
+2026-06-10T02:02:53:   companyName: 'eChargelink HK Limited',
+2026-06-10T02:02:53:   facebookUrl: 'https://www.facebook.com/echargelink',
+2026-06-10T02:02:53:   instagramUrl: '',
+2026-06-10T02:02:53:   whatsappCountryCode: '852',
+2026-06-10T02:02:53:   whatsappNumber: '',
+2026-06-10T02:02:53:   footerColumns: [
+2026-06-10T02:02:53:     {
+2026-06-10T02:02:53:       id: 'col_1753171227808',
+2026-06-10T02:02:53:       titleEn: 'Company',
+2026-06-10T02:02:53:       titleCn: '公司',
+2026-06-10T02:02:53:       items: [Array]
+2026-06-10T02:02:53:     },
+2026-06-10T02:02:53:     {
+2026-06-10T02:02:53:       id: 'col_1753171835464',
+2026-06-10T02:02:53:       titleEn: 'Shop',
+2026-06-10T02:02:53:       titleCn: '商店',
+2026-06-10T02:02:53:       items: [Array]
+2026-06-10T02:02:53:     },
+2026-06-10T02:02:53:     {
+2026-06-10T02:02:53:       id: 'col_1753171862240',
+2026-06-10T02:02:53:       titleEn: 'Help',
+2026-06-10T02:02:53:       titleCn: '查詢',
+2026-06-10T02:02:53:       items: [Array]
+2026-06-10T02:02:53:     }
+2026-06-10T02:02:53:   ],
+2026-06-10T02:02:53:   aboutUsCn: 'eChargelink成立於1999年，專注於電子銷售網路分銷，提供POS終端和線上登入帳號存取預付費手機和遊戲券，產品主要包括國內行動營運商，如CSL、中國移動、3HK和Sony PSN、Gash、STEAM等。',
+2026-06-10T02:02:53:   addressCn: '香港九龍觀塘成業街7號寧晉中心25樓H室',
+2026-06-10T02:02:53:   membershipPoint: false
+2026-06-10T02:02:53: }
+2026-06-10T02:27:42:   ▲ Next.js 14.2.14
+2026-06-10T02:27:42:   - Local:        http://127.0.0.1:3009
+2026-06-10T02:27:42:   - Network:      http://127.0.0.1:3009
+2026-06-10T02:27:42: 
+2026-06-10T02:27:42:  ✓ Starting...
+2026-06-10T02:27:42:  ✓ Ready in 280ms
+2026-06-10T02:36:30: Connected to MongoDB
+2026-06-10T02:36:38: Connected to MongoDB
+2026-06-10T02:36:39: Middleware:  /product
+2026-06-10T02:36:39: Connected to MongoDB
+2026-06-10T02:36:39: Connected to MongoDB
+2026-06-10T02:36:39: Current pathname: /product
+2026-06-10T02:36:39: Connected to MongoDB
+2026-06-10T02:36:39: Connected to MongoDB
+2026-06-10T02:36:39: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-10T02:36:39: Connected to MongoDB
+2026-06-10T02:36:39: Connected to MongoDB
+2026-06-10T02:36:39: Connected to MongoDB
+2026-06-10T02:36:39: Connected to MongoDB
+2026-06-10T02:36:40: Middleware:  /accounts
+2026-06-10T02:36:40: Middleware:  /notifications
+2026-06-10T02:36:41: Connected to MongoDB
+2026-06-10T02:36:46: Connected to MongoDB
+2026-06-10T02:36:46: null
+2026-06-10T02:36:48: Connected to MongoDB
+2026-06-10T02:36:50: Connected to MongoDB
+2026-06-10T16:58:49:   ▲ Next.js 14.2.14
+2026-06-10T16:58:49:   - Local:        http://127.0.0.1:3009
+2026-06-10T16:58:49:   - Network:      http://127.0.0.1:3009
+2026-06-10T16:58:49: 
+2026-06-10T16:58:49:  ✓ Starting...
+2026-06-10T16:58:49:  ✓ Ready in 219ms
+2026-06-10T21:12:12: Connected to MongoDB
+2026-06-10T21:12:12: Middleware:  /product
+2026-06-10T21:12:12: Connected to MongoDB
+2026-06-10T21:12:12: Connected to MongoDB
+2026-06-10T21:12:12: Current pathname: /product
+2026-06-10T21:12:14: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-10T21:12:14: Connected to MongoDB
+2026-06-10T21:12:14: Connected to MongoDB
+2026-06-10T21:12:14: Connected to MongoDB
+2026-06-10T21:12:14: Connected to MongoDB
+2026-06-10T21:12:14: Connected to MongoDB
+2026-06-10T21:12:14: Middleware:  /accounts
+2026-06-10T21:12:14: Middleware:  /notifications
+2026-06-10T21:12:14: Connected to MongoDB
+2026-06-10T21:12:17: Connected to MongoDB
+2026-06-10T21:12:17: null
+2026-06-11T21:36:42: Connected to MongoDB
+2026-06-11T21:36:42: Middleware:  /product
+2026-06-11T21:36:42: Connected to MongoDB
+2026-06-11T21:36:42: Connected to MongoDB
+2026-06-11T21:36:42: Current pathname: /product
+2026-06-11T21:36:43: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-11T21:36:43: Connected to MongoDB
+2026-06-11T21:36:43: Connected to MongoDB
+2026-06-11T21:36:43: Connected to MongoDB
+2026-06-11T21:36:43: Connected to MongoDB
+2026-06-11T21:36:43: Connected to MongoDB
+2026-06-11T21:36:43: Middleware:  /accounts
+2026-06-11T21:36:43: Connected to MongoDB
+2026-06-11T21:36:43: Middleware:  /notifications
+2026-06-11T21:36:49: Connected to MongoDB
+2026-06-11T21:36:52: Connected to MongoDB
+2026-06-11T22:39:56: Middleware:  /product
+2026-06-12T02:16:13:   ▲ Next.js 14.2.14
+2026-06-12T02:16:13:   - Local:        http://127.0.0.1:3009
+2026-06-12T02:16:13:   - Network:      http://127.0.0.1:3009
+2026-06-12T02:16:13: 
+2026-06-12T02:16:13:  ✓ Starting...
+2026-06-12T02:16:13:  ✓ Ready in 230ms
+2026-06-12T03:34:19: Connected to MongoDB
+2026-06-12T03:34:20: Middleware:  /product
+2026-06-12T03:34:20: Connected to MongoDB
+2026-06-12T03:34:20: Connected to MongoDB
+2026-06-12T03:34:20: Current pathname: /product
+2026-06-12T03:34:20: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-12T03:34:20: Connected to MongoDB
+2026-06-12T03:34:20: Connected to MongoDB
+2026-06-12T03:34:20: Connected to MongoDB
+2026-06-12T03:34:20: Connected to MongoDB
+2026-06-12T03:34:20: Connected to MongoDB
+2026-06-12T03:34:21: Connected to MongoDB
+2026-06-12T03:34:21: Middleware:  /notifications
+2026-06-12T03:34:21: Middleware:  /accounts
+2026-06-12T03:34:25: Connected to MongoDB
+2026-06-12T03:39:13: Connected to MongoDB
+2026-06-12T03:39:13: Middleware:  /product
+2026-06-12T03:39:13: Connected to MongoDB
+2026-06-12T03:39:13: Connected to MongoDB
+2026-06-12T03:39:14: Current pathname: /product
+2026-06-12T03:39:14: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-12T03:39:14: Connected to MongoDB
+2026-06-12T03:39:14: Connected to MongoDB
+2026-06-12T03:39:14: Connected to MongoDB
+2026-06-12T03:39:14: Connected to MongoDB
+2026-06-12T03:39:14: Connected to MongoDB
+2026-06-12T03:39:14: Middleware:  /accounts
+2026-06-12T03:39:14: Connected to MongoDB
+2026-06-12T03:39:14: Middleware:  /notifications
+2026-06-12T03:39:17: Connected to MongoDB
+2026-06-12T03:48:40: Connected to MongoDB
+2026-06-12T03:48:41: Middleware:  /product
+2026-06-12T03:48:41: Connected to MongoDB
+2026-06-12T03:48:41: Connected to MongoDB
+2026-06-12T03:48:41: Current pathname: /product
+2026-06-12T03:48:41: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-12T03:48:41: Connected to MongoDB
+2026-06-12T03:48:41: Connected to MongoDB
+2026-06-12T03:48:41: Connected to MongoDB
+2026-06-12T03:48:41: Connected to MongoDB
+2026-06-12T03:48:41: Connected to MongoDB
+2026-06-12T03:48:41: Connected to MongoDB
+2026-06-12T03:48:41: Middleware:  /accounts
+2026-06-12T03:48:42: Middleware:  /notifications
+2026-06-12T03:48:50: Connected to MongoDB
+2026-06-12T03:48:51: Connected to MongoDB
+2026-06-12T03:48:51: null
+2026-06-12T03:48:51: Connected to MongoDB
+2026-06-12T03:48:52: Connected to MongoDB
+2026-06-12T03:49:26: Connected to MongoDB
+2026-06-12T03:49:26: Middleware:  /product
+2026-06-12T03:49:26: Connected to MongoDB
+2026-06-12T03:49:26: Connected to MongoDB
+2026-06-12T03:49:26: Current pathname: /product
+2026-06-12T03:49:26: Connected to MongoDB
+2026-06-12T03:49:26: Connected to MongoDB
+2026-06-12T03:49:26: Connected to MongoDB
+2026-06-12T03:49:26: Connected to MongoDB
+2026-06-12T03:49:26: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-12T03:49:26: Connected to MongoDB
+2026-06-12T03:49:26: Connected to MongoDB
+2026-06-12T03:49:26: Middleware:  /accounts
+2026-06-12T03:49:26: Middleware:  /notifications
+2026-06-12T03:49:30: Connected to MongoDB
+2026-06-12T03:49:30: {
+2026-06-12T03:49:30:   _id: new ObjectId('681c3e1d5d4e8be50bcfc5dd'),
+2026-06-12T03:49:30:   createdAt: 2025-05-08T05:16:13.421Z,
+2026-06-12T03:49:30:   updatedAt: 2026-02-14T12:18:17.536Z,
+2026-06-12T03:49:30:   __v: 17,
+2026-06-12T03:49:30:   aboutUsImage: '1756099898692-Untitled-1.png',
+2026-06-12T03:49:30:   aboutUs: 'eChargelink is established in 1999, specialized in electronic sales network distribution and providing POS terminals and online logon account access to prepaid mobile and games vouchers, our products including mostly domestic mobile operators, such as CSL, China Mobile, 3 HK and Sony PSN, Gash, STEAM and etc.\n',
+2026-06-12T03:49:30:   contactUsImage: '1754019457398-503176313_3987973351463563_7742365550125820771_n.jpg',
+2026-06-12T03:49:30:   address: 'Unit H, 25/F., Legend Tower, 7 Shing Yip Street, Kowloon, Hong Kong',
+2026-06-12T03:49:30:   email: 'cs@echargelink.hk',
+2026-06-12T03:49:30:   phoneNumber: '+852 3103 6868',
+2026-06-12T03:49:30:   companyImage: '1752480929904-logo (1).png',
+2026-06-12T03:49:30:   companyName: 'eChargelink HK Limited',
+2026-06-12T03:49:30:   facebookUrl: 'https://www.facebook.com/echargelink',
+2026-06-12T03:49:30:   instagramUrl: '',
+2026-06-12T03:49:30:   whatsappCountryCode: '852',
+2026-06-12T03:49:30:   whatsappNumber: '',
+2026-06-12T03:49:30:   footerColumns: [
+2026-06-12T03:49:30:     {
+2026-06-12T03:49:30:       id: 'col_1753171227808',
+2026-06-12T03:49:30:       titleEn: 'Company',
+2026-06-12T03:49:30:       titleCn: '公司',
+2026-06-12T03:49:30:       items: [Array]
+2026-06-12T03:49:30:     },
+2026-06-12T03:49:30:     {
+2026-06-12T03:49:30:       id: 'col_1753171835464',
+2026-06-12T03:49:30:       titleEn: 'Shop',
+2026-06-12T03:49:30:       titleCn: '商店',
+2026-06-12T03:49:30:       items: [Array]
+2026-06-12T03:49:30:     },
+2026-06-12T03:49:30:     {
+2026-06-12T03:49:30:       id: 'col_1753171862240',
+2026-06-12T03:49:30:       titleEn: 'Help',
+2026-06-12T03:49:30:       titleCn: '查詢',
+2026-06-12T03:49:30:       items: [Array]
+2026-06-12T03:49:30:     }
+2026-06-12T03:49:30:   ],
+2026-06-12T03:49:30:   aboutUsCn: 'eChargelink成立於1999年，專注於電子銷售網路分銷，提供POS終端和線上登入帳號存取預付費手機和遊戲券，產品主要包括國內行動營運商，如CSL、中國移動、3HK和Sony PSN、Gash、STEAM等。',
+2026-06-12T03:49:30:   addressCn: '香港九龍觀塘成業街7號寧晉中心25樓H室',
+2026-06-12T03:49:30:   membershipPoint: false
+2026-06-12T03:49:30: }
+2026-06-12T03:49:30: Connected to MongoDB
+2026-06-12T03:49:30: null
+2026-06-12T03:49:32: Connected to MongoDB
+2026-06-12T03:49:32: Connected to MongoDB
+2026-06-12T04:09:53:   ▲ Next.js 14.2.14
+2026-06-12T04:09:53:   - Local:        http://127.0.0.1:3009
+2026-06-12T04:09:53:   - Network:      http://127.0.0.1:3009
+2026-06-12T04:09:53: 
+2026-06-12T04:09:53:  ✓ Starting...
+2026-06-12T04:09:53:  ✓ Ready in 137ms
+2026-06-12T04:10:00: Connected to MongoDB
+2026-06-12T04:10:01: Middleware:  /product
+2026-06-12T04:10:01: Connected to MongoDB
+2026-06-12T04:10:01: Connected to MongoDB
+2026-06-12T04:10:01: Current pathname: /product
+2026-06-12T04:10:02: Connected to MongoDB
+2026-06-12T04:10:02: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-12T04:10:02: Connected to MongoDB
+2026-06-12T04:10:02: Connected to MongoDB
+2026-06-12T04:10:02: Connected to MongoDB
+2026-06-12T04:10:02: Connected to MongoDB
+2026-06-12T04:10:02: Connected to MongoDB
+2026-06-12T04:10:03: Middleware:  /accounts
+2026-06-12T04:10:03: Middleware:  /notifications
+2026-06-12T04:10:05: Connected to MongoDB
+2026-06-12T04:10:05: null
+2026-06-12T04:10:06: Connected to MongoDB
+2026-06-12T04:10:17: Connected to MongoDB
+2026-06-12T04:13:54: Connected to MongoDB
+2026-06-12T04:13:54: Middleware:  /product
+2026-06-12T04:13:54: Connected to MongoDB
+2026-06-12T04:13:54: Connected to MongoDB
+2026-06-12T04:13:54: Current pathname: /product
+2026-06-12T04:13:54: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-12T04:13:54: Connected to MongoDB
+2026-06-12T04:13:54: Connected to MongoDB
+2026-06-12T04:13:54: Connected to MongoDB
+2026-06-12T04:13:54: Connected to MongoDB
+2026-06-12T04:13:54: Connected to MongoDB
+2026-06-12T04:13:54: Connected to MongoDB
+2026-06-12T04:13:55: Middleware:  /accounts
+2026-06-12T04:13:55: Middleware:  /notifications
+2026-06-14T09:08:37:   ▲ Next.js 14.2.14
+2026-06-14T09:08:37:   - Local:        http://127.0.0.1:3009
+2026-06-14T09:08:37:   - Network:      http://127.0.0.1:3009
+2026-06-14T09:08:37: 
+2026-06-14T09:08:37:  ✓ Starting...
+2026-06-14T09:08:38:  ✓ Ready in 236ms
+2026-06-14T20:47:14: Middleware:  /product
+2026-06-14T20:47:14: Middleware:  /accounts
+2026-06-14T20:47:14: Middleware:  /notifications
+2026-06-15T00:05:34:   ▲ Next.js 14.2.14
+2026-06-15T00:05:34:   - Local:        http://127.0.0.1:3009
+2026-06-15T00:05:34:   - Network:      http://127.0.0.1:3009
+2026-06-15T00:05:34: 
+2026-06-15T00:05:34:  ✓ Starting...
+2026-06-15T00:05:34:  ✓ Ready in 405ms
+2026-06-15T00:05:49: Connected to MongoDB
+2026-06-15T00:05:49: Middleware:  /product
+2026-06-15T00:05:49: Connected to MongoDB
+2026-06-15T00:05:49: Connected to MongoDB
+2026-06-15T00:05:50: Current pathname: /product
+2026-06-15T00:05:50: Connected to MongoDB
+2026-06-15T00:05:50: Connected to MongoDB
+2026-06-15T00:05:50: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-15T00:05:50: Connected to MongoDB
+2026-06-15T00:05:50: Connected to MongoDB
+2026-06-15T00:05:50: Connected to MongoDB
+2026-06-15T00:05:50: Connected to MongoDB
+2026-06-15T00:05:50: Middleware:  /accounts
+2026-06-15T00:05:50: Middleware:  /notifications
+2026-06-15T00:06:13: Connected to MongoDB
+2026-06-15T00:06:19: Connected to MongoDB
+2026-06-15T00:06:33: Connected to MongoDB
+2026-06-15T00:06:33: Connected to MongoDB
+2026-06-15T00:06:33: Connected to MongoDB
+2026-06-15T00:06:38: Middleware:  /product
+2026-06-15T00:06:38: Connected to MongoDB
+2026-06-15T00:06:38: Connected to MongoDB
+2026-06-15T00:06:41: Connected to MongoDB
+2026-06-15T00:06:44: Connected to MongoDB
+2026-06-15T00:06:46: Middleware:  /product
+2026-06-15T00:06:46: Connected to MongoDB
+2026-06-15T00:06:46: Connected to MongoDB
+2026-06-15T00:06:46: Current pathname: /product
+2026-06-15T00:06:46: Connected to MongoDB
+2026-06-15T00:06:46: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-15T00:06:46: Connected to MongoDB
+2026-06-15T00:06:46: Connected to MongoDB
+2026-06-15T00:06:46: Connected to MongoDB
+2026-06-15T00:06:46: Connected to MongoDB
+2026-06-15T00:06:46: Connected to MongoDB
+2026-06-15T00:06:46: Middleware:  /accounts
+2026-06-15T00:06:46: Middleware:  /notifications
+2026-06-15T00:09:30: Connected to MongoDB
+2026-06-15T00:09:30: Middleware:  /product
+2026-06-15T00:09:30: Connected to MongoDB
+2026-06-15T00:09:30: Connected to MongoDB
+2026-06-15T00:09:30: Middleware:  /product
+2026-06-15T00:09:30: Current pathname: /product
+2026-06-15T00:09:30: Connected to MongoDB
+2026-06-15T00:09:30: Connected to MongoDB
+2026-06-15T00:09:30: Current pathname: /product
+2026-06-15T00:09:30: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-15T00:09:30: Connected to MongoDB
+2026-06-15T00:09:30: Connected to MongoDB
+2026-06-15T00:09:30: Connected to MongoDB
+2026-06-15T00:09:30: Connected to MongoDB
+2026-06-15T00:09:30: Connected to MongoDB
+2026-06-15T00:09:31: Middleware:  /accounts
+2026-06-15T00:09:31: Connected to MongoDB
+2026-06-15T00:09:31: Middleware:  /notifications
+2026-06-15T00:09:39: Connected to MongoDB
+2026-06-15T00:16:33: Connected to MongoDB
+2026-06-15T00:16:40: Connected to MongoDB
+2026-06-15T00:16:40: Current contact settings retrieved: null
+2026-06-15T00:17:16: Connected to MongoDB
+2026-06-15T00:17:17: Middleware:  /product
+2026-06-15T00:17:17: Connected to MongoDB
+2026-06-15T00:17:17: Connected to MongoDB
+2026-06-15T00:17:17: Current pathname: /product
+2026-06-15T00:17:17: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-15T00:17:17: Connected to MongoDB
+2026-06-15T00:17:17: Connected to MongoDB
+2026-06-15T00:17:17: Connected to MongoDB
+2026-06-15T00:17:17: Connected to MongoDB
+2026-06-15T00:17:17: Connected to MongoDB
+2026-06-15T00:17:17: Connected to MongoDB
+2026-06-15T00:17:18: Middleware:  /notifications
+2026-06-15T00:17:18: Middleware:  /accounts
+2026-06-15T00:17:21: Connected to MongoDB
+2026-06-15T00:17:23: Connected to MongoDB
+2026-06-15T00:17:28: Connected to MongoDB
+2026-06-15T00:17:28: Current contact settings retrieved: null
+2026-06-15T00:17:31: Connected to MongoDB
+2026-06-15T00:23:25: Connected to MongoDB
+2026-06-15T00:23:31: Connected to MongoDB
+2026-06-15T00:23:31: Current contact settings retrieved: null
+2026-06-15T00:24:35: Connected to MongoDB
+2026-06-15T00:24:38: Connected to MongoDB
+2026-06-15T00:24:38: Current contact settings retrieved: null
+2026-06-15T01:06:31: Middleware:  /notifications
+2026-06-15T01:06:31: Middleware:  /accounts
+2026-06-15T01:06:37: Middleware:  /inventory
+2026-06-15T01:06:37: Middleware:  /category
+2026-06-15T01:06:38: Middleware:  /product
+2026-06-15T01:06:39: Connected to MongoDB
+2026-06-15T01:07:58: Connected to MongoDB
+2026-06-15T01:07:58: null
+2026-06-15T01:51:34: Middleware:  /notifications
+2026-06-15T01:51:34: Middleware:  /accounts
+2026-06-15T01:51:34: Middleware:  /category
+2026-06-15T01:51:34: Middleware:  /inventory
+2026-06-15T01:51:35: Middleware:  /inventory
+2026-06-15T01:51:35: Connected to MongoDB
+2026-06-15T01:51:35: Connected to MongoDB
+2026-06-15T01:51:38: Middleware:  /category
+2026-06-15T01:51:38: Connected to MongoDB
+2026-06-15T01:51:39: Middleware:  /product
+2026-06-15T02:35:01: Connected to MongoDB
+2026-06-15T02:35:03: Middleware:  /notifications
+2026-06-15T02:35:03: Middleware:  /inventory
+2026-06-15T02:35:03: Middleware:  /product
+2026-06-15T02:35:04: Middleware:  /category
+2026-06-15T02:36:24: Middleware:  /accounts
+2026-06-15T03:08:06: Connected to MongoDB
+2026-06-15T03:08:06: Middleware:  /product
+2026-06-15T03:08:06: Connected to MongoDB
+2026-06-15T03:08:06: Connected to MongoDB
+2026-06-15T03:08:06: Current pathname: /product
+2026-06-15T03:08:06: Connected to MongoDB
+2026-06-15T03:08:06: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-15T03:08:06: Connected to MongoDB
+2026-06-15T03:08:06: Connected to MongoDB
+2026-06-15T03:08:06: Connected to MongoDB
+2026-06-15T03:08:06: Connected to MongoDB
+2026-06-15T03:08:07: Connected to MongoDB
+2026-06-15T03:08:07: Middleware:  /accounts
+2026-06-15T03:08:07: Middleware:  /notifications
+2026-06-15T03:19:11: Connected to MongoDB
+2026-06-15T03:19:11: Middleware:  /product
+2026-06-15T03:19:11: Connected to MongoDB
+2026-06-15T03:19:11: Connected to MongoDB
+2026-06-15T03:19:11: Current pathname: /product
+2026-06-15T03:19:11: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-15T03:19:11: Connected to MongoDB
+2026-06-15T03:19:11: Connected to MongoDB
+2026-06-15T03:19:11: Connected to MongoDB
+2026-06-15T03:19:11: Connected to MongoDB
+2026-06-15T03:19:11: Connected to MongoDB
+2026-06-15T03:19:11: Connected to MongoDB
+2026-06-15T03:19:12: Middleware:  /accounts
+2026-06-15T03:19:12: Middleware:  /notifications
+2026-06-15T03:19:15: Middleware:  /orders
+2026-06-15T03:19:21: Connected to MongoDB
+2026-06-15T03:19:24: Connected to MongoDB
+2026-06-15T03:19:25: Connected to MongoDB
+2026-06-15T03:19:25: Connected to MongoDB
+2026-06-15T03:19:25: Connected to MongoDB
+2026-06-15T03:19:25: [
+2026-06-15T03:19:25:   {
+2026-06-15T03:19:25:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-15T03:19:25:     name: 'customer',
+2026-06-15T03:19:25:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-15T03:19:25:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-15T03:19:25:     __v: 0
+2026-06-15T03:19:25:   }
+2026-06-15T03:19:25: ]
+2026-06-15T03:19:28: Connected to MongoDB
+2026-06-15T03:19:37: Middleware:  /inventory
+2026-06-15T03:19:37: Middleware:  /category
+2026-06-15T03:19:38: Middleware:  /inventory
+2026-06-15T03:19:38: Connected to MongoDB
+2026-06-15T03:19:38: Connected to MongoDB
+2026-06-15T03:35:52: Middleware:  /category
+2026-06-15T03:35:52: Middleware:  /inventory
+2026-06-15T03:35:53: Middleware:  /category
+2026-06-15T03:35:53: Connected to MongoDB
+2026-06-15T03:35:55: Middleware:  /product
+2026-06-15T03:36:07: Middleware:  /notifications
+2026-06-15T19:44:51:   ▲ Next.js 14.2.14
+2026-06-15T19:44:51:   - Local:        http://127.0.0.1:3009
+2026-06-15T19:44:51:   - Network:      http://127.0.0.1:3009
+2026-06-15T19:44:51: 
+2026-06-15T19:44:51:  ✓ Starting...
+2026-06-15T19:44:51:  ✓ Ready in 199ms
+2026-06-15T20:14:18: Connected to MongoDB
+2026-06-15T20:14:19: Middleware:  /product
+2026-06-15T20:14:19: Connected to MongoDB
+2026-06-15T20:14:19: Connected to MongoDB
+2026-06-15T20:14:19: Current pathname: /product
+2026-06-15T20:14:19: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-15T20:14:19: Connected to MongoDB
+2026-06-15T20:14:20: Connected to MongoDB
+2026-06-15T20:14:20: Connected to MongoDB
+2026-06-15T20:14:20: Connected to MongoDB
+2026-06-15T20:14:20: Connected to MongoDB
+2026-06-15T20:14:20: Connected to MongoDB
+2026-06-15T20:14:24: Middleware:  /accounts
+2026-06-15T20:14:24: Middleware:  /notifications
+2026-06-15T20:14:45: Connected to MongoDB
+2026-06-15T20:14:49: Connected to MongoDB
+2026-06-15T20:14:52: Connected to MongoDB
+2026-06-15T20:14:52: Current contact settings retrieved: null
+2026-06-15T20:14:55: Connected to MongoDB
+2026-06-15T20:16:09: Connected to MongoDB
+2026-06-15T20:16:14: Connected to MongoDB
+2026-06-15T20:16:14: Current contact settings retrieved: null
+2026-06-15T20:16:17: Connected to MongoDB
+2026-06-15T20:25:26: Connected to MongoDB
+2026-06-15T20:25:29: Connected to MongoDB
+2026-06-15T20:25:29: Current contact settings retrieved: null
+2026-06-15T20:25:31: Connected to MongoDB
+2026-06-15T20:26:06: Connected to MongoDB
+2026-06-15T20:26:06: Current pathname: 
+2026-06-15T20:26:06: Connected to MongoDB
+2026-06-15T20:26:06: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-15T20:26:06: Connected to MongoDB
+2026-06-15T20:26:06: Connected to MongoDB
+2026-06-15T20:26:06: Connected to MongoDB
+2026-06-15T20:26:06: Connected to MongoDB
+2026-06-15T20:26:06: Middleware:  /product
+2026-06-15T20:26:06: Connected to MongoDB
+2026-06-15T20:26:06: Middleware:  /accounts
+2026-06-15T20:26:06: Middleware:  /notifications
+2026-06-15T20:26:42: Connected to MongoDB
+2026-06-15T20:26:46: Connected to MongoDB
+2026-06-15T20:26:46: Current contact settings retrieved: null
+2026-06-15T20:26:48: Connected to MongoDB
+2026-06-15T20:30:28: Connected to MongoDB
+2026-06-15T20:30:31: Connected to MongoDB
+2026-06-15T20:30:31: Current contact settings retrieved: null
+2026-06-15T20:30:32: Connected to MongoDB
+2026-06-15T20:31:16: Connected to MongoDB
+2026-06-15T20:31:20: Connected to MongoDB
+2026-06-15T20:31:20: Current contact settings retrieved: null
+2026-06-15T20:31:23: Connected to MongoDB
+2026-06-15T20:32:14: Connected to MongoDB
+2026-06-15T20:32:18: Connected to MongoDB
+2026-06-15T20:32:18: Current contact settings retrieved: null
+2026-06-15T20:32:20: Connected to MongoDB
+2026-06-15T20:32:49: Connected to MongoDB
+2026-06-15T20:32:54: Connected to MongoDB
+2026-06-15T20:32:54: Current contact settings retrieved: null
+2026-06-15T20:32:55: Connected to MongoDB
+2026-06-15T21:06:24: Middleware:  /notifications
+2026-06-15T21:06:28: Connected to MongoDB
+2026-06-15T21:06:35: Connected to MongoDB
+2026-06-15T21:07:13: Connected to MongoDB
+2026-06-15T21:07:13: null
+2026-06-15T21:07:49: Connected to MongoDB
+2026-06-15T21:08:09: Connected to MongoDB
+2026-06-15T21:08:18: Connected to MongoDB
+2026-06-15T21:08:25: Connected to MongoDB
+2026-06-15T21:08:29: Connected to MongoDB
+2026-06-15T21:12:07: Middleware:  /notifications
+2026-06-15T22:49:30: Connected to MongoDB
+2026-06-15T22:49:32: Middleware:  /product
+2026-06-15T22:49:32: Connected to MongoDB
+2026-06-15T22:49:32: Connected to MongoDB
+2026-06-15T22:49:32: Current pathname: /product
+2026-06-15T22:49:40: Connected to MongoDB
+2026-06-15T22:49:45: Connected to MongoDB
+2026-06-15T22:49:45: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-15T22:49:45: Connected to MongoDB
+2026-06-15T22:49:45: Connected to MongoDB
+2026-06-15T22:49:45: Connected to MongoDB
+2026-06-15T22:49:45: Connected to MongoDB
+2026-06-15T22:49:45: Connected to MongoDB
+2026-06-15T22:51:34: Middleware:  /product
+2026-06-15T22:51:34: Middleware:  /accounts
+2026-06-15T22:51:35: Middleware:  /notifications
+2026-06-15T22:53:37: Connected to MongoDB
+2026-06-15T22:54:02: Connected to MongoDB
+2026-06-15T22:54:07: Connected to MongoDB
+2026-06-15T22:54:07: Current contact settings retrieved: null
+2026-06-15T22:54:09: Connected to MongoDB
+2026-06-15T22:54:51: Connected to MongoDB
+2026-06-15T22:54:54: Connected to MongoDB
+2026-06-15T22:54:54: Current contact settings retrieved: null
+2026-06-15T22:54:55: Connected to MongoDB
+2026-06-15T23:13:22: Connected to MongoDB
+2026-06-15T23:13:22: Middleware:  /product
+2026-06-15T23:13:22: Connected to MongoDB
+2026-06-15T23:13:22: Connected to MongoDB
+2026-06-15T23:13:22: Current pathname: /product
+2026-06-15T23:13:22: Connected to MongoDB
+2026-06-15T23:13:22: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-15T23:13:22: Connected to MongoDB
+2026-06-15T23:13:22: Connected to MongoDB
+2026-06-15T23:13:22: Connected to MongoDB
+2026-06-15T23:13:23: Connected to MongoDB
+2026-06-15T23:13:23: Connected to MongoDB
+2026-06-15T23:13:28: Middleware:  /accounts
+2026-06-15T23:13:28: Middleware:  /notifications
+2026-06-15T23:14:01: Connected to MongoDB
+2026-06-15T23:14:16: Connected to MongoDB
+2026-06-15T23:14:20: Connected to MongoDB
+2026-06-15T23:14:20: Current contact settings retrieved: null
+2026-06-15T23:14:22: Connected to MongoDB
+2026-06-15T23:15:01: Connected to MongoDB
+2026-06-15T23:15:06: Connected to MongoDB
+2026-06-15T23:15:06: Current contact settings retrieved: null
+2026-06-15T23:15:07: Connected to MongoDB
+2026-06-15T23:47:32: Connected to MongoDB
+2026-06-15T23:47:32: Middleware:  /product
+2026-06-15T23:47:32: Connected to MongoDB
+2026-06-15T23:47:32: Connected to MongoDB
+2026-06-15T23:47:32: Current pathname: /product
+2026-06-15T23:47:33: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-15T23:47:33: Connected to MongoDB
+2026-06-15T23:47:33: Connected to MongoDB
+2026-06-15T23:47:33: Connected to MongoDB
+2026-06-15T23:47:33: Connected to MongoDB
+2026-06-15T23:47:33: Connected to MongoDB
+2026-06-15T23:47:33: Connected to MongoDB
+2026-06-15T23:47:33: Middleware:  /accounts
+2026-06-15T23:47:33: Middleware:  /notifications
+2026-06-15T23:47:41: Connected to MongoDB
+2026-06-15T23:47:41: null
+2026-06-15T23:48:10: Connected to MongoDB
+2026-06-15T23:48:10: Current pathname: 
+2026-06-15T23:48:10: []
+2026-06-15T23:48:11: Connected to MongoDB
+2026-06-15T23:48:11: Connected to MongoDB
+2026-06-15T23:48:11: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-15T23:48:11: Connected to MongoDB
+2026-06-15T23:48:11: Connected to MongoDB
+2026-06-15T23:48:11: Connected to MongoDB
+2026-06-15T23:48:11: Connected to MongoDB
+2026-06-15T23:48:11: null
+2026-06-15T23:48:11: Middleware:  /product
+2026-06-15T23:48:11: Middleware:  /accounts
+2026-06-15T23:48:11: Middleware:  /notifications
+2026-06-15T23:49:38: Connected to MongoDB
+2026-06-15T23:49:38: Middleware:  /product
+2026-06-15T23:49:38: Connected to MongoDB
+2026-06-15T23:49:38: Connected to MongoDB
+2026-06-15T23:49:38: Current pathname: /product
+2026-06-15T23:49:38: Connected to MongoDB
+2026-06-15T23:49:38: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-15T23:49:38: Connected to MongoDB
+2026-06-15T23:49:38: Connected to MongoDB
+2026-06-15T23:49:38: Connected to MongoDB
+2026-06-15T23:49:38: Connected to MongoDB
+2026-06-15T23:49:38: Connected to MongoDB
+2026-06-15T23:49:38: Middleware:  /accounts
+2026-06-15T23:49:38: Middleware:  /notifications
+2026-06-15T23:49:42: Connected to MongoDB
+2026-06-15T23:49:42: null
+2026-06-16T00:17:52:   ▲ Next.js 14.2.14
+2026-06-16T00:17:52:   - Local:        http://127.0.0.1:3009
+2026-06-16T00:17:52:   - Network:      http://127.0.0.1:3009
+2026-06-16T00:17:52: 
+2026-06-16T00:17:52:  ✓ Starting...
+2026-06-16T00:17:52:  ✓ Ready in 118ms
+2026-06-16T00:18:31: Connected to MongoDB
+2026-06-16T00:18:32: Middleware:  /product
+2026-06-16T00:18:32: Connected to MongoDB
+2026-06-16T00:18:32: Connected to MongoDB
+2026-06-16T00:18:32: Current pathname: /product
+2026-06-16T00:18:32: Connected to MongoDB
+2026-06-16T00:18:32: Connected to MongoDB
+2026-06-16T00:18:32: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T00:18:32: Connected to MongoDB
+2026-06-16T00:18:32: Connected to MongoDB
+2026-06-16T00:18:32: Connected to MongoDB
+2026-06-16T00:18:33: Connected to MongoDB
+2026-06-16T00:18:41: Middleware:  /accounts
+2026-06-16T00:18:41: Middleware:  /notifications
+2026-06-16T00:18:42: Connected to MongoDB
+2026-06-16T00:18:53: Connected to MongoDB
+2026-06-16T00:18:53: null
+2026-06-16T00:18:56: Connected to MongoDB
+2026-06-16T00:18:59: Connected to MongoDB
+2026-06-16T00:18:59: Connected to MongoDB
+2026-06-16T00:19:00: Connected to MongoDB
+2026-06-16T00:19:23: Connected to MongoDB
+2026-06-16T00:19:23: Connected to MongoDB
+2026-06-16T00:19:23: Connected to MongoDB
+2026-06-16T00:19:23: [
+2026-06-16T00:19:23:   {
+2026-06-16T00:19:23:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-16T00:19:23:     name: 'customer',
+2026-06-16T00:19:23:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-16T00:19:23:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-16T00:19:23:     __v: 0
+2026-06-16T00:19:23:   }
+2026-06-16T00:19:23: ]
+2026-06-16T00:19:24: Connected to MongoDB
+2026-06-16T00:19:27: Middleware:  /product
+2026-06-16T00:19:27: Connected to MongoDB
+2026-06-16T00:19:27: Connected to MongoDB
+2026-06-16T00:19:30: Connected to MongoDB
+2026-06-16T00:19:30: {
+2026-06-16T00:19:30:   _id: new ObjectId('681c3e1d5d4e8be50bcfc5dd'),
+2026-06-16T00:19:30:   createdAt: 2025-05-08T05:16:13.421Z,
+2026-06-16T00:19:30:   updatedAt: 2026-06-16T06:15:07.966Z,
+2026-06-16T00:19:30:   __v: 17,
+2026-06-16T00:19:30:   aboutUsImage: '1756099898692-Untitled-1.png',
+2026-06-16T00:19:30:   aboutUs: 'eChargelink is established in 1999, specialized in electronic sales network distribution and providing POS terminals and online logon account access to prepaid mobile and games vouchers, our products including mostly domestic mobile operators, such as CSL, China Mobile, 3 HK and Sony PSN, Gash, STEAM and etc.\n',
+2026-06-16T00:19:30:   contactUsImage: '1781590506655-1781508278349-EEEE.webp',
+2026-06-16T00:19:30:   address: 'Unit H, 25/F., Legend Tower, 7 Shing Yip Street, Kowloon, Hong Kong',
+2026-06-16T00:19:30:   email: 'cs@echargelink.hk',
+2026-06-16T00:19:30:   phoneNumber: '+852 3103 6868',
+2026-06-16T00:19:30:   companyImage: '1752480929904-logo (1).png',
+2026-06-16T00:19:30:   companyName: 'eChargelink HK Limited',
+2026-06-16T00:19:30:   facebookUrl: 'https://www.facebook.com/echargelink',
+2026-06-16T00:19:30:   instagramUrl: '',
+2026-06-16T00:19:30:   whatsappCountryCode: '852',
+2026-06-16T00:19:30:   whatsappNumber: '',
+2026-06-16T00:19:30:   footerColumns: [
+2026-06-16T00:19:30:     {
+2026-06-16T00:19:30:       id: 'col_1753171227808',
+2026-06-16T00:19:30:       titleEn: 'Company',
+2026-06-16T00:19:30:       titleCn: '公司',
+2026-06-16T00:19:30:       items: [Array]
+2026-06-16T00:19:30:     },
+2026-06-16T00:19:30:     {
+2026-06-16T00:19:30:       id: 'col_1753171835464',
+2026-06-16T00:19:30:       titleEn: 'Shop',
+2026-06-16T00:19:30:       titleCn: '商店',
+2026-06-16T00:19:30:       items: [Array]
+2026-06-16T00:19:30:     },
+2026-06-16T00:19:30:     {
+2026-06-16T00:19:30:       id: 'col_1753171862240',
+2026-06-16T00:19:30:       titleEn: 'Help',
+2026-06-16T00:19:30:       titleCn: '查詢',
+2026-06-16T00:19:30:       items: [Array]
+2026-06-16T00:19:30:     }
+2026-06-16T00:19:30:   ],
+2026-06-16T00:19:30:   aboutUsCn: 'eChargelink成立於1999年，專注於電子銷售網路分銷，提供POS終端和線上登入帳號存取預付費手機和遊戲券，產品主要包括國內行動營運商，如CSL、中國移動、3HK和Sony PSN、Gash、STEAM等。',
+2026-06-16T00:19:30:   addressCn: '香港九龍觀塘成業街7號寧晉中心25樓H室',
+2026-06-16T00:19:30:   membershipPoint: false
+2026-06-16T00:19:30: }
+2026-06-16T00:19:31: Connected to MongoDB
+2026-06-16T00:19:35: Connected to MongoDB
+2026-06-16T00:19:39: Connected to MongoDB
+2026-06-16T00:19:39: Current contact settings retrieved: null
+2026-06-16T00:19:45: Connected to MongoDB
+2026-06-16T00:20:05: Connected to MongoDB
+2026-06-16T00:20:05: Current contact settings retrieved: null
+2026-06-16T00:20:07: Connected to MongoDB
+2026-06-16T00:20:21: Connected to MongoDB
+2026-06-16T00:20:21: {
+2026-06-16T00:20:21:   _id: new ObjectId('681c3e1d5d4e8be50bcfc5dd'),
+2026-06-16T00:20:21:   createdAt: 2025-05-08T05:16:13.421Z,
+2026-06-16T00:20:21:   updatedAt: 2026-06-16T07:20:07.794Z,
+2026-06-16T00:20:21:   __v: 17,
+2026-06-16T00:20:21:   aboutUsImage: '1756099898692-Untitled-1.png',
+2026-06-16T00:20:21:   aboutUs: 'eChargelink is established in 1999, specialized in electronic sales network distribution and providing POS terminals and online logon account access to prepaid mobile and games vouchers, our products including mostly domestic mobile operators, such as CSL, China Mobile, 3 HK and Sony PSN, Gash, STEAM and etc.\n',
+2026-06-16T00:20:21:   contactUsImage: '1781594405788-1756099898692-Untitled-1.png',
+2026-06-16T00:20:21:   address: 'Unit H, 25/F., Legend Tower, 7 Shing Yip Street, Kowloon, Hong Kong',
+2026-06-16T00:20:21:   email: 'cs@echargelink.hk',
+2026-06-16T00:20:21:   phoneNumber: '+852 3103 6868',
+2026-06-16T00:20:21:   companyImage: '1752480929904-logo (1).png',
+2026-06-16T00:20:21:   companyName: 'eChargelink HK Limited',
+2026-06-16T00:20:21:   facebookUrl: 'https://www.facebook.com/echargelink',
+2026-06-16T00:20:21:   instagramUrl: '',
+2026-06-16T00:20:21:   whatsappCountryCode: '852',
+2026-06-16T00:20:21:   whatsappNumber: '',
+2026-06-16T00:20:21:   footerColumns: [
+2026-06-16T00:20:21:     {
+2026-06-16T00:20:21:       id: 'col_1753171227808',
+2026-06-16T00:20:21:       titleEn: 'Company',
+2026-06-16T00:20:21:       titleCn: '公司',
+2026-06-16T00:20:21:       items: [Array]
+2026-06-16T00:20:21:     },
+2026-06-16T00:20:21:     {
+2026-06-16T00:20:21:       id: 'col_1753171835464',
+2026-06-16T00:20:21:       titleEn: 'Shop',
+2026-06-16T00:20:21:       titleCn: '商店',
+2026-06-16T00:20:21:       items: [Array]
+2026-06-16T00:20:21:     },
+2026-06-16T00:20:21:     {
+2026-06-16T00:20:21:       id: 'col_1753171862240',
+2026-06-16T00:20:21:       titleEn: 'Help',
+2026-06-16T00:20:21:       titleCn: '查詢',
+2026-06-16T00:20:21:       items: [Array]
+2026-06-16T00:20:21:     }
+2026-06-16T00:20:21:   ],
+2026-06-16T00:20:21:   aboutUsCn: 'eChargelink成立於1999年，專注於電子銷售網路分銷，提供POS終端和線上登入帳號存取預付費手機和遊戲券，產品主要包括國內行動營運商，如CSL、中國移動、3HK和Sony PSN、Gash、STEAM等。',
+2026-06-16T00:20:21:   addressCn: '香港九龍觀塘成業街7號寧晉中心25樓H室',
+2026-06-16T00:20:21:   membershipPoint: false
+2026-06-16T00:20:21: }
+2026-06-16T00:20:22: Connected to MongoDB
+2026-06-16T00:20:24: Connected to MongoDB
+2026-06-16T00:20:28: Connected to MongoDB
+2026-06-16T00:20:28: Current contact settings retrieved: null
+2026-06-16T00:20:30: Connected to MongoDB
+2026-06-16T00:20:35: Connected to MongoDB
+2026-06-16T00:20:36: Current pathname: 
+2026-06-16T00:20:36: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T00:20:36: Connected to MongoDB
+2026-06-16T00:20:36: Connected to MongoDB
+2026-06-16T00:20:36: Connected to MongoDB
+2026-06-16T00:20:36: Connected to MongoDB
+2026-06-16T00:20:36: Connected to MongoDB
+2026-06-16T00:20:36: Middleware:  /product
+2026-06-16T00:20:36: Middleware:  /accounts
+2026-06-16T00:20:36: Middleware:  /notifications
+2026-06-16T00:20:36: Connected to MongoDB
+2026-06-16T00:20:43: Connected to MongoDB
+2026-06-16T00:20:43: null
+2026-06-16T00:21:16: Connected to MongoDB
+2026-06-16T00:21:16: Middleware:  /product
+2026-06-16T00:21:16: Connected to MongoDB
+2026-06-16T00:21:16: Connected to MongoDB
+2026-06-16T00:21:16: Current pathname: /product
+2026-06-16T00:21:16: Connected to MongoDB
+2026-06-16T00:21:16: Connected to MongoDB
+2026-06-16T00:21:16: Connected to MongoDB
+2026-06-16T00:21:16: Connected to MongoDB
+2026-06-16T00:21:16: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T00:21:16: Connected to MongoDB
+2026-06-16T00:21:16: Connected to MongoDB
+2026-06-16T00:21:16: Middleware:  /accounts
+2026-06-16T00:21:16: Middleware:  /notifications
+2026-06-16T00:21:22: Connected to MongoDB
+2026-06-16T00:21:22: null
+2026-06-16T00:21:52: Connected to MongoDB
+2026-06-16T00:22:12: Connected to MongoDB
+2026-06-16T00:26:20: Connected to MongoDB
+2026-06-16T00:26:20: Current pathname: 
+2026-06-16T00:26:20: []
+2026-06-16T00:26:20: Connected to MongoDB
+2026-06-16T00:26:20: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T00:26:20: Connected to MongoDB
+2026-06-16T00:26:20: Connected to MongoDB
+2026-06-16T00:26:20: Connected to MongoDB
+2026-06-16T00:26:20: Connected to MongoDB
+2026-06-16T00:26:20: null
+2026-06-16T00:26:20: Connected to MongoDB
+2026-06-16T00:26:20: Middleware:  /product
+2026-06-16T00:26:20: Middleware:  /accounts
+2026-06-16T00:26:20: Middleware:  /notifications
+2026-06-16T00:28:33: Connected to MongoDB
+2026-06-16T00:36:47:   ▲ Next.js 14.2.14
+2026-06-16T00:36:47:   - Local:        http://127.0.0.1:3009
+2026-06-16T00:36:47:   - Network:      http://127.0.0.1:3009
+2026-06-16T00:36:47: 
+2026-06-16T00:36:47:  ✓ Starting...
+2026-06-16T00:36:47:  ✓ Ready in 112ms
+2026-06-16T00:37:00: Connected to MongoDB
+2026-06-16T00:37:00: Middleware:  /product
+2026-06-16T00:37:00: Connected to MongoDB
+2026-06-16T00:37:00: Connected to MongoDB
+2026-06-16T00:37:00: Current pathname: /product
+2026-06-16T00:37:01: Connected to MongoDB
+2026-06-16T00:37:01: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T00:37:01: Connected to MongoDB
+2026-06-16T00:37:01: Connected to MongoDB
+2026-06-16T00:37:01: Connected to MongoDB
+2026-06-16T00:37:01: Connected to MongoDB
+2026-06-16T00:37:01: Connected to MongoDB
+2026-06-16T00:37:01: Middleware:  /accounts
+2026-06-16T00:37:01: Middleware:  /notifications
+2026-06-16T00:37:05: Connected to MongoDB
+2026-06-16T00:37:05: {
+2026-06-16T00:37:05:   _id: new ObjectId('681c3e1d5d4e8be50bcfc5dd'),
+2026-06-16T00:37:05:   createdAt: 2025-05-08T05:16:13.421Z,
+2026-06-16T00:37:05:   updatedAt: 2026-06-16T07:20:30.108Z,
+2026-06-16T00:37:05:   __v: 17,
+2026-06-16T00:37:05:   aboutUsImage: '1756099898692-Untitled-1.png',
+2026-06-16T00:37:05:   aboutUs: 'eChargelink is established in 1999, specialized in electronic sales network distribution and providing POS terminals and online logon account access to prepaid mobile and games vouchers, our products including mostly domestic mobile operators, such as CSL, China Mobile, 3 HK and Sony PSN, Gash, STEAM and etc.\n',
+2026-06-16T00:37:05:   contactUsImage: '1781594428420-1781508278349-EEEE.webp',
+2026-06-16T00:37:05:   address: 'Unit H, 25/F., Legend Tower, 7 Shing Yip Street, Kowloon, Hong Kong',
+2026-06-16T00:37:05:   email: 'cs@echargelink.hk',
+2026-06-16T00:37:05:   phoneNumber: '+852 3103 6868',
+2026-06-16T00:37:05:   companyImage: '1752480929904-logo (1).png',
+2026-06-16T00:37:05:   companyName: 'eChargelink HK Limited',
+2026-06-16T00:37:05:   facebookUrl: 'https://www.facebook.com/echargelink',
+2026-06-16T00:37:05:   instagramUrl: '',
+2026-06-16T00:37:05:   whatsappCountryCode: '852',
+2026-06-16T00:37:05:   whatsappNumber: '',
+2026-06-16T00:37:05:   footerColumns: [
+2026-06-16T00:37:05:     {
+2026-06-16T00:37:05:       id: 'col_1753171227808',
+2026-06-16T00:37:05:       titleEn: 'Company',
+2026-06-16T00:37:05:       titleCn: '公司',
+2026-06-16T00:37:05:       items: [Array]
+2026-06-16T00:37:05:     },
+2026-06-16T00:37:05:     {
+2026-06-16T00:37:05:       id: 'col_1753171835464',
+2026-06-16T00:37:05:       titleEn: 'Shop',
+2026-06-16T00:37:05:       titleCn: '商店',
+2026-06-16T00:37:05:       items: [Array]
+2026-06-16T00:37:05:     },
+2026-06-16T00:37:05:     {
+2026-06-16T00:37:05:       id: 'col_1753171862240',
+2026-06-16T00:37:05:       titleEn: 'Help',
+2026-06-16T00:37:05:       titleCn: '查詢',
+2026-06-16T00:37:05:       items: [Array]
+2026-06-16T00:37:05:     }
+2026-06-16T00:37:05:   ],
+2026-06-16T00:37:05:   aboutUsCn: 'eChargelink成立於1999年，專注於電子銷售網路分銷，提供POS終端和線上登入帳號存取預付費手機和遊戲券，產品主要包括國內行動營運商，如CSL、中國移動、3HK和Sony PSN、Gash、STEAM等。',
+2026-06-16T00:37:05:   addressCn: '香港九龍觀塘成業街7號寧晉中心25樓H室',
+2026-06-16T00:37:05:   membershipPoint: false
+2026-06-16T00:37:05: }
+2026-06-16T00:37:06: Connected to MongoDB
+2026-06-16T00:37:06: null
+2026-06-16T00:37:17: Connected to MongoDB
+2026-06-16T00:37:26: Connected to MongoDB
+2026-06-16T00:37:35: Connected to MongoDB
+2026-06-16T00:37:35: Current pathname: 
+2026-06-16T00:37:36: []
+2026-06-16T00:37:36: Connected to MongoDB
+2026-06-16T00:37:36: Connected to MongoDB
+2026-06-16T00:37:36: Connected to MongoDB
+2026-06-16T00:37:36: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T00:37:36: Connected to MongoDB
+2026-06-16T00:37:36: Connected to MongoDB
+2026-06-16T00:37:36: null
+2026-06-16T00:37:36: Connected to MongoDB
+2026-06-16T00:37:36: Middleware:  /product
+2026-06-16T00:37:36: Middleware:  /accounts
+2026-06-16T00:37:36: Middleware:  /notifications
+2026-06-16T00:37:46: Connected to MongoDB
+2026-06-16T00:38:25: Connected to MongoDB
+2026-06-16T00:39:07: Connected to MongoDB
+2026-06-16T00:39:07: Current pathname: 
+2026-06-16T00:39:07: []
+2026-06-16T00:39:07: Connected to MongoDB
+2026-06-16T00:39:07: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T00:39:07: Connected to MongoDB
+2026-06-16T00:39:07: Connected to MongoDB
+2026-06-16T00:39:07: Connected to MongoDB
+2026-06-16T00:39:07: Connected to MongoDB
+2026-06-16T00:39:07: null
+2026-06-16T00:39:07: Connected to MongoDB
+2026-06-16T00:39:07: Middleware:  /product
+2026-06-16T00:39:07: Middleware:  /accounts
+2026-06-16T00:39:07: Middleware:  /notifications
+2026-06-16T00:39:08: Middleware:  /product
+2026-06-16T00:39:08: Connected to MongoDB
+2026-06-16T00:39:08: Connected to MongoDB
+2026-06-16T00:39:13: Connected to MongoDB
+2026-06-16T00:39:23: Connected to MongoDB
+2026-06-16T00:39:32: Connected to MongoDB
+2026-06-16T00:39:32: null
+2026-06-16T00:47:22:   ▲ Next.js 14.2.14
+2026-06-16T00:47:22:   - Local:        http://127.0.0.1:3009
+2026-06-16T00:47:22:   - Network:      http://127.0.0.1:3009
+2026-06-16T00:47:22: 
+2026-06-16T00:47:22:  ✓ Starting...
+2026-06-16T00:47:22:  ✓ Ready in 157ms
+2026-06-16T00:47:39: Middleware:  /product
+2026-06-16T00:47:40: Current pathname: /product
+2026-06-16T00:47:40: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T00:47:40: Middleware:  /accounts
+2026-06-16T00:47:40: Middleware:  /notifications
+2026-06-16T00:48:56: Current pathname: 
+2026-06-16T00:48:56: []
+2026-06-16T00:48:56: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T00:48:56: Middleware:  /product
+2026-06-16T00:48:56: Middleware:  /notifications
+2026-06-16T00:48:56: Middleware:  /accounts
+2026-06-16T00:59:32:   ▲ Next.js 14.2.14
+2026-06-16T00:59:32:   - Local:        http://127.0.0.1:3009
+2026-06-16T00:59:32:   - Network:      http://127.0.0.1:3009
+2026-06-16T00:59:32: 
+2026-06-16T00:59:32:  ✓ Starting...
+2026-06-16T00:59:32:  ✓ Ready in 132ms
+2026-06-16T00:59:48: Middleware:  /product
+2026-06-16T00:59:49: Current pathname: /product
+2026-06-16T00:59:49: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T00:59:49: Middleware:  /accounts
+2026-06-16T00:59:49: Middleware:  /notifications
+2026-06-16T01:01:23: Current pathname: 
+2026-06-16T01:01:23: []
+2026-06-16T01:01:23: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T01:01:23: Middleware:  /product
+2026-06-16T01:01:23: Middleware:  /notifications
+2026-06-16T01:01:23: Middleware:  /accounts
+2026-06-16T01:02:14: Current pathname: 
+2026-06-16T01:02:14: []
+2026-06-16T01:02:14: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T01:02:14: Middleware:  /product
+2026-06-16T01:02:14: Middleware:  /accounts
+2026-06-16T01:02:14: Middleware:  /notifications
+2026-06-16T01:02:31: {
+2026-06-16T01:02:31:   _id: new ObjectId('681c3e1d5d4e8be50bcfc5dd'),
+2026-06-16T01:02:31:   createdAt: 2025-05-08T05:16:13.421Z,
+2026-06-16T01:02:31:   updatedAt: 2026-06-16T07:20:30.108Z,
+2026-06-16T01:02:31:   __v: 17,
+2026-06-16T01:02:31:   aboutUsImage: '1756099898692-Untitled-1.png',
+2026-06-16T01:02:31:   aboutUs: 'eChargelink is established in 1999, specialized in electronic sales network distribution and providing POS terminals and online logon account access to prepaid mobile and games vouchers, our products including mostly domestic mobile operators, such as CSL, China Mobile, 3 HK and Sony PSN, Gash, STEAM and etc.\n',
+2026-06-16T01:02:31:   contactUsImage: '1781594428420-1781508278349-EEEE.webp',
+2026-06-16T01:02:31:   address: 'Unit H, 25/F., Legend Tower, 7 Shing Yip Street, Kowloon, Hong Kong',
+2026-06-16T01:02:31:   email: 'cs@echargelink.hk',
+2026-06-16T01:02:31:   phoneNumber: '+852 3103 6868',
+2026-06-16T01:02:31:   companyImage: '1752480929904-logo (1).png',
+2026-06-16T01:02:31:   companyName: 'eChargelink HK Limited',
+2026-06-16T01:02:31:   facebookUrl: 'https://www.facebook.com/echargelink',
+2026-06-16T01:02:31:   instagramUrl: '',
+2026-06-16T01:02:31:   whatsappCountryCode: '852',
+2026-06-16T01:02:31:   whatsappNumber: '',
+2026-06-16T01:02:31:   footerColumns: [
+2026-06-16T01:02:31:     {
+2026-06-16T01:02:31:       id: 'col_1753171227808',
+2026-06-16T01:02:31:       titleEn: 'Company',
+2026-06-16T01:02:31:       titleCn: '公司',
+2026-06-16T01:02:31:       items: [Array]
+2026-06-16T01:02:31:     },
+2026-06-16T01:02:31:     {
+2026-06-16T01:02:31:       id: 'col_1753171835464',
+2026-06-16T01:02:31:       titleEn: 'Shop',
+2026-06-16T01:02:31:       titleCn: '商店',
+2026-06-16T01:02:31:       items: [Array]
+2026-06-16T01:02:31:     },
+2026-06-16T01:02:31:     {
+2026-06-16T01:02:31:       id: 'col_1753171862240',
+2026-06-16T01:02:31:       titleEn: 'Help',
+2026-06-16T01:02:31:       titleCn: '查詢',
+2026-06-16T01:02:31:       items: [Array]
+2026-06-16T01:02:31:     }
+2026-06-16T01:02:31:   ],
+2026-06-16T01:02:31:   aboutUsCn: 'eChargelink成立於1999年，專注於電子銷售網路分銷，提供POS終端和線上登入帳號存取預付費手機和遊戲券，產品主要包括國內行動營運商，如CSL、中國移動、3HK和Sony PSN、Gash、STEAM等。',
+2026-06-16T01:02:31:   addressCn: '香港九龍觀塘成業街7號寧晉中心25樓H室',
+2026-06-16T01:02:31:   membershipPoint: false
+2026-06-16T01:02:31: }
+2026-06-16T01:02:36: {
+2026-06-16T01:02:36:   _id: new ObjectId('681c3e1d5d4e8be50bcfc5dd'),
+2026-06-16T01:02:36:   createdAt: 2025-05-08T05:16:13.421Z,
+2026-06-16T01:02:36:   updatedAt: 2026-06-16T07:20:30.108Z,
+2026-06-16T01:02:36:   __v: 17,
+2026-06-16T01:02:36:   aboutUsImage: '1756099898692-Untitled-1.png',
+2026-06-16T01:02:36:   aboutUs: 'eChargelink is established in 1999, specialized in electronic sales network distribution and providing POS terminals and online logon account access to prepaid mobile and games vouchers, our products including mostly domestic mobile operators, such as CSL, China Mobile, 3 HK and Sony PSN, Gash, STEAM and etc.\n',
+2026-06-16T01:02:36:   contactUsImage: '1781594428420-1781508278349-EEEE.webp',
+2026-06-16T01:02:36:   address: 'Unit H, 25/F., Legend Tower, 7 Shing Yip Street, Kowloon, Hong Kong',
+2026-06-16T01:02:36:   email: 'cs@echargelink.hk',
+2026-06-16T01:02:36:   phoneNumber: '+852 3103 6868',
+2026-06-16T01:02:36:   companyImage: '1752480929904-logo (1).png',
+2026-06-16T01:02:36:   companyName: 'eChargelink HK Limited',
+2026-06-16T01:02:36:   facebookUrl: 'https://www.facebook.com/echargelink',
+2026-06-16T01:02:36:   instagramUrl: '',
+2026-06-16T01:02:36:   whatsappCountryCode: '852',
+2026-06-16T01:02:36:   whatsappNumber: '',
+2026-06-16T01:02:36:   footerColumns: [
+2026-06-16T01:02:36:     {
+2026-06-16T01:02:36:       id: 'col_1753171227808',
+2026-06-16T01:02:36:       titleEn: 'Company',
+2026-06-16T01:02:36:       titleCn: '公司',
+2026-06-16T01:02:36:       items: [Array]
+2026-06-16T01:02:36:     },
+2026-06-16T01:02:36:     {
+2026-06-16T01:02:36:       id: 'col_1753171835464',
+2026-06-16T01:02:36:       titleEn: 'Shop',
+2026-06-16T01:02:36:       titleCn: '商店',
+2026-06-16T01:02:36:       items: [Array]
+2026-06-16T01:02:36:     },
+2026-06-16T01:02:36:     {
+2026-06-16T01:02:36:       id: 'col_1753171862240',
+2026-06-16T01:02:36:       titleEn: 'Help',
+2026-06-16T01:02:36:       titleCn: '查詢',
+2026-06-16T01:02:36:       items: [Array]
+2026-06-16T01:02:36:     }
+2026-06-16T01:02:36:   ],
+2026-06-16T01:02:36:   aboutUsCn: 'eChargelink成立於1999年，專注於電子銷售網路分銷，提供POS終端和線上登入帳號存取預付費手機和遊戲券，產品主要包括國內行動營運商，如CSL、中國移動、3HK和Sony PSN、Gash、STEAM等。',
+2026-06-16T01:02:36:   addressCn: '香港九龍觀塘成業街7號寧晉中心25樓H室',
+2026-06-16T01:02:36:   membershipPoint: false
+2026-06-16T01:02:36: }
+2026-06-16T01:02:41: Middleware:  /product
+2026-06-16T01:02:54: Current pathname: 
+2026-06-16T01:02:54: []
+2026-06-16T01:02:54: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T01:02:54: Middleware:  /product
+2026-06-16T01:02:55: Middleware:  /accounts
+2026-06-16T01:02:55: Middleware:  /notifications
+2026-06-16T01:03:09: Current pathname: 
+2026-06-16T01:03:09: []
+2026-06-16T01:03:09: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T01:03:09: Middleware:  /product
+2026-06-16T01:03:10: Middleware:  /accounts
+2026-06-16T01:03:10: Middleware:  /notifications
+2026-06-16T01:03:12: Current pathname: 
+2026-06-16T01:03:12: []
+2026-06-16T01:03:12: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T01:03:12: Middleware:  /product
+2026-06-16T01:03:12: Middleware:  /accounts
+2026-06-16T01:03:12: Middleware:  /notifications
+2026-06-16T01:13:21:   ▲ Next.js 14.2.14
+2026-06-16T01:13:21:   - Local:        http://127.0.0.1:3009
+2026-06-16T01:13:21:   - Network:      http://127.0.0.1:3009
+2026-06-16T01:13:21: 
+2026-06-16T01:13:21:  ✓ Starting...
+2026-06-16T01:13:21:  ✓ Ready in 152ms
+2026-06-16T01:13:33: Middleware:  /product
+2026-06-16T01:13:34: Current pathname: /product
+2026-06-16T01:13:34: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T01:13:34: Middleware:  /accounts
+2026-06-16T01:13:34: Middleware:  /notifications
+2026-06-16T01:14:22: Current pathname: 
+2026-06-16T01:14:22: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T01:14:22: Middleware:  /product
+2026-06-16T01:14:22: Middleware:  /accounts
+2026-06-16T01:14:22: Middleware:  /notifications
+2026-06-16T01:23:00:   ▲ Next.js 14.2.14
+2026-06-16T01:23:00:   - Local:        http://127.0.0.1:3009
+2026-06-16T01:23:00:   - Network:      http://127.0.0.1:3009
+2026-06-16T01:23:00: 
+2026-06-16T01:23:00:  ✓ Starting...
+2026-06-16T01:23:00:  ✓ Ready in 161ms
+2026-06-16T01:23:13: Middleware:  /product
+2026-06-16T01:23:13: Current pathname: /product
+2026-06-16T01:23:13: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T01:23:13: Middleware:  /accounts
+2026-06-16T01:23:13: Middleware:  /notifications
+2026-06-16T01:23:51: Middleware:  /product
+2026-06-16T01:25:59: Middleware:  /product
+2026-06-16T01:25:59: Current pathname: /product
+2026-06-16T01:26:00: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T01:26:00: Middleware:  /accounts
+2026-06-16T01:26:00: Middleware:  /notifications
+2026-06-16T01:29:34: Current contact settings retrieved: null
+2026-06-16T01:32:51: Current pathname: 
+2026-06-16T01:32:51: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T01:32:51: Middleware:  /product
+2026-06-16T01:32:51: Middleware:  /accounts
+2026-06-16T01:32:51: Middleware:  /notifications
+2026-06-16T01:33:38: Current contact settings retrieved: null
+2026-06-16T01:40:45: Middleware:  /accounts
+2026-06-16T01:40:51: Middleware:  /notifications
+2026-06-16T01:41:45: Middleware:  /product
+2026-06-16T19:39:46: Middleware:  /product
+2026-06-16T19:39:46: Current pathname: /product
+2026-06-16T19:39:46: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T19:39:47: Middleware:  /accounts
+2026-06-16T19:39:47: Middleware:  /notifications
+2026-06-16T19:52:11: Middleware:  /product
+2026-06-16T19:52:11: Current pathname: /product
+2026-06-16T19:52:11: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T19:52:11: Middleware:  /accounts
+2026-06-16T19:52:11: Middleware:  /notifications
+2026-06-16T19:52:32: Middleware:  /product
+2026-06-16T19:52:32: Current pathname: /product
+2026-06-16T19:52:33: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T19:52:33: Middleware:  /accounts
+2026-06-16T19:52:33: Middleware:  /notifications
+2026-06-16T20:02:58: Middleware:  /product
+2026-06-16T20:02:58: Current pathname: /product
+2026-06-16T20:02:58: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T20:02:58: Middleware:  /accounts
+2026-06-16T20:02:58: Middleware:  /notifications
+2026-06-16T20:04:40: Middleware:  /product
+2026-06-16T20:04:40: Current pathname: /product
+2026-06-16T20:04:40: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T20:04:40: Middleware:  /accounts
+2026-06-16T20:04:40: Middleware:  /notifications
+2026-06-16T20:10:10: Middleware:  /product
+2026-06-16T20:21:42:   ▲ Next.js 14.2.14
+2026-06-16T20:21:42:   - Local:        http://127.0.0.1:3009
+2026-06-16T20:21:42:   - Network:      http://127.0.0.1:3009
+2026-06-16T20:21:42: 
+2026-06-16T20:21:42:  ✓ Starting...
+2026-06-16T20:21:42:  ✓ Ready in 157ms
+2026-06-16T20:21:57: Middleware:  /product
+2026-06-16T20:21:58: Current pathname: /product
+2026-06-16T20:21:58: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T20:21:58: Middleware:  /accounts
+2026-06-16T20:21:58: Middleware:  /notifications
+2026-06-16T20:22:58: [
+2026-06-16T20:22:58:   {
+2026-06-16T20:22:58:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-16T20:22:58:     name: 'customer',
+2026-06-16T20:22:58:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-16T20:22:58:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-16T20:22:58:     __v: 0
+2026-06-16T20:22:58:   }
+2026-06-16T20:22:58: ]
+2026-06-16T20:22:59: Middleware:  /product
+2026-06-16T20:24:07: Middleware:  /product
+2026-06-16T20:24:08: Middleware:  /product
+2026-06-16T20:24:08: Current pathname: /product
+2026-06-16T20:24:09: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T20:24:09: Middleware:  /accounts
+2026-06-16T20:24:09: Middleware:  /notifications
+2026-06-16T23:06:39: Middleware:  /product
+2026-06-16T23:06:39: Current pathname: /product
+2026-06-16T23:06:39: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T23:06:40: Middleware:  /accounts
+2026-06-16T23:06:40: Middleware:  /notifications
+2026-06-16T23:06:56: Middleware:  /product
+2026-06-16T23:06:56: Current pathname: /product
+2026-06-16T23:06:56: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-16T23:06:57: Middleware:  /accounts
+2026-06-16T23:06:57: Middleware:  /notifications
+2026-06-17T02:39:58:   ▲ Next.js 14.2.14
+2026-06-17T02:39:58:   - Local:        http://127.0.0.1:3009
+2026-06-17T02:39:58:   - Network:      http://127.0.0.1:3009
+2026-06-17T02:39:58: 
+2026-06-17T02:39:58:  ✓ Starting...
+2026-06-17T02:39:58:  ✓ Ready in 243ms
+2026-06-17T21:56:35: Middleware:  /product
+2026-06-17T21:56:35: Current pathname: /product
+2026-06-17T21:56:35: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-17T21:56:36: Middleware:  /accounts
+2026-06-17T21:56:36: Middleware:  /notifications
+2026-06-17T21:57:30: Middleware:  /product
+2026-06-17T22:03:53: Middleware:  /product
+2026-06-17T22:05:20: Middleware:  /notifications
+2026-06-17T22:07:47: Middleware:  /product
+2026-06-17T22:07:48: Current pathname: /product
+2026-06-17T22:07:48: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-17T22:46:55: Middleware:  /product
+2026-06-17T22:46:55: Current pathname: /product
+2026-06-17T22:46:55: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-17T22:46:56: Middleware:  /accounts
+2026-06-17T22:46:56: Middleware:  /notifications
+2026-06-17T22:55:15: Middleware:  /product
+2026-06-18T02:39:54: Middleware:  /product
+2026-06-18T02:39:54: Current pathname: /product
+2026-06-18T02:39:54: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-18T02:39:54: Middleware:  /accounts
+2026-06-18T02:39:54: Middleware:  /notifications
+2026-06-18T02:40:07: [
+2026-06-18T02:40:07:   {
+2026-06-18T02:40:07:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-18T02:40:07:     name: 'customer',
+2026-06-18T02:40:07:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-18T02:40:07:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-18T02:40:07:     __v: 0
+2026-06-18T02:40:07:   }
+2026-06-18T02:40:07: ]
+2026-06-18T02:44:04: Middleware:  /orders
+2026-06-18T02:44:08: Middleware:  /inventory
+2026-06-18T02:44:08: Middleware:  /category
+2026-06-18T02:44:10: Middleware:  /product
+2026-06-18T02:44:33: Middleware:  /orders
+2026-06-18T02:44:40: Middleware:  /product
+2026-06-18T02:45:20: Middleware:  /product
+2026-06-18T02:49:50: Middleware:  /inventory
+2026-06-18T02:49:50: Middleware:  /orders
+2026-06-18T02:54:36: Middleware:  /product
+2026-06-18T02:54:36: Current pathname: /product
+2026-06-18T02:54:36: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-18T02:54:36: Middleware:  /accounts
+2026-06-18T02:54:36: Middleware:  /notifications
+2026-06-18T03:07:59: Middleware:  /product
+2026-06-18T03:07:59: Current pathname: /product
+2026-06-18T03:07:59: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-18T03:07:59: Middleware:  /accounts
+2026-06-18T03:08:00: Middleware:  /notifications
+2026-06-18T03:08:10: Middleware:  /category
+2026-06-18T03:08:10: Middleware:  /inventory
+2026-06-18T03:08:12: Middleware:  /notifications
+2026-06-18T03:08:13: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-18T03:08:13: Middleware:  /accounts
+2026-06-18T03:11:18: Middleware:  /orders
+2026-06-18T03:11:26: Middleware:  /notifications
+2026-06-18T03:11:26: Middleware:  /category
+2026-06-18T03:11:26: Middleware:  /inventory
+2026-06-18T03:11:27: Middleware:  /product
+2026-06-18T03:11:29: [
+2026-06-18T03:11:29:   {
+2026-06-18T03:11:29:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-18T03:11:29:     name: 'customer',
+2026-06-18T03:11:29:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-18T03:11:29:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-18T03:11:29:     __v: 0
+2026-06-18T03:11:29:   }
+2026-06-18T03:11:29: ]
+2026-06-18T03:20:09: Middleware:  /product
+2026-06-18T03:20:09: Middleware:  /inventory
+2026-06-18T03:20:12: Middleware:  /orders
+2026-06-18T03:20:42: Middleware:  /product
+2026-06-18T03:21:14: Middleware:  /product
+2026-06-18T03:21:31: [
+2026-06-18T03:21:31:   {
+2026-06-18T03:21:31:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-18T03:21:31:     name: 'customer',
+2026-06-18T03:21:31:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-18T03:21:31:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-18T03:21:31:     __v: 0
+2026-06-18T03:21:31:   }
+2026-06-18T03:21:31: ]
+2026-06-18T03:21:53: Middleware:  /product
+2026-06-18T03:21:58: Middleware:  /notifications
+2026-06-18T03:21:58: Middleware:  /accounts
+2026-06-18T03:21:59: Middleware:  /category
+2026-06-18T03:22:14: Middleware:  /inventory
+2026-06-18T03:22:56: Middleware:  /product
+2026-06-18T03:22:57: [
+2026-06-18T03:22:57:   {
+2026-06-18T03:22:57:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-18T03:22:57:     name: 'customer',
+2026-06-18T03:22:57:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-18T03:22:57:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-18T03:22:57:     __v: 0
+2026-06-18T03:22:57:   }
+2026-06-18T03:22:57: ]
+2026-06-18T03:23:11: [
+2026-06-18T03:23:11:   {
+2026-06-18T03:23:11:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-18T03:23:11:     name: 'customer',
+2026-06-18T03:23:11:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-18T03:23:11:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-18T03:23:11:     __v: 0
+2026-06-18T03:23:11:   }
+2026-06-18T03:23:11: ]
+2026-06-18T03:23:42: Middleware:  /product
+2026-06-18T03:27:36: Middleware:  /notifications
+2026-06-18T03:27:36: Middleware:  /accounts
+2026-06-18T03:27:36: Middleware:  /category
+2026-06-18T03:27:36: Middleware:  /inventory
+2026-06-18T03:27:36: Middleware:  /product
+2026-06-18T03:37:09: Middleware:  /product
+2026-06-18T03:44:24: Middleware:  /product
+2026-06-18T03:44:24: Current pathname: /product
+2026-06-18T03:44:25: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-18T03:44:25: Middleware:  /accounts
+2026-06-18T03:44:25: Middleware:  /notifications
+2026-06-18T03:57:42: Middleware:  /inventory
+2026-06-18T03:57:43: Middleware:  /product
+2026-06-18T04:00:00: Middleware:  /orders
+2026-06-18T04:00:52: [
+2026-06-18T04:00:52:   {
+2026-06-18T04:00:52:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-18T04:00:52:     name: 'customer',
+2026-06-18T04:00:52:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-18T04:00:52:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-18T04:00:52:     __v: 0
+2026-06-18T04:00:52:   }
+2026-06-18T04:00:52: ]
+2026-06-18T04:00:54: Middleware:  /accounts
+2026-06-18T04:00:54: Middleware:  /notifications
+2026-06-18T04:00:54: Middleware:  /category
+2026-06-18T04:04:09: Middleware:  /product
+2026-06-18T04:04:10: Middleware:  /inventory
+2026-06-19T04:43:20:   ▲ Next.js 14.2.14
+2026-06-19T04:43:20:   - Local:        http://127.0.0.1:3009
+2026-06-19T04:43:20:   - Network:      http://127.0.0.1:3009
+2026-06-19T04:43:20: 
+2026-06-19T04:43:20:  ✓ Starting...
+2026-06-19T04:43:20:  ✓ Ready in 217ms
+2026-06-21T02:16:19:   ▲ Next.js 14.2.14
+2026-06-21T02:16:19:   - Local:        http://127.0.0.1:3009
+2026-06-21T02:16:19:   - Network:      http://127.0.0.1:3009
+2026-06-21T02:16:19: 
+2026-06-21T02:16:19:  ✓ Starting...
+2026-06-21T02:16:19:  ✓ Ready in 197ms
+2026-06-21T19:12:29: Middleware:  /product
+2026-06-21T19:12:30: Current pathname: /product
+2026-06-21T19:12:49: { id: '67038875b1b44a49bac5ccd0' }
+2026-06-21T19:12:51: Middleware:  /accounts
+2026-06-21T19:12:54: Middleware:  /notifications
+2026-06-21T19:14:21: [
+2026-06-21T19:14:21:   {
+2026-06-21T19:14:21:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-06-21T19:14:21:     name: 'customer',
+2026-06-21T19:14:21:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-06-21T19:14:21:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-06-21T19:14:21:     __v: 0
+2026-06-21T19:14:21:   }
+2026-06-21T19:14:21: ]
+2026-06-21T19:14:23: Middleware:  /orders
+2026-06-21T19:14:24: Middleware:  /orders
+2026-06-21T19:14:33: {
+2026-06-21T19:14:33:   _id: new ObjectId('681c3e1d5d4e8be50bcfc5dd'),
+2026-06-21T19:14:33:   createdAt: 2025-05-08T05:16:13.421Z,
+2026-06-21T19:14:33:   updatedAt: 2026-06-16T08:33:40.425Z,
+2026-06-21T19:14:33:   __v: 17,
+2026-06-21T19:14:33:   aboutUsImage: '1756099898692-Untitled-1.png',
+2026-06-21T19:14:33:   aboutUs: 'eChargelink is established in 1999, specialized in electronic sales network distribution and providing POS terminals and online logon account access to prepaid mobile and games vouchers, our products including mostly domestic mobile operators, such as CSL, China Mobile, 3 HK and Sony PSN, Gash, STEAM and etc.\n',
+2026-06-21T19:14:33:   contactUsImage: '1781598818740-EEEE.jpeg',
+2026-06-21T19:14:33:   address: 'Unit H, 25/F., Legend Tower, 7 Shing Yip Street, Kowloon, Hong Kong',
+2026-06-21T19:14:33:   email: 'cs@echargelink.hk',
+2026-06-21T19:14:33:   phoneNumber: '+852 3103 6868',
+2026-06-21T19:14:33:   companyImage: '1752480929904-logo (1).png',
+2026-06-21T19:14:33:   companyName: 'eChargelink HK Limited',
+2026-06-21T19:14:33:   facebookUrl: 'https://www.facebook.com/echargelink',
+2026-06-21T19:14:33:   instagramUrl: '',
+2026-06-21T19:14:33:   whatsappCountryCode: '852',
+2026-06-21T19:14:33:   whatsappNumber: '',
+2026-06-21T19:14:33:   footerColumns: [
+2026-06-21T19:14:33:     {
+2026-06-21T19:14:33:       id: 'col_1753171227808',
+2026-06-21T19:14:33:       titleEn: 'Company',
+2026-06-21T19:14:33:       titleCn: '公司',
+2026-06-21T19:14:33:       items: [Array]
+2026-06-21T19:14:33:     },
+2026-06-21T19:14:33:     {
+2026-06-21T19:14:33:       id: 'col_1753171835464',
+2026-06-21T19:14:33:       titleEn: 'Shop',
+2026-06-21T19:14:33:       titleCn: '商店',
+2026-06-21T19:14:33:       items: [Array]
+2026-06-21T19:14:33:     },
+2026-06-21T19:14:33:     {
+2026-06-21T19:14:33:       id: 'col_1753171862240',
+2026-06-21T19:14:33:       titleEn: 'Help',
+2026-06-21T19:14:33:       titleCn: '查詢',
+2026-06-21T19:14:33:       items: [Array]
+2026-06-21T19:14:33:     }
+2026-06-21T19:14:33:   ],
+2026-06-21T19:14:33:   aboutUsCn: 'eChargelink成立於1999年，專注於電子銷售網路分銷，提供POS終端和線上登入帳號存取預付費手機和遊戲券，產品主要包括國內行動營運商，如CSL、中國移動、3HK和Sony PSN、Gash、STEAM等。',
+2026-06-21T19:14:33:   addressCn: '香港九龍觀塘成業街7號寧晉中心25樓H室',
+2026-06-21T19:14:33:   membershipPoint: false
+2026-06-21T19:14:33: }
+2026-06-21T19:20:00: Middleware:  /accounts
+2026-06-21T19:20:00: Middleware:  /notifications
+2026-06-21T19:22:16: Middleware:  /orders
+2026-06-21T19:22:16: Middleware:  /product
+2026-06-21T19:28:20: Middleware:  /notifications
+2026-06-21T19:28:20: Middleware:  /accounts
+2026-06-21T19:28:21: Middleware:  /product
+2026-06-22T20:33:14:   ▲ Next.js 14.2.14
+2026-06-22T20:33:14:   - Local:        http://127.0.0.1:3009
+2026-06-22T20:33:14:   - Network:      http://127.0.0.1:3009
+2026-06-22T20:33:14: 
+2026-06-22T20:33:14:  ✓ Starting...
+2026-06-22T20:33:14:  ✓ Ready in 197ms
+2026-06-24T02:26:17:   ▲ Next.js 14.2.14
+2026-06-24T02:26:17:   - Local:        http://127.0.0.1:3009
+2026-06-24T02:26:17:   - Network:      http://127.0.0.1:3009
+2026-06-24T02:26:17: 
+2026-06-24T02:26:17:  ✓ Starting...
+2026-06-24T02:26:17:  ✓ Ready in 221ms
+2026-06-24T17:22:21:   ▲ Next.js 14.2.14
+2026-06-24T17:22:21:   - Local:        http://127.0.0.1:3009
+2026-06-24T17:22:21:   - Network:      http://127.0.0.1:3009
+2026-06-24T17:22:21: 
+2026-06-24T17:22:21:  ✓ Starting...
+2026-06-24T17:22:21:  ✓ Ready in 197ms
+2026-06-26T02:21:32:   ▲ Next.js 14.2.14
+2026-06-26T02:21:32:   - Local:        http://127.0.0.1:3009
+2026-06-26T02:21:32:   - Network:      http://127.0.0.1:3009
+2026-06-26T02:21:32: 
+2026-06-26T02:21:32:  ✓ Starting...
+2026-06-26T02:21:32:  ✓ Ready in 192ms
+2026-06-28T03:18:24:   ▲ Next.js 14.2.14
+2026-06-28T03:18:24:   - Local:        http://127.0.0.1:3009
+2026-06-28T03:18:24:   - Network:      http://127.0.0.1:3009
+2026-06-28T03:18:24: 
+2026-06-28T03:18:24:  ✓ Starting...
+2026-06-28T03:18:24:  ✓ Ready in 197ms
+2026-06-30T02:15:25:   ▲ Next.js 14.2.14
+2026-06-30T02:15:25:   - Local:        http://127.0.0.1:3009
+2026-06-30T02:15:25:   - Network:      http://127.0.0.1:3009
+2026-06-30T02:15:25: 
+2026-06-30T02:15:25:  ✓ Starting...
+2026-06-30T02:15:25:  ✓ Ready in 197ms
+2026-06-30T18:47:18:   ▲ Next.js 14.2.14
+2026-06-30T18:47:18:   - Local:        http://127.0.0.1:3009
+2026-06-30T18:47:18:   - Network:      http://127.0.0.1:3009
+2026-06-30T18:47:18: 
+2026-06-30T18:47:18:  ✓ Starting...
+2026-06-30T18:47:18:  ✓ Ready in 184ms
+2026-07-01T16:12:01:   ▲ Next.js 14.2.14
+2026-07-01T16:12:01:   - Local:        http://127.0.0.1:3009
+2026-07-01T16:12:01:   - Network:      http://127.0.0.1:3009
+2026-07-01T16:12:01: 
+2026-07-01T16:12:01:  ✓ Starting...
+2026-07-01T16:12:01:  ✓ Ready in 172ms
+2026-07-02T15:56:50:   ▲ Next.js 14.2.14
+2026-07-02T15:56:50:   - Local:        http://127.0.0.1:3009
+2026-07-02T15:56:50:   - Network:      http://127.0.0.1:3009
+2026-07-02T15:56:50: 
+2026-07-02T15:56:50:  ✓ Starting...
+2026-07-02T15:56:50:  ✓ Ready in 137ms
+2026-07-03T00:35:24: Middleware:  /product
+2026-07-03T17:18:51:   ▲ Next.js 14.2.14
+2026-07-03T17:18:51:   - Local:        http://127.0.0.1:3009
+2026-07-03T17:18:51:   - Network:      http://127.0.0.1:3009
+2026-07-03T17:18:51: 
+2026-07-03T17:18:51:  ✓ Starting...
+2026-07-03T17:18:51:  ✓ Ready in 168ms
+2026-07-04T18:48:32:   ▲ Next.js 14.2.14
+2026-07-04T18:48:32:   - Local:        http://127.0.0.1:3009
+2026-07-04T18:48:32:   - Network:      http://127.0.0.1:3009
+2026-07-04T18:48:32: 
+2026-07-04T18:48:32:  ✓ Starting...
+2026-07-04T18:48:32:  ✓ Ready in 129ms
+2026-07-05T07:05:47: Middleware:  /product
+2026-07-05T15:49:23:   ▲ Next.js 14.2.14
+2026-07-05T15:49:23:   - Local:        http://127.0.0.1:3009
+2026-07-05T15:49:23:   - Network:      http://127.0.0.1:3009
+2026-07-05T15:49:23: 
+2026-07-05T15:49:23:  ✓ Starting...
+2026-07-05T15:49:23:  ✓ Ready in 149ms
+2026-07-06T16:17:24:   ▲ Next.js 14.2.14
+2026-07-06T16:17:24:   - Local:        http://127.0.0.1:3009
+2026-07-06T16:17:24:   - Network:      http://127.0.0.1:3009
+2026-07-06T16:17:24: 
+2026-07-06T16:17:24:  ✓ Starting...
+2026-07-06T16:17:24:  ✓ Ready in 187ms
+2026-07-07T07:11:11: Middleware:  /product
+2026-07-07T16:07:52:   ▲ Next.js 14.2.14
+2026-07-07T16:07:52:   - Local:        http://127.0.0.1:3009
+2026-07-07T16:07:52:   - Network:      http://127.0.0.1:3009
+2026-07-07T16:07:52: 
+2026-07-07T16:07:52:  ✓ Starting...
+2026-07-07T16:07:53:  ✓ Ready in 166ms
+2026-07-08T16:30:18:   ▲ Next.js 14.2.14
+2026-07-08T16:30:18:   - Local:        http://127.0.0.1:3009
+2026-07-08T16:30:18:   - Network:      http://127.0.0.1:3009
+2026-07-08T16:30:18: 
+2026-07-08T16:30:18:  ✓ Starting...
+2026-07-08T16:30:18:  ✓ Ready in 202ms
+2026-07-09T15:32:27:   ▲ Next.js 14.2.14
+2026-07-09T15:32:27:   - Local:        http://127.0.0.1:3009
+2026-07-09T15:32:27:   - Network:      http://127.0.0.1:3009
+2026-07-09T15:32:27: 
+2026-07-09T15:32:27:  ✓ Starting...
+2026-07-09T15:32:27:  ✓ Ready in 205ms
+2026-07-09T22:24:38:   ▲ Next.js 14.2.14
+2026-07-09T22:24:38:   - Local:        http://127.0.0.1:3009
+2026-07-09T22:24:38:   - Network:      http://127.0.0.1:3009
+2026-07-09T22:24:38: 
+2026-07-09T22:24:38:  ✓ Starting...
+2026-07-09T22:24:38:  ✓ Ready in 204ms
+2026-07-10T16:06:28:   ▲ Next.js 14.2.14
+2026-07-10T16:06:28:   - Local:        http://127.0.0.1:3009
+2026-07-10T16:06:28:   - Network:      http://127.0.0.1:3009
+2026-07-10T16:06:28: 
+2026-07-10T16:06:28:  ✓ Starting...
+2026-07-10T16:06:29:  ✓ Ready in 172ms
+2026-07-11T15:02:22:   ▲ Next.js 14.2.14
+2026-07-11T15:02:22:   - Local:        http://127.0.0.1:3009
+2026-07-11T15:02:22:   - Network:      http://127.0.0.1:3009
+2026-07-11T15:02:22: 
+2026-07-11T15:02:22:  ✓ Starting...
+2026-07-11T15:02:22:  ✓ Ready in 183ms
+2026-07-11T22:21:06: Middleware:  /product
+2026-07-12T15:57:32:   ▲ Next.js 14.2.14
+2026-07-12T15:57:32:   - Local:        http://127.0.0.1:3009
+2026-07-12T15:57:32:   - Network:      http://127.0.0.1:3009
+2026-07-12T15:57:32: 
+2026-07-12T15:57:32:  ✓ Starting...
+2026-07-12T15:57:33:  ✓ Ready in 134ms
+2026-07-13T15:31:30:   ▲ Next.js 14.2.14
+2026-07-13T15:31:30:   - Local:        http://127.0.0.1:3009
+2026-07-13T15:31:30:   - Network:      http://127.0.0.1:3009
+2026-07-13T15:31:30: 
+2026-07-13T15:31:30:  ✓ Starting...
+2026-07-13T15:31:31:  ✓ Ready in 183ms
+2026-07-14T08:06:10: Middleware:  /product
+2026-07-14T15:13:48:   ▲ Next.js 14.2.14
+2026-07-14T15:13:48:   - Local:        http://127.0.0.1:3009
+2026-07-14T15:13:48:   - Network:      http://127.0.0.1:3009
+2026-07-14T15:13:48: 
+2026-07-14T15:13:48:  ✓ Starting...
+2026-07-14T15:13:48:  ✓ Ready in 177ms
+2026-07-15T15:14:19:   ▲ Next.js 14.2.14
+2026-07-15T15:14:19:   - Local:        http://127.0.0.1:3009
+2026-07-15T15:14:19:   - Network:      http://127.0.0.1:3009
+2026-07-15T15:14:19: 
+2026-07-15T15:14:19:  ✓ Starting...
+2026-07-15T15:14:19:  ✓ Ready in 191ms
+2026-07-16T08:11:43: Middleware:  /product
+2026-07-16T15:48:40:   ▲ Next.js 14.2.14
+2026-07-16T15:48:40:   - Local:        http://127.0.0.1:3009
+2026-07-16T15:48:40:   - Network:      http://127.0.0.1:3009
+2026-07-16T15:48:40: 
+2026-07-16T15:48:40:  ✓ Starting...
+2026-07-16T15:48:40:  ✓ Ready in 148ms
+2026-07-17T15:55:45:   ▲ Next.js 14.2.14
+2026-07-17T15:55:45:   - Local:        http://127.0.0.1:3009
+2026-07-17T15:55:45:   - Network:      http://127.0.0.1:3009
+2026-07-17T15:55:45: 
+2026-07-17T15:55:45:  ✓ Starting...
+2026-07-17T15:55:45:  ✓ Ready in 177ms
+2026-07-18T15:01:54:   ▲ Next.js 14.2.14
+2026-07-18T15:01:54:   - Local:        http://127.0.0.1:3009
+2026-07-18T15:01:54:   - Network:      http://127.0.0.1:3009
+2026-07-18T15:01:54: 
+2026-07-18T15:01:54:  ✓ Starting...
+2026-07-18T15:01:55:  ✓ Ready in 193ms
+2026-07-19T08:02:40: Middleware:  /product
+2026-07-19T15:10:43:   ▲ Next.js 14.2.14
+2026-07-19T15:10:43:   - Local:        http://127.0.0.1:3009
+2026-07-19T15:10:43:   - Network:      http://127.0.0.1:3009
+2026-07-19T15:10:43: 
+2026-07-19T15:10:43:  ✓ Starting...
+2026-07-19T15:10:43:  ✓ Ready in 145ms
+2026-07-20T15:59:38:   ▲ Next.js 14.2.14
+2026-07-20T15:59:38:   - Local:        http://127.0.0.1:3009
+2026-07-20T15:59:38:   - Network:      http://127.0.0.1:3009
+2026-07-20T15:59:38: 
+2026-07-20T15:59:38:  ✓ Starting...
+2026-07-20T15:59:38:  ✓ Ready in 143ms
+2026-07-21T15:28:27:   ▲ Next.js 14.2.14
+2026-07-21T15:28:27:   - Local:        http://127.0.0.1:3009
+2026-07-21T15:28:27:   - Network:      http://127.0.0.1:3009
+2026-07-21T15:28:27: 
+2026-07-21T15:28:27:  ✓ Starting...
+2026-07-21T15:28:27:  ✓ Ready in 148ms
+2026-07-21T23:23:25:   ▲ Next.js 14.2.14
+2026-07-21T23:23:25:   - Local:        http://127.0.0.1:3009
+2026-07-21T23:23:25:   - Network:      http://127.0.0.1:3009
+2026-07-21T23:23:25: 
+2026-07-21T23:23:25:  ✓ Starting...
+2026-07-21T23:23:26:  ✓ Ready in 102ms
+2026-07-22T16:14:36:   ▲ Next.js 14.2.14
+2026-07-22T16:14:36:   - Local:        http://127.0.0.1:3009
+2026-07-22T16:14:36:   - Network:      http://127.0.0.1:3009
+2026-07-22T16:14:36: 
+2026-07-22T16:14:36:  ✓ Starting...
+2026-07-22T16:14:37:  ✓ Ready in 198ms
+2026-07-23T16:10:27:   ▲ Next.js 14.2.14
+2026-07-23T16:10:27:   - Local:        http://127.0.0.1:3009
+2026-07-23T16:10:27:   - Network:      http://127.0.0.1:3009
+2026-07-23T16:10:27: 
+2026-07-23T16:10:27:  ✓ Starting...
+2026-07-23T16:10:27:  ✓ Ready in 153ms
+2026-07-24T17:14:56:   ▲ Next.js 14.2.14
+2026-07-24T17:14:56:   - Local:        http://127.0.0.1:3009
+2026-07-24T17:14:56:   - Network:      http://127.0.0.1:3009
+2026-07-24T17:14:56: 
+2026-07-24T17:14:56:  ✓ Starting...
+2026-07-24T17:14:56:  ✓ Ready in 190ms
+2026-07-25T15:56:29:   ▲ Next.js 14.2.14
+2026-07-25T15:56:29:   - Local:        http://127.0.0.1:3009
+2026-07-25T15:56:29:   - Network:      http://127.0.0.1:3009
+2026-07-25T15:56:29: 
+2026-07-25T15:56:29:  ✓ Starting...
+2026-07-25T15:56:29:  ✓ Ready in 193ms
+2026-07-26T16:20:26:   ▲ Next.js 14.2.14
+2026-07-26T16:20:26:   - Local:        http://127.0.0.1:3009
+2026-07-26T16:20:26:   - Network:      http://127.0.0.1:3009
+2026-07-26T16:20:26: 
+2026-07-26T16:20:26:  ✓ Starting...
+2026-07-26T16:20:26:  ✓ Ready in 155ms
+2026-07-27T15:23:13:   ▲ Next.js 14.2.14
+2026-07-27T15:23:13:   - Local:        http://127.0.0.1:3009
+2026-07-27T15:23:13:   - Network:      http://127.0.0.1:3009
+2026-07-27T15:23:13: 
+2026-07-27T15:23:13:  ✓ Starting...
+2026-07-27T15:23:13:  ✓ Ready in 136ms
+2026-07-28T15:00:12:   ▲ Next.js 14.2.14
+2026-07-28T15:00:12:   - Local:        http://127.0.0.1:3009
+2026-07-28T15:00:12:   - Network:      http://127.0.0.1:3009
+2026-07-28T15:00:12: 
+2026-07-28T15:00:12:  ✓ Starting...
+2026-07-28T15:00:13:  ✓ Ready in 203ms
+2026-07-29T16:04:29:   ▲ Next.js 14.2.14
+2026-07-29T16:04:29:   - Local:        http://127.0.0.1:3009
+2026-07-29T16:04:29:   - Network:      http://127.0.0.1:3009
+2026-07-29T16:04:29: 
+2026-07-29T16:04:29:  ✓ Starting...
+2026-07-29T16:04:29:  ✓ Ready in 175ms
+2026-07-30T15:40:56:   ▲ Next.js 14.2.14
+2026-07-30T15:40:56:   - Local:        http://127.0.0.1:3009
+2026-07-30T15:40:56:   - Network:      http://127.0.0.1:3009
+2026-07-30T15:40:56: 
+2026-07-30T15:40:56:  ✓ Starting...
+2026-07-30T15:40:56:  ✓ Ready in 186ms
+2026-07-30T21:33:28:   ▲ Next.js 14.2.14
+2026-07-30T21:33:28:   - Local:        http://127.0.0.1:3009
+2026-07-30T21:33:28:   - Network:      http://127.0.0.1:3009
+2026-07-30T21:33:28: 
+2026-07-30T21:33:28:  ✓ Starting...
+2026-07-30T21:33:28:  ✓ Ready in 196ms
+2026-07-31T15:37:04:   ▲ Next.js 14.2.14
+2026-07-31T15:37:04:   - Local:        http://127.0.0.1:3009
+2026-07-31T15:37:04:   - Network:      http://127.0.0.1:3009
+2026-07-31T15:37:04: 
+2026-07-31T15:37:04:  ✓ Starting...
+2026-07-31T15:37:05:  ✓ Ready in 168ms
+2026-08-01T12:22:20:   ▲ Next.js 14.2.14
+2026-08-01T12:22:20:   - Local:        http://127.0.0.1:3009
+2026-08-01T12:22:20:   - Network:      http://127.0.0.1:3009
+2026-08-01T12:22:20: 
+2026-08-01T12:22:20:  ✓ Starting...
+2026-08-01T12:22:20:  ✓ Ready in 182ms
+2026-08-02T13:04:02:   ▲ Next.js 14.2.14
+2026-08-02T13:04:02:   - Local:        http://127.0.0.1:3009
+2026-08-02T13:04:02:   - Network:      http://127.0.0.1:3009
+2026-08-02T13:04:02: 
+2026-08-02T13:04:02:  ✓ Starting...
+2026-08-02T13:04:03:  ✓ Ready in 199ms
+2026-08-03T13:49:14:   ▲ Next.js 14.2.14
+2026-08-03T13:49:14:   - Local:        http://127.0.0.1:3009
+2026-08-03T13:49:14:   - Network:      http://127.0.0.1:3009
+2026-08-03T13:49:14: 
+2026-08-03T13:49:14:  ✓ Starting...
+2026-08-03T13:49:14:  ✓ Ready in 215ms
+2026-08-04T14:51:49:   ▲ Next.js 14.2.14
+2026-08-04T14:51:49:   - Local:        http://127.0.0.1:3009
+2026-08-04T14:51:49:   - Network:      http://127.0.0.1:3009
+2026-08-04T14:51:49: 
+2026-08-04T14:51:49:  ✓ Starting...
+2026-08-04T14:51:49:  ✓ Ready in 192ms
+2026-08-05T12:05:04:   ▲ Next.js 14.2.14
+2026-08-05T12:05:04:   - Local:        http://127.0.0.1:3009
+2026-08-05T12:05:04:   - Network:      http://127.0.0.1:3009
+2026-08-05T12:05:04: 
+2026-08-05T12:05:04:  ✓ Starting...
+2026-08-05T12:05:05:  ✓ Ready in 311ms
+2026-08-06T13:52:50:   ▲ Next.js 14.2.14
+2026-08-06T13:52:50:   - Local:        http://127.0.0.1:3009
+2026-08-06T13:52:50:   - Network:      http://127.0.0.1:3009
+2026-08-06T13:52:50: 
+2026-08-06T13:52:50:  ✓ Starting...
+2026-08-06T13:52:50:  ✓ Ready in 317ms
+2026-08-07T12:38:15:   ▲ Next.js 14.2.14
+2026-08-07T12:38:15:   - Local:        http://127.0.0.1:3009
+2026-08-07T12:38:15:   - Network:      http://127.0.0.1:3009
+2026-08-07T12:38:15: 
+2026-08-07T12:38:15:  ✓ Starting...
+2026-08-07T12:38:15:  ✓ Ready in 234ms
+2026-08-08T12:31:58:   ▲ Next.js 14.2.14
+2026-08-08T12:31:58:   - Local:        http://127.0.0.1:3009
+2026-08-08T12:31:58:   - Network:      http://127.0.0.1:3009
+2026-08-08T12:31:58: 
+2026-08-08T12:31:58:  ✓ Starting...
+2026-08-08T12:31:59:  ✓ Ready in 300ms
+2026-08-09T12:41:54:   ▲ Next.js 14.2.14
+2026-08-09T12:41:54:   - Local:        http://127.0.0.1:3009
+2026-08-09T12:41:54:   - Network:      http://127.0.0.1:3009
+2026-08-09T12:41:54: 
+2026-08-09T12:41:54:  ✓ Starting...
+2026-08-09T12:41:54:  ✓ Ready in 364ms
+2026-08-10T12:46:25:   ▲ Next.js 14.2.14
+2026-08-10T12:46:25:   - Local:        http://127.0.0.1:3009
+2026-08-10T12:46:25:   - Network:      http://127.0.0.1:3009
+2026-08-10T12:46:25: 
+2026-08-10T12:46:25:  ✓ Starting...
+2026-08-10T12:46:25:  ✓ Ready in 363ms
+2026-08-10T19:31:57:   ▲ Next.js 14.2.14
+2026-08-10T19:31:57:   - Local:        http://127.0.0.1:3009
+2026-08-10T19:31:57:   - Network:      http://127.0.0.1:3009
+2026-08-10T19:31:57: 
+2026-08-10T19:31:57:  ✓ Starting...
+2026-08-10T19:31:57:  ✓ Ready in 289ms
+2026-08-11T13:57:14:   ▲ Next.js 14.2.14
+2026-08-11T13:57:14:   - Local:        http://127.0.0.1:3009
+2026-08-11T13:57:14:   - Network:      http://127.0.0.1:3009
+2026-08-11T13:57:14: 
+2026-08-11T13:57:14:  ✓ Starting...
+2026-08-11T13:57:14:  ✓ Ready in 286ms
+2026-08-12T14:01:03:   ▲ Next.js 14.2.14
+2026-08-12T14:01:03:   - Local:        http://127.0.0.1:3009
+2026-08-12T14:01:03:   - Network:      http://127.0.0.1:3009
+2026-08-12T14:01:03: 
+2026-08-12T14:01:03:  ✓ Starting...
+2026-08-12T14:01:03:  ✓ Ready in 277ms
+2026-08-13T14:54:34:   ▲ Next.js 14.2.14
+2026-08-13T14:54:34:   - Local:        http://127.0.0.1:3009
+2026-08-13T14:54:34:   - Network:      http://127.0.0.1:3009
+2026-08-13T14:54:34: 
+2026-08-13T14:54:34:  ✓ Starting...
+2026-08-13T14:54:35:  ✓ Ready in 282ms
+2026-08-14T15:20:20:   ▲ Next.js 14.2.14
+2026-08-14T15:20:20:   - Local:        http://127.0.0.1:3009
+2026-08-14T15:20:20:   - Network:      http://127.0.0.1:3009
+2026-08-14T15:20:20: 
+2026-08-14T15:20:20:  ✓ Starting...
+2026-08-14T15:20:20:  ✓ Ready in 274ms
+2026-08-15T15:33:58:   ▲ Next.js 14.2.14
+2026-08-15T15:33:58:   - Local:        http://127.0.0.1:3009
+2026-08-15T15:33:58:   - Network:      http://127.0.0.1:3009
+2026-08-15T15:33:58: 
+2026-08-15T15:33:58:  ✓ Starting...
+2026-08-15T15:33:58:  ✓ Ready in 223ms
+2026-08-16T15:04:11:   ▲ Next.js 14.2.14
+2026-08-16T15:04:11:   - Local:        http://127.0.0.1:3009
+2026-08-16T15:04:11:   - Network:      http://127.0.0.1:3009
+2026-08-16T15:04:11: 
+2026-08-16T15:04:11:  ✓ Starting...
+2026-08-16T15:04:11:  ✓ Ready in 295ms
+2026-08-17T15:03:24:   ▲ Next.js 14.2.14
+2026-08-17T15:03:24:   - Local:        http://127.0.0.1:3009
+2026-08-17T15:03:24:   - Network:      http://127.0.0.1:3009
+2026-08-17T15:03:24: 
+2026-08-17T15:03:24:  ✓ Starting...
+2026-08-17T15:03:24:  ✓ Ready in 282ms
+2026-08-18T15:03:06:   ▲ Next.js 14.2.14
+2026-08-18T15:03:06:   - Local:        http://127.0.0.1:3009
+2026-08-18T15:03:06:   - Network:      http://127.0.0.1:3009
+2026-08-18T15:03:06: 
+2026-08-18T15:03:06:  ✓ Starting...
+2026-08-18T15:03:06:  ✓ Ready in 361ms
+2026-08-18T20:39:08:   ▲ Next.js 14.2.14
+2026-08-18T20:39:08:   - Local:        http://127.0.0.1:3009
+2026-08-18T20:39:08:   - Network:      http://127.0.0.1:3009
+2026-08-18T20:39:08: 
+2026-08-18T20:39:08:  ✓ Starting...
+2026-08-18T20:39:08:  ✓ Ready in 282ms
+2026-08-18T23:28:55:   ▲ Next.js 14.2.14
+2026-08-18T23:28:55:   - Local:        http://127.0.0.1:3009
+2026-08-18T23:28:55:   - Network:      http://127.0.0.1:3009
+2026-08-18T23:28:55: 
+2026-08-18T23:28:55:  ✓ Starting...
+2026-08-18T23:28:55:  ✓ Ready in 114ms
+2026-08-18T23:42:06: Middleware:  /product
+2026-08-18T23:42:06: Current pathname: /product
+2026-08-18T23:42:06: { id: '67a1b96860bb1b1fe8e1eb32' }
+2026-08-18T23:42:07: Middleware:  /notifications
+2026-08-19T01:42:51: Middleware:  /product
+2026-08-19T01:45:44: Encryption test: {
+2026-08-19T01:45:44:   original: 'TEST-1234-5678',
+2026-08-19T01:45:44:   encrypted: '9714fabb99245ad28ff428fadc88ea07:81945a74b0bed40946bb560be1534284',
+2026-08-19T01:45:44:   decrypted: 'TEST-1234-5678'
+2026-08-19T01:45:44: }
+2026-08-19T01:47:29: Encryption test: {
+2026-08-19T01:47:29:   original: 'TEST-1234-5678',
+2026-08-19T01:47:29:   encrypted: '0083ebff85f9209168eaac3bf5bf8346:2d67155255124d043c609c4664c3169e',
+2026-08-19T01:47:29:   decrypted: 'TEST-1234-5678'
+2026-08-19T01:47:29: }
+2026-08-19T01:47:29: Middleware:  /product
+2026-08-19T01:47:37: Middleware:  /orders
+2026-08-19T01:47:37: Middleware:  /orders
+2026-08-19T01:47:39: [
+2026-08-19T01:47:39:   {
+2026-08-19T01:47:39:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-08-19T01:47:39:     name: 'customer',
+2026-08-19T01:47:39:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-08-19T01:47:39:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-08-19T01:47:39:     __v: 0
+2026-08-19T01:47:39:   }
+2026-08-19T01:47:39: ]
+2026-08-19T01:48:05: Middleware:  /product
+2026-08-19T01:49:22: Middleware:  /inventory
+2026-08-19T01:49:23: Middleware:  /category
+2026-08-19T01:49:23: Middleware:  /inventory
+2026-08-19T01:49:41: Middleware:  /category
+2026-08-19T01:50:08: Middleware:  /notifications
+2026-08-19T01:50:13: Middleware:  /notifications
+2026-08-19T01:50:13: { id: '67a1b96860bb1b1fe8e1eb32' }
+2026-08-19T01:50:32: { id: '67a1b96860bb1b1fe8e1eb32' }
+2026-08-19T01:51:34: {
+2026-08-19T01:51:34:   _id: new ObjectId('681c3e1d5d4e8be50bcfc5dd'),
+2026-08-19T01:51:34:   createdAt: 2025-05-08T05:16:13.421Z,
+2026-08-19T01:51:34:   updatedAt: 2026-06-16T08:33:40.425Z,
+2026-08-19T01:51:34:   __v: 17,
+2026-08-19T01:51:34:   aboutUsImage: '1756099898692-Untitled-1.png',
+2026-08-19T01:51:34:   aboutUs: 'eChargelink is established in 1999, specialized in electronic sales network distribution and providing POS terminals and online logon account access to prepaid mobile and games vouchers, our products including mostly domestic mobile operators, such as CSL, China Mobile, 3 HK and Sony PSN, Gash, STEAM and etc.\n',
+2026-08-19T01:51:34:   contactUsImage: '1781598818740-EEEE.jpeg',
+2026-08-19T01:51:34:   address: 'Unit H, 25/F., Legend Tower, 7 Shing Yip Street, Kowloon, Hong Kong',
+2026-08-19T01:51:34:   email: 'cs@echargelink.hk',
+2026-08-19T01:51:34:   phoneNumber: '+852 3103 6868',
+2026-08-19T01:51:34:   companyImage: '1752480929904-logo (1).png',
+2026-08-19T01:51:34:   companyName: 'eChargelink HK Limited',
+2026-08-19T01:51:34:   facebookUrl: 'https://www.facebook.com/echargelink',
+2026-08-19T01:51:34:   instagramUrl: '',
+2026-08-19T01:51:34:   whatsappCountryCode: '852',
+2026-08-19T01:51:34:   whatsappNumber: '',
+2026-08-19T01:51:34:   footerColumns: [
+2026-08-19T01:51:34:     {
+2026-08-19T01:51:34:       id: 'col_1753171227808',
+2026-08-19T01:51:34:       titleEn: 'Company',
+2026-08-19T01:51:34:       titleCn: '公司',
+2026-08-19T01:51:34:       items: [Array]
+2026-08-19T01:51:34:     },
+2026-08-19T01:51:34:     {
+2026-08-19T01:51:34:       id: 'col_1753171835464',
+2026-08-19T01:51:34:       titleEn: 'Shop',
+2026-08-19T01:51:34:       titleCn: '商店',
+2026-08-19T01:51:34:       items: [Array]
+2026-08-19T01:51:34:     },
+2026-08-19T01:51:34:     {
+2026-08-19T01:51:34:       id: 'col_1753171862240',
+2026-08-19T01:51:34:       titleEn: 'Help',
+2026-08-19T01:51:34:       titleCn: '查詢',
+2026-08-19T01:51:34:       items: [Array]
+2026-08-19T01:51:34:     }
+2026-08-19T01:51:34:   ],
+2026-08-19T01:51:34:   aboutUsCn: 'eChargelink成立於1999年，專注於電子銷售網路分銷，提供POS終端和線上登入帳號存取預付費手機和遊戲券，產品主要包括國內行動營運商，如CSL、中國移動、3HK和Sony PSN、Gash、STEAM等。',
+2026-08-19T01:51:34:   addressCn: '香港九龍觀塘成業街7號寧晉中心25樓H室',
+2026-08-19T01:51:34:   membershipPoint: false
+2026-08-19T01:51:34: }
+2026-08-19T03:02:34:   ▲ Next.js 14.2.14
+2026-08-19T03:02:34:   - Local:        http://127.0.0.1:3009
+2026-08-19T03:02:34:   - Network:      http://127.0.0.1:3009
+2026-08-19T03:02:34: 
+2026-08-19T03:02:34:  ✓ Starting...
+2026-08-19T03:02:34:  ✓ Ready in 102ms
+2026-08-19T03:02:51: Middleware:  /product
+2026-08-19T03:02:51: Current pathname: /product
+2026-08-19T03:02:51: { id: '67a1b96860bb1b1fe8e1eb32' }
+2026-08-19T03:02:52: Middleware:  /notifications
+2026-08-19T03:12:55: Middleware:  /category
+2026-08-19T03:34:05:   ▲ Next.js 14.2.14
+2026-08-19T03:34:05:   - Local:        http://127.0.0.1:3009
+2026-08-19T03:34:05:   - Network:      http://127.0.0.1:3009
+2026-08-19T03:34:05: 
+2026-08-19T03:34:05:  ✓ Starting...
+2026-08-19T03:34:05:  ✓ Ready in 101ms
+2026-08-19T12:56:23:   ▲ Next.js 14.2.14
+2026-08-19T12:56:23:   - Local:        http://127.0.0.1:3009
+2026-08-19T12:56:23:   - Network:      http://127.0.0.1:3009
+2026-08-19T12:56:23: 
+2026-08-19T12:56:23:  ✓ Starting...
+2026-08-19T12:56:23:  ✓ Ready in 295ms
+2026-08-20T15:00:53:   ▲ Next.js 14.2.14
+2026-08-20T15:00:53:   - Local:        http://127.0.0.1:3009
+2026-08-20T15:00:53:   - Network:      http://127.0.0.1:3009
+2026-08-20T15:00:53: 
+2026-08-20T15:00:53:  ✓ Starting...
+2026-08-20T15:00:53:  ✓ Ready in 301ms
+2026-08-21T15:00:53:   ▲ Next.js 14.2.14
+2026-08-21T15:00:53:   - Local:        http://127.0.0.1:3009
+2026-08-21T15:00:53:   - Network:      http://127.0.0.1:3009
+2026-08-21T15:00:53: 
+2026-08-21T15:00:53:  ✓ Starting...
+2026-08-21T15:00:54:  ✓ Ready in 412ms
+2026-08-22T15:01:47:   ▲ Next.js 14.2.14
+2026-08-22T15:01:47:   - Local:        http://127.0.0.1:3009
+2026-08-22T15:01:47:   - Network:      http://127.0.0.1:3009
+2026-08-22T15:01:47: 
+2026-08-22T15:01:47:  ✓ Starting...
+2026-08-22T15:01:48:  ✓ Ready in 318ms
+2026-08-23T15:03:17:   ▲ Next.js 14.2.14
+2026-08-23T15:03:17:   - Local:        http://127.0.0.1:3009
+2026-08-23T15:03:17:   - Network:      http://127.0.0.1:3009
+2026-08-23T15:03:17: 
+2026-08-23T15:03:17:  ✓ Starting...
+2026-08-23T15:03:17:  ✓ Ready in 387ms
+2026-08-24T13:04:04:   ▲ Next.js 14.2.14
+2026-08-24T13:04:04:   - Local:        http://127.0.0.1:3009
+2026-08-24T13:04:04:   - Network:      http://127.0.0.1:3009
+2026-08-24T13:04:04: 
+2026-08-24T13:04:04:  ✓ Starting...
+2026-08-24T13:04:04:  ✓ Ready in 317ms
+2026-08-25T13:25:43:   ▲ Next.js 14.2.14
+2026-08-25T13:25:43:   - Local:        http://127.0.0.1:3009
+2026-08-25T13:25:43:   - Network:      http://127.0.0.1:3009
+2026-08-25T13:25:43: 
+2026-08-25T13:25:43:  ✓ Starting...
+2026-08-25T13:25:44:  ✓ Ready in 367ms
+2026-08-26T15:25:28:   ▲ Next.js 14.2.14
+2026-08-26T15:25:28:   - Local:        http://127.0.0.1:3009
+2026-08-26T15:25:28:   - Network:      http://127.0.0.1:3009
+2026-08-26T15:25:28: 
+2026-08-26T15:25:28:  ✓ Starting...
+2026-08-26T15:25:28:  ✓ Ready in 287ms
+2026-08-27T15:27:53:   ▲ Next.js 14.2.14
+2026-08-27T15:27:53:   - Local:        http://127.0.0.1:3009
+2026-08-27T15:27:53:   - Network:      http://127.0.0.1:3009
+2026-08-27T15:27:53: 
+2026-08-27T15:27:53:  ✓ Starting...
+2026-08-27T15:27:53:  ✓ Ready in 323ms
+2026-08-28T12:48:54:   ▲ Next.js 14.2.14
+2026-08-28T12:48:54:   - Local:        http://127.0.0.1:3009
+2026-08-28T12:48:54:   - Network:      http://127.0.0.1:3009
+2026-08-28T12:48:54: 
+2026-08-28T12:48:54:  ✓ Starting...
+2026-08-28T12:48:55:  ✓ Ready in 365ms
+2026-08-29T14:42:11:   ▲ Next.js 14.2.14
+2026-08-29T14:42:11:   - Local:        http://127.0.0.1:3009
+2026-08-29T14:42:11:   - Network:      http://127.0.0.1:3009
+2026-08-29T14:42:11: 
+2026-08-29T14:42:11:  ✓ Starting...
+2026-08-29T14:42:11:  ✓ Ready in 395ms
+2026-08-30T14:13:13:   ▲ Next.js 14.2.14
+2026-08-30T14:13:13:   - Local:        http://127.0.0.1:3009
+2026-08-30T14:13:13:   - Network:      http://127.0.0.1:3009
+2026-08-30T14:13:13: 
+2026-08-30T14:13:13:  ✓ Starting...
+2026-08-30T14:13:13:  ✓ Ready in 311ms
+2026-08-31T15:57:46:   ▲ Next.js 14.2.14
+2026-08-31T15:57:46:   - Local:        http://127.0.0.1:3009
+2026-08-31T15:57:46:   - Network:      http://127.0.0.1:3009
+2026-08-31T15:57:46: 
+2026-08-31T15:57:46:  ✓ Starting...
+2026-08-31T15:57:46:  ✓ Ready in 288ms
+2026-09-01T14:15:14:   ▲ Next.js 14.2.14
+2026-09-01T14:15:14:   - Local:        http://127.0.0.1:3009
+2026-09-01T14:15:14:   - Network:      http://127.0.0.1:3009
+2026-09-01T14:15:14: 
+2026-09-01T14:15:14:  ✓ Starting...
+2026-09-01T14:15:14:  ✓ Ready in 284ms
+2026-09-02T08:30:53: Middleware:  /product
+2026-09-02T08:30:54: Current pathname: /product
+2026-09-02T08:30:54: { id: '67038875b1b44a49bac5ccd0' }
+2026-09-02T08:30:54: Middleware:  /accounts
+2026-09-02T08:30:54: Middleware:  /notifications
+2026-09-02T08:30:59: Middleware:  /category
+2026-09-02T08:30:59: Middleware:  /inventory
+2026-09-02T08:31:00: Middleware:  /category
+2026-09-02T08:31:02: []
+2026-09-02T08:31:51: Middleware:  /category
+2026-09-02T08:32:23: []
+2026-09-02T08:32:51: Middleware:  /category
+2026-09-02T09:02:11: []
+2026-09-02T09:03:20: Middleware:  /category
+2026-09-02T09:10:07: []
+2026-09-02T09:10:26: Middleware:  /category
+2026-09-02T09:13:32: []
+2026-09-02T09:17:12: Middleware:  /category
+2026-09-02T09:54:18: []
+2026-09-02T09:55:41: Middleware:  /category
+2026-09-02T15:40:13:   ▲ Next.js 14.2.14
+2026-09-02T15:40:13:   - Local:        http://127.0.0.1:3009
+2026-09-02T15:40:13:   - Network:      http://127.0.0.1:3009
+2026-09-02T15:40:13: 
+2026-09-02T15:40:13:  ✓ Starting...
+2026-09-02T15:40:14:  ✓ Ready in 296ms
+2026-09-02T23:17:16: Middleware:  /product
+2026-09-02T23:17:16: Current pathname: /product
+2026-09-02T23:17:16: { id: '67038875b1b44a49bac5ccd0' }
+2026-09-02T23:17:17: Middleware:  /accounts
+2026-09-02T23:17:17: Middleware:  /notifications
+2026-09-02T23:17:19: Middleware:  /inventory
+2026-09-02T23:17:19: Middleware:  /category
+2026-09-02T23:17:20: Middleware:  /category
+2026-09-02T23:17:44: Current pathname: 
+2026-09-02T23:17:44: { id: '67038875b1b44a49bac5ccd0' }
+2026-09-02T23:21:14: Middleware:  /product
+2026-09-02T23:21:14: Current pathname: /product
+2026-09-02T23:21:14: { id: '67038875b1b44a49bac5ccd0' }
+2026-09-02T23:21:15: Middleware:  /accounts
+2026-09-02T23:21:15: Middleware:  /notifications
+2026-09-02T23:21:25: [
+2026-09-02T23:21:25:   {
+2026-09-02T23:21:25:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-09-02T23:21:25:     name: 'customer',
+2026-09-02T23:21:25:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-09-02T23:21:25:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-09-02T23:21:25:     __v: 0
+2026-09-02T23:21:25:   }
+2026-09-02T23:21:25: ]
+2026-09-02T23:21:27: Middleware:  /orders
+2026-09-02T23:21:30: Middleware:  /orders
+2026-09-02T23:21:44: Middleware:  /inventory
+2026-09-02T23:21:44: Middleware:  /category
+2026-09-02T23:21:45: Middleware:  /product
+2026-09-02T23:21:52: Middleware:  /inventory
+2026-09-02T23:21:55: Middleware:  /category
+2026-09-02T23:22:07: Middleware:  /accounts
+2026-09-02T23:22:21: [
+2026-09-02T23:22:21:   {
+2026-09-02T23:22:21:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-09-02T23:22:21:     name: 'customer',
+2026-09-02T23:22:21:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-09-02T23:22:21:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-09-02T23:22:21:     __v: 0
+2026-09-02T23:22:21:   }
+2026-09-02T23:22:21: ]
+2026-09-02T23:22:26: Middleware:  /product
+2026-09-02T23:22:45: [
+2026-09-02T23:22:45:   {
+2026-09-02T23:22:45:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-09-02T23:22:45:     name: 'customer',
+2026-09-02T23:22:45:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-09-02T23:22:45:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-09-02T23:22:45:     __v: 0
+2026-09-02T23:22:45:   }
+2026-09-02T23:22:45: ]
+2026-09-02T23:22:48: Middleware:  /orders
+2026-09-02T23:22:59: Middleware:  /product
+2026-09-02T23:23:04: Middleware:  /inventory
+2026-09-02T23:23:21: Middleware:  /orders
+2026-09-02T23:23:30: Middleware:  /product
+2026-09-02T23:23:40: [
+2026-09-02T23:23:40:   {
+2026-09-02T23:23:40:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-09-02T23:23:40:     name: 'customer',
+2026-09-02T23:23:40:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-09-02T23:23:40:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-09-02T23:23:40:     __v: 0
+2026-09-02T23:23:40:   }
+2026-09-02T23:23:40: ]
+2026-09-02T23:23:51: Middleware:  /accounts
+2026-09-02T23:23:52: Middleware:  /notifications
+2026-09-02T23:23:53: { id: '67038875b1b44a49bac5ccd0' }
+2026-09-02T23:23:57: [
+2026-09-02T23:23:57:   {
+2026-09-02T23:23:57:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-09-02T23:23:57:     name: 'customer',
+2026-09-02T23:23:57:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-09-02T23:23:57:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-09-02T23:23:57:     __v: 0
+2026-09-02T23:23:57:   }
+2026-09-02T23:23:57: ]
+2026-09-02T23:24:03: Middleware:  /product
+2026-09-02T23:24:05: { id: '67038875b1b44a49bac5ccd0' }
+2026-09-02T23:24:08: [
+2026-09-02T23:24:08:   {
+2026-09-02T23:24:08:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-09-02T23:24:08:     name: 'customer',
+2026-09-02T23:24:08:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-09-02T23:24:08:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-09-02T23:24:08:     __v: 0
+2026-09-02T23:24:08:   }
+2026-09-02T23:24:08: ]
+2026-09-02T23:24:15: Middleware:  /orders
+2026-09-02T23:24:37: Middleware:  /product
+2026-09-02T23:24:42: Middleware:  /accounts
+2026-09-02T23:24:44: Middleware:  /notifications
+2026-09-02T23:24:45: { id: '67038875b1b44a49bac5ccd0' }
+2026-09-02T23:24:49: [
+2026-09-02T23:24:49:   {
+2026-09-02T23:24:49:     _id: new ObjectId('6888525f2c2ceef016bcbec7'),
+2026-09-02T23:24:49:     name: 'customer',
+2026-09-02T23:24:49:     createdAt: 2025-07-29T04:47:27.219Z,
+2026-09-02T23:24:49:     updatedAt: 2025-07-29T04:47:27.219Z,
+2026-09-02T23:24:49:     __v: 0
+2026-09-02T23:24:49:   }
+2026-09-02T23:24:49: ]
+2026-09-02T23:25:06: Middleware:  /inventory
+2026-09-02T23:25:10: Middleware:  /category
+2026-09-02T23:25:19: Middleware:  /product
+2026-09-02T23:26:00: Middleware:  /product
+2026-09-02T23:26:03: Middleware:  /inventory
+2026-09-02T23:26:32: Middleware:  /product
+2026-09-02T23:49:30: Middleware:  /product
+2026-09-02T23:49:30: Middleware:  /accounts
+2026-09-02T23:49:30: Middleware:  /notifications
+2026-09-02T23:49:33: Middleware:  /product
+2026-09-02T23:49:45: Middleware:  /product
+2026-09-02T23:49:45: Current pathname: /product
+2026-09-02T23:49:45: { id: '67038875b1b44a49bac5ccd0' }
+2026-09-03T00:51:14: Middleware:  /product
+2026-09-03T00:51:14: Current pathname: /product
+2026-09-03T00:51:14: { id: '67038875b1b44a49bac5ccd0' }
+2026-09-03T00:51:15: Middleware:  /accounts
+2026-09-03T00:51:15: Middleware:  /notifications
+2026-09-03T00:51:21: Middleware:  /orders
+2026-09-03T00:51:25: Middleware:  /category
+2026-09-03T00:51:25: Middleware:  /inventory
+2026-09-03T01:41:54: Middleware:  /product
+2026-09-03T01:41:54: Current pathname: /product
+2026-09-03T01:41:54: { id: '67038875b1b44a49bac5ccd0' }
+2026-09-03T01:41:54: Middleware:  /accounts
+2026-09-03T01:41:54: Middleware:  /notifications
+2026-09-03T01:41:57: Middleware:  /category
+2026-09-03T01:41:57: Middleware:  /inventory
+2026-09-03T01:41:58: Middleware:  /category
+2026-09-03T01:42:00: []
+2026-09-03T01:42:07: Current pathname: 
+2026-09-03T01:42:07: { id: '67038875b1b44a49bac5ccd0' }
+2026-09-03T01:42:07: []
+2026-09-03T01:43:58: Middleware:  /product
+2026-09-03T01:43:58: Middleware:  /accounts
+2026-09-03T01:43:58: Middleware:  /notifications
+2026-09-03T01:44:02: Middleware:  /product
+2026-09-03T01:44:02: Middleware:  /accounts
+2026-09-03T01:44:02: Middleware:  /notifications
+2026-09-03T01:44:37: Middleware:  /category
+2026-09-03T08:39:22: Middleware:  /category
+2026-09-03T08:39:41: Middleware:  /product
+2026-09-03T08:39:41: Current pathname: /product
+2026-09-03T08:39:41: { id: '67038875b1b44a49bac5ccd0' }
+2026-09-03T08:39:41: Middleware:  /accounts
+2026-09-03T08:39:41: Middleware:  /notifications
+2026-09-03T08:39:46: Middleware:  /inventory
+2026-09-03T08:39:46: Middleware:  /category
+2026-09-03T08:39:48: Middleware:  /category
+2026-09-03T08:39:50: []
+2026-09-03T08:50:17: Middleware:  /product
+2026-09-03T08:52:50: Middleware:  /category
+2026-09-03T08:56:27: Middleware:  /inventory
+2026-09-03T08:56:27: Middleware:  /product
+2026-09-03T08:56:28: Middleware:  /category
+2026-09-03T08:59:44: Middleware:  /product
+2026-09-03T09:01:50: Middleware:  /product
+2026-09-03T09:01:50: Current pathname: /product
+2026-09-03T09:01:51: { id: '67038875b1b44a49bac5ccd0' }
+2026-09-03T09:01:51: Middleware:  /accounts
+2026-09-03T09:01:51: Middleware:  /notifications
+2026-09-03T13:31:03:   ▲ Next.js 14.2.14
+2026-09-03T13:31:03:   - Local:        http://127.0.0.1:3009
+2026-09-03T13:31:03:   - Network:      http://127.0.0.1:3009
+2026-09-03T13:31:03: 
+2026-09-03T13:31:03:  ✓ Starting...
+2026-09-03T13:31:03:  ✓ Ready in 301ms
+2026-09-04T14:56:46:   ▲ Next.js 14.2.14
+2026-09-04T14:56:46:   - Local:        http://127.0.0.1:3009
+2026-09-04T14:56:46:   - Network:      http://127.0.0.1:3009
+2026-09-04T14:56:46: 
+2026-09-04T14:56:46:  ✓ Starting...
+2026-09-04T14:56:46:  ✓ Ready in 226ms
+2026-09-06T04:15:54:   ▲ Next.js 14.2.14
+2026-09-06T04:15:54:   - Local:        http://127.0.0.1:3009
+2026-09-06T04:15:54:   - Network:      http://127.0.0.1:3009
+2026-09-06T04:15:54: 
+2026-09-06T04:15:54:  ✓ Starting...
+2026-09-06T04:15:54:  ✓ Ready in 317ms
+2026-09-06T14:38:11:   ▲ Next.js 14.2.14
+2026-09-06T14:38:11:   - Local:        http://127.0.0.1:3009
+2026-09-06T14:38:11:   - Network:      http://127.0.0.1:3009
+2026-09-06T14:38:11: 
+2026-09-06T14:38:11:  ✓ Starting...
+2026-09-06T14:38:11:  ✓ Ready in 302ms
+2026-09-07T14:57:22:   ▲ Next.js 14.2.14
+2026-09-07T14:57:22:   - Local:        http://127.0.0.1:3009
+2026-09-07T14:57:22:   - Network:      http://127.0.0.1:3009
+2026-09-07T14:57:22: 
+2026-09-07T14:57:22:  ✓ Starting...
+2026-09-07T14:57:22:  ✓ Ready in 324ms

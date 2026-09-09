@@ -147,10 +147,11 @@ const Sidebar = ({ id }: { id: string }) => {
 
   const filterLinks = (links: SidebarItem[]) => {
     return links.reduce<SidebarItem[]>((acc, item) => {
-      // Check if the link is restricted
-      const isRestricted = user?.restriction?.includes(
-        (item as SidebarLink).route
-      );
+      // Check if the link is restricted (Home is always visible and links to /product)
+      const isHome = item.label === "Home";
+      const isRestricted =
+        !isHome &&
+        user?.restriction?.includes((item as SidebarLink).route);
 
       // Check if the item label is "Manage Accounts"
       const isManageAccounts = item.label === "Manage Accounts";
@@ -201,7 +202,7 @@ const Sidebar = ({ id }: { id: string }) => {
       <nav className="flex flex-col gap-4 flex-grow">
         {companyLogo && (
           <Link
-            href="/"
+            href="/product"
             className="mb-12 cursor-pointer flex items-center gap-2 justify-center xl:justify-start"
           >
             <Image

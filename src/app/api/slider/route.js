@@ -54,15 +54,20 @@ export async function DELETE(req) {
 }
 export async function GET(req) {
   try {
-    const currentUser = await getCurrentUser();
     await connectMongoDB();
+    const currentUser = await getCurrentUser();
 
-    const slider = await Slider.findOne({
-      client: currentUser.client,
-    });
-    console.log(slider);
+    if (!currentUser) {
+      return NextResponse.json(
+        { message: "Unauthorized", error: "User session not found" },
+        { status: 401 }
+      );
+    }
 
-    return NextResponse.json(slider ? slider.page : []);
+    const client = currentUser.client || "Alalba";
+    const slider = await Slider.findOne({ client });
+
+    return NextResponse.json(slider?.page || []);
   } catch (err) {
     return NextResponse.json(
       {
@@ -220,7 +225,15 @@ export async function POST(req) {
     await connectMongoDB();
     const currentUser = await getCurrentUser();
 
+    if (!currentUser) {
+      return NextResponse.json(
+        { message: "Unauthorized", error: "User session not found" },
+        { status: 401 }
+      );
+    }
+
     const data = await req.json();
+    const client = currentUser.client || "Alalba";
 
     if (!validateUrl(data.buttonUrl)) {
       return NextResponse.json(
@@ -229,11 +242,13 @@ export async function POST(req) {
       );
     }
 
-    const existingSlider = await Slider.findOne({
-      client: currentUser.client,
-    });
+    const existingSlider = await Slider.findOne({ client });
 
     if (existingSlider) {
+      if (!Array.isArray(existingSlider.page)) {
+        existingSlider.page = [];
+      }
+
       existingSlider.page.push(data);
 
       const updatedSlider = await existingSlider.save();
@@ -245,21 +260,20 @@ export async function POST(req) {
         },
         { status: 200 }
       );
-    } else {
-      // Create a new slider if no existing slider is found
-      const newSlider = await Slider.create({
-        client: currentUser.client,
-        page: [data],
-      });
-
-      return NextResponse.json(
-        {
-          message: "Slider created with first page",
-          slider: newSlider,
-        },
-        { status: 201 }
-      );
     }
+
+    const newSlider = await Slider.create({
+      client,
+      page: [data],
+    });
+
+    return NextResponse.json(
+      {
+        message: "Slider created with first page",
+        slider: newSlider,
+      },
+      { status: 201 }
+    );
   } catch (err) {
     console.error("Error adding page to slider:", err);
     return NextResponse.json(

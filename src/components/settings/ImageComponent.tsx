@@ -89,13 +89,13 @@ const ImageComponent = ({
     <>
       <div className="p-2 flex justify-center">
         {image ? (
-          <div className="w-[305px] h-[305px] relative border-gray-400 py-2 rounded-sm border border-dashed">
+          <div className="w-[305px] h-[305px] relative border-gray-400 rounded-sm border border-dashed overflow-hidden bg-gray-50">
             <Image
               src={image.Url}
               alt="page image"
-              width="300"
-              height="300"
-              className="rounded-lg object-cover w-[300px] h-[300px] mt-[-6px] ml-[1px]"
+              fill
+              sizes="305px"
+              className="object-contain p-2"
             />
             <button
               onClick={handleDeleteImage}

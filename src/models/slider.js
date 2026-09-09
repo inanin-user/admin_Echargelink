@@ -20,8 +20,7 @@ const sliderSchema = new Schema(
       required: true,
     },
   },
-  { timestamps: true },
-  { collection: "sliders" }
+  { timestamps: true, collection: "sliders" }
 );
 
 const Slider = models.Slider || mongoose.model("Slider", sliderSchema);

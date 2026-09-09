@@ -3,7 +3,7 @@ import React from "react";
 
 const page = () => {
   return (
-    <div className="bg-gray-200">
+    <div className="min-h-screen bg-gray-200">
       <LoginComponent />
     </div>
   );

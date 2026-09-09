@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { BsEye, BsEyeSlash } from "react-icons/bs";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { SkeletonTable } from "./SkeletonTable";
 import AddProductButton from "./AddProductButton";
 import { ProductVariantsItem } from "../../../types/addProductComponent";
@@ -73,23 +74,28 @@ const ProductList = ({
     currentVisibility: boolean
   ) => {
     try {
-      const response = await fetch(`/api/products/${productId}/visibility`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ showInStore: !currentVisibility }),
-      });
+    const showInStore = !currentVisibility;
 
-      if (response.ok) {
-        // const updatedProduct = await response.json();
-        setData((prevData) =>
-          prevData.map((product) =>
-            product._id === productId
-              ? { ...product, showInStore: !currentVisibility }
-              : product
-          )
-        );
+    const response = await fetch(`/api/products/${productId}/visibility`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ showInStore }),
+    });
+
+    if (response.ok) {
+      setData((prevData) =>
+        prevData.map((product) =>
+          product._id === productId
+            ? {
+                ...product,
+                showInStore,
+                storeDisplayOrder: showInStore ? product.storeDisplayOrder : null,
+              }
+            : product
+        )
+      );
         toast({
           title: `Product visibility ${
             !currentVisibility ? "enabled" : "disabled"
@@ -415,7 +421,12 @@ const ProductList = ({
             {data.length !== 0 && data.length}
           </span>{" "}
         </h1>
-        <AddProductButton />
+        <div className="flex gap-3">
+          <Button variant="outline" asChild>
+            <Link href="/product/homepage-featured">Homepage Featured</Link>
+          </Button>
+          <AddProductButton />
+        </div>
       </div>
       {hiddenProductsCount > 0 && (
         <div className="flex gap-1 text-gray-600">

@@ -35,7 +35,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
   const settings = await Settings.findOne({});
 
   if (account?.restriction && account.restriction.includes(pathname)) {
-    redirect("/");
+    redirect("/product");
   }
 
   console.log("Current pathname:", pathname);

@@ -11,6 +11,10 @@ export async function PATCH(request, { params }) {
     await connectMongoDB();
     const currentUser = await getCurrentUser();
 
+    if (updateData.showInStore === false) {
+      updateData.storeDisplayOrder = null;
+    }
+
     const updatedProduct = await Product.findByIdAndUpdate(id, updateData, {
       new: true,
     });

@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { MdModeEdit } from "react-icons/md";
 import { Slider } from "../../../../types/slider";
+import { ensureHttpsUrl, getUploadApiUrl } from "@/lib/uploadUrl";
 
 const EditPageDialog = ({
   fetchSlider,
@@ -54,7 +55,7 @@ const EditPageDialog = ({
     Url: string;
     fileName: string;
   } | null>({
-    Url: `${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/uploads/sliders/${page.image}`,
+    Url: getUploadApiUrl(`/api/uploads/sliders/${page.image}`),
     fileName: page.image,
   });
 
@@ -68,13 +69,16 @@ const EditPageDialog = ({
       const formData = new FormData();
       formData.append("file", file);
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/slider/image`, {
+        const response = await fetch("/api/slider/image", {
           method: "POST",
           body: formData,
         });
         if (response.ok) {
           const data = await response.json();
-          setPageImage({ Url: data.imageUrl, fileName: data.fileName });
+          setPageImage({
+            Url: ensureHttpsUrl(data.imageUrl),
+            fileName: data.fileName,
+          });
         } else {
           console.error("Error uploading image");
         }
@@ -104,7 +108,7 @@ const EditPageDialog = ({
       });
       if (response.ok) {
         if (pageImage) {
-          await fetch(`${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/slider/image`, {
+          await fetch("/api/slider/image", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -177,6 +181,7 @@ const EditPageDialog = ({
                     width="300"
                     height="300"
                     className="rounded-lg object-cover w-[300px] h-[300px] mt-[-6px] ml-[1px]"
+                    unoptimized
                   />
                   <button
                     className="absolute top-2 right-2 bg-white text-black p-2 rounded-full"

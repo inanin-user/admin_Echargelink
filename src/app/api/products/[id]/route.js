@@ -5,6 +5,10 @@ import InventoryInOut from "../../../../models/inventoryInOut";
 import { getCurrentUser } from "@/lib/getCurrentUser";
 import Log from "../../../../models/Log";
 import { decryptSerialKey, encryptSerialKey } from "@/lib/serialKeyEncryption";
+import {
+  assignStoreDisplayOrder,
+  normalizeStoreDisplayOrder,
+} from "@/lib/storeDisplayOrder";
 
 export async function GET(request, { params }) {
   try {
@@ -158,6 +162,25 @@ export async function PATCH(request, { params }) {
         ...keyObj,
         key: encryptSerialKey(keyObj.key),
       }));
+    }
+
+    if (updateData.showInStore === false) {
+      updateData.storeDisplayOrder = null;
+    }
+
+    if ("storeDisplayOrder" in updateData) {
+      updateData.storeDisplayOrder = normalizeStoreDisplayOrder(
+        updateData.storeDisplayOrder
+      );
+
+      if (updateData.storeDisplayOrder) {
+        updateData.showInStore = true;
+        await assignStoreDisplayOrder(
+          currentProduct.client || "Alalba",
+          id,
+          updateData.storeDisplayOrder
+        );
+      }
     }
 
     const updatedProduct = await Product.findByIdAndUpdate(id, updateData, {

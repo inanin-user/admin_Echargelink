@@ -5,6 +5,8 @@ const nextConfig = {
     ignoreDuringBuilds: true,
   },
   images: {
+    // fix image fetch
+    unoptimized: true,
     domains: ["192.168.3.40"], // Add your local IP
     remotePatterns: [
       {
@@ -34,6 +36,23 @@ const nextConfig = {
         protocol: "http",
         hostname: "echargelink.hk",
       },
+      {
+        protocol: "https",
+        hostname: "echargelink.hk",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "www.echargelink.hk",
+        pathname: "/**",
+      },
+      // for local test of image upload
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "3004",
+        pathname: "/api/uploads/**",
+      },
     ],
   },
   output: "standalone",
@@ -41,15 +60,6 @@ const nextConfig = {
     return [
       {
         source: "/temp_uploads/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=0, must-revalidate",
-          },
-        ],
-      },
-      {
-        source: "/uploads/:path*",
         headers: [
           {
             key: "Cache-Control",

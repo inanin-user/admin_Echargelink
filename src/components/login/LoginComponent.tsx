@@ -46,7 +46,15 @@ export default function LoginComponent() {
 
   return (
     <div className="flex flex-col lg:flex-row h-screen">
-      <div className="flex-1 flex justify-center items-center px-6 py-12 lg:px-8 bg-gray-100 overflow-y-auto">
+      <div className="flex-1 flex flex-col justify-center items-center px-6 py-12 lg:px-8 bg-gray-200 overflow-y-auto">
+        <Image
+          src="/e-logo.png"
+          alt="eChargeLink logo"
+          width={200}
+          height={200}
+          className="mb-8 h-auto w-[min(200px,70vw)] object-contain"
+          priority
+        />
         <div className="w-full max-w-md bg-white p-8 rounded-lg shadow-md">
           <div className="text-center mb-8">
             <h1 className="font-medium text-3xl">Hi there, ....</h1>

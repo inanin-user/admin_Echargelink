@@ -15,13 +15,13 @@ import { Slider } from "../../../../types/slider";
 import { TfiLayoutSliderAlt } from "react-icons/tfi";
 import DeletePageDialog from "./DeletePageDialog";
 import EditPageDialog from "./EditPageDialog";
+import { getUploadApiUrl } from "@/lib/uploadUrl";
 
 const SliderComponent = () => {
   const [slider, setSlider] = useState<Slider[]>([]);
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(true);
 
-  console.log(slider);
   useEffect(() => {
     fetchSlider();
   }, []);
@@ -67,8 +67,11 @@ const SliderComponent = () => {
               </div>
             ) : slider.length > 0 ? (
               slider.map((page) => (
-                <CarouselItem key={page._id} className="w-full">
-                  <div className="flex mb-5 justify-end">
+                <CarouselItem
+                  key={page._id}
+                  className="w-full flex flex-col h-[calc(100vh-200px)]"
+                >
+                  <div className="flex mb-5 justify-end shrink-0">
                     <div className="flex gap-3">
                       <EditPageDialog fetchSlider={fetchSlider} page={page} />
                       <DeletePageDialog
@@ -78,14 +81,14 @@ const SliderComponent = () => {
                     </div>
                   </div>
                   <div
-                    className={`bg-gradient-to-r ${page.color} w-full h-full flex flex-col gap-16 xl:flex-row select-none`}
+                    className={`bg-gradient-to-r ${page.color} w-full flex-1 min-h-0 flex flex-col xl:flex-row select-none overflow-hidden rounded-lg`}
                   >
                     {/* Text container */}
-                    <div className="h-1/2 xl:w-1/2 xl:h-full flex flex-col items-center justify-center gap-8 2xl:gap-12 text-center">
+                    <div className="flex flex-col items-center justify-center gap-4 2xl:gap-8 text-center px-4 py-8 xl:w-1/2 xl:shrink-0">
                       <h2 className="text-xl lg:text-3xl 2xl:text-5xl">
                         {page.description}
                       </h2>
-                      <h1 className="text-5xl lg:text-6xl 2xl:text-8xl font-semibold">
+                      <h1 className="text-4xl lg:text-5xl 2xl:text-7xl font-semibold">
                         {page.title}
                       </h1>
                       <div className="rounded-md bg-black text-white py-3 px-4">
@@ -93,15 +96,20 @@ const SliderComponent = () => {
                       </div>
                     </div>
                     {/* Image container */}
-                    <div className="relative h-1/2 xl:h-full xl:w-1/2">
-                      <Image
-                        src={`${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/uploads/sliders/${page.image}`}
-                        alt=""
-                        fill
-                        sizes="100%"
-                        className="object-cover"
-                      />
-                    </div>
+                    {page.image && (
+                      <div className="relative flex flex-1 min-h-[280px] items-center justify-center xl:min-h-0 xl:w-1/2">
+                        <Image
+                          src={getUploadApiUrl(
+                            `/api/uploads/sliders/${page.image}`
+                          )}
+                          alt={page.title}
+                          fill
+                          sizes="(max-width: 1280px) 100vw, 50vw"
+                          className="object-contain object-center p-4 xl:p-8"
+                          unoptimized
+                        />
+                      </div>
+                    )}
                   </div>
                 </CarouselItem>
               ))

@@ -1,0 +1,9 @@
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Lets Encrypt / AutoSSL
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+
+# Proxy all routes to Next.js standalone (PM2)
+RewriteRule ^(.*)$ http://127.0.0.1:3009/$1 [P,L]
+</IfModule>

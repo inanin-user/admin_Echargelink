@@ -1,40 +1,35 @@
 import { NextResponse } from "next/server";
-import { writeFile, unlink, mkdir, rename } from "fs/promises";
-import path from "path";
-import { v4 as uuidv4 } from "uuid";
+import { ensureHttpsUrl, getUploadApiUrl } from "@/lib/uploadUrl";
 
-const tempUploadDir = path.join(process.cwd(), "public", "temp_uploads");
-const finalUploadDir = path.join(process.cwd(), "public", "uploads", "sliders");
+async function proxyToUploadServer(url, options) {
+  const response = await fetch(url, options);
+  const contentType = response.headers.get("content-type") || "";
 
-async function ensureDir(dir) {
-  try {
-    await mkdir(dir, { recursive: true });
-  } catch (error) {
-    if (error.code !== "EEXIST") throw error;
+  if (contentType.includes("application/json")) {
+    const data = await response.json();
+
+    if (data.imageUrl) {
+      data.imageUrl = ensureHttpsUrl(data.imageUrl);
+    }
+
+    return NextResponse.json(data, { status: response.status });
   }
+
+  const text = await response.text();
+  return new NextResponse(text, { status: response.status });
 }
+
 export async function POST(req) {
   try {
     const formData = await req.formData();
-    const file = formData.get("file");
+    const uploadUrl = getUploadApiUrl("/api/slider/image", { server: true });
 
-    if (!file) {
-      return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
-    }
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer)
-    const tempFileName = `slider${uuidv4()}${path.extname(file.name)}`;
-    const tempFilePath = path.join(tempUploadDir, tempFileName);
-
-    await ensureDir(tempUploadDir);
-    await writeFile(tempFilePath, buffer);
-
-    return NextResponse.json({
-      imageUrl: `/temp_uploads/${tempFileName}`,
-      fileName: tempFileName,
+    return proxyToUploadServer(uploadUrl, {
+      method: "POST",
+      body: formData,
     });
-  } catch (err) {
-    console.error("Error uploading file:", err);
+  } catch (error) {
+    console.error("Error proxying slider image upload:", error);
     return NextResponse.json(
       { error: "Error uploading file" },
       { status: 500 }
@@ -44,28 +39,16 @@ export async function POST(req) {
 
 export async function PUT(request) {
   try {
-    const { fileName } = await request.json();
-    console.log(fileName);
+    const body = await request.text();
+    const uploadUrl = getUploadApiUrl("/api/slider/image", { server: true });
 
-    if (!fileName) {
-      return NextResponse.json(
-        { error: "Missing required information" },
-        { status: 400 }
-      );
-    }
-
-    const tempFilePath = path.join(tempUploadDir, fileName);
-    const newFilePath = path.join(finalUploadDir, fileName);
-
-    await ensureDir(finalUploadDir);
-    await rename(tempFilePath, newFilePath);
-
-    return NextResponse.json({
-      message: "File finalized successfully",
-      finalImageUrl: `/uploads/sliders/${fileName}`,
+    return proxyToUploadServer(uploadUrl, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body,
     });
   } catch (error) {
-    console.error("Error finalizing file:", error);
+    console.error("Error proxying slider image finalize:", error);
     return NextResponse.json(
       { error: "Error finalizing file" },
       { status: 500 }
@@ -85,47 +68,13 @@ export async function DELETE(request) {
       );
     }
 
-    const tempFilePath = path.join(tempUploadDir, fileName);
-    const finalFilePath = path.join(finalUploadDir, fileName);
+    const uploadUrl = `${getUploadApiUrl("/api/slider/image", { server: true })}?fileName=${encodeURIComponent(fileName)}`;
 
-    let deleted = false;
-
-    // Try to delete from temp directory
-    try {
-      await unlink(tempFilePath);
-      deleted = true;
-    } catch (error) {
-      if (error.code !== "ENOENT") {
-        throw error;
-      }
-    }
-
-    // If not found in temp, try to delete from final directory
-    if (!deleted) {
-      try {
-        await Customers.updateOne(
-          { customerImage: fileName },
-          { $unset: { customerImage: 1 } }
-        );
-        await unlink(finalFilePath);
-        deleted = true;
-      } catch (error) {
-        if (error.code !== "ENOENT") {
-          throw error;
-        }
-      }
-    }
-
-    if (deleted) {
-      return NextResponse.json(
-        { message: "File deleted successfully" },
-        { status: 200 }
-      );
-    } else {
-      return NextResponse.json({ message: "File not found" }, { status: 404 });
-    }
+    return proxyToUploadServer(uploadUrl, {
+      method: "DELETE",
+    });
   } catch (error) {
-    console.error("Error deleting file:", error);
+    console.error("Error proxying slider image delete:", error);
     return NextResponse.json(
       { message: "Error deleting file" },
       { status: 500 }

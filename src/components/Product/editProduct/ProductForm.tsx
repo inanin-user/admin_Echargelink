@@ -20,6 +20,7 @@ import { Product, SerialKey, warehouseInventory } from "../../../../types/produc
 import { createVariants } from "../createVariant";
 import SectionComponent from "@/components/SectionComponent";
 import SerialKeysManagement from "../addProduct/SerialKeysManagement";
+import StoreDisplayOrderField from "../StoreDisplayOrderField";
 
 interface ProductFormProps {
   initialData: Product | null;
@@ -64,6 +65,9 @@ const ProductForm: React.FC<ProductFormProps> = ({
   );
   const [showInOnlineStore, setShowInOnlineStore] = useState(
     initialData?.showInStore ?? true
+  );
+  const [storeDisplayOrder, setStoreDisplayOrder] = useState<number | null>(
+    initialData?.storeDisplayOrder ?? null
   );
   const [description, setDescription] = useState(
     initialData?.description || ""
@@ -145,6 +149,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
       const productData = {
         _id: initialData?._id || "",
         showInStore: showInOnlineStore,
+        storeDisplayOrder: showInOnlineStore ? storeDisplayOrder : null,
         title,
         chineseTitle,
         chineseDescription,
@@ -272,6 +277,11 @@ const ProductForm: React.FC<ProductFormProps> = ({
             Show in online store
           </label>
         </div>
+        <StoreDisplayOrderField
+          value={storeDisplayOrder}
+          onChange={setStoreDisplayOrder}
+          disabled={!showInOnlineStore}
+        />
         <div className="flex gap-3 mt-4">
           <Checkbox
             className="rounded-[4px] mt-[4px]"
