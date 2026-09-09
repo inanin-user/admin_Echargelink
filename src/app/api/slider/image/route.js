@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import { ensureHttpsUrl, getUploadApiUrl } from "@/lib/uploadUrl";
 
 async function proxyToUploadServer(url, options) {
+  console.log("=== proxyToUploadServer START ===", url);
   const response = await fetch(url, options);
   const contentType = response.headers.get("content-type") || "";
 
   if (contentType.includes("application/json")) {
     const data = await response.json();
-
     if (data.imageUrl) {
       data.imageUrl = ensureHttpsUrl(data.imageUrl);
     }

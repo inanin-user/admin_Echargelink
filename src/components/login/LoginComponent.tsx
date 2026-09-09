@@ -48,7 +48,7 @@ export default function LoginComponent() {
     <div className="flex flex-col lg:flex-row h-screen">
       <div className="flex-1 flex flex-col justify-center items-center px-6 py-12 lg:px-8 bg-gray-200 overflow-y-auto">
         <Image
-          src="/e-logo.png"
+          src="/images/e-logo.png"
           alt="eChargeLink logo"
           width={200}
           height={200}
