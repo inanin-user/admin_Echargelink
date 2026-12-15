@@ -37,6 +37,14 @@ interface DataTableProps<TData, TValue> {
   data: TData[];
   onDelete: (ids: string[]) => void;
   useWarehouseInventory: boolean;
+  enableSorting?: boolean;
+  draggedId?: string | null;
+  onRowDragOver?: (event: React.DragEvent<HTMLTableRowElement>) => void;
+  onRowDrop?: (
+    event: React.DragEvent<HTMLTableRowElement>,
+    product: TData
+  ) => void;
+  onReorder?: (reorderedData: TData[]) => void;
 }
 
 export function DataTable<TData extends Product, TValue>({
@@ -44,6 +52,10 @@ export function DataTable<TData extends Product, TValue>({
   data,
   onDelete,
   useWarehouseInventory,
+  enableSorting = true,
+  draggedId,
+  onRowDragOver,
+  onRowDrop,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [rowSelection, setRowSelection] = useState({});
@@ -55,7 +67,7 @@ export function DataTable<TData extends Product, TValue>({
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     onSortingChange: setSorting,
-    getSortedRowModel: getSortedRowModel(),
+    ...(enableSorting ? { getSortedRowModel: getSortedRowModel() } : {}),
     onRowSelectionChange: setRowSelection,
     onColumnFiltersChange: setColumnFilters,
     getFilteredRowModel: getFilteredRowModel(),
@@ -512,6 +524,11 @@ export function DataTable<TData extends Product, TValue>({
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
+                  onDragOver={onRowDragOver}
+                  onDrop={(event) => onRowDrop?.(event, row.original)}
+                  className={
+                    draggedId === row.original._id ? "opacity-40" : undefined
+                  }
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>

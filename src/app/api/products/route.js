@@ -87,6 +87,19 @@ export async function POST(req) {
       client,
     });
 
+    await Product.collection.updateMany(
+      {
+        client,
+        _id: { $ne: newProduct._id },
+        sortOrder: { $exists: true },
+      },
+      { $inc: { sortOrder: 1 } }
+    );
+    await Product.collection.updateOne(
+      { _id: newProduct._id },
+      { $set: { sortOrder: 1 } }
+    );
+
     // Create inventory in/out record if there's initial inventory
     if (productData.inventory > 0) {
       const inventoryChange = new InventoryInOut({

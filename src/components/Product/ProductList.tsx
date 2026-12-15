@@ -20,13 +20,40 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { BsEye, BsEyeSlash } from "react-icons/bs";
+import { GripVertical } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { SkeletonTable } from "./SkeletonTable";
 import AddProductButton from "./AddProductButton";
 import { ProductVariantsItem } from "../../../types/addProductComponent";
 import BoxComponent from "../BoxComponent";
+
+type PendingOrder = {
+  product: Product;
+  oldPosition: number;
+  newPosition: number;
+  reorderedData: Product[];
+};
+
+const sortProductsBySortOrder = (products: Product[]) => {
+  return [...products].sort((a, b) => {
+    const aOrder = a.sortOrder ?? Number.MAX_SAFE_INTEGER;
+    const bOrder = b.sortOrder ?? Number.MAX_SAFE_INTEGER;
+    if (aOrder !== bOrder) {
+      return aOrder - bOrder;
+    }
+    return 0;
+  });
+};
 
 const ProductList = ({
   useWarehouseInventory,
@@ -36,6 +63,9 @@ const ProductList = ({
   const [data, setData] = useState<Product[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isAlertOpen, setIsAlertOpen] = useState(false);
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [pendingOrder, setPendingOrder] = useState<PendingOrder | null>(null);
+  const [isReordering, setIsReordering] = useState(false);
 
   const hiddenProductsCount = data.filter(
     (product) => !product.showInStore
@@ -53,7 +83,7 @@ const ProductList = ({
           throw new Error("Failed to fetch products");
         }
         const result = await response.json();
-        setData(result.products);
+        setData(sortProductsBySortOrder(result.products));
       } catch (error) {
         console.error("Error fetching products:", error);
         toast({
@@ -124,7 +154,113 @@ const ProductList = ({
       .includes(filterValue.toLowerCase());
   };
 
+  const handleDragStart = (
+    event: React.DragEvent<HTMLButtonElement>,
+    product: Product
+  ) => {
+    setDraggedId(product._id);
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", String(product._id));
+  };
+
+  const handleDragOver = (event: React.DragEvent<HTMLTableRowElement>) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+  };
+
+  const handleDrop = (
+    event: React.DragEvent<HTMLTableRowElement>,
+    targetProduct: Product
+  ) => {
+    event.preventDefault();
+
+    const sourceId =
+      event.dataTransfer.getData("text/plain") || draggedId || "";
+
+    if (!sourceId || sourceId === targetProduct._id) return;
+
+    const oldIndex = data.findIndex((item) => item._id === sourceId);
+    const newIndex = data.findIndex((item) => item._id === targetProduct._id);
+
+    if (oldIndex === -1 || newIndex === -1) return;
+
+    const reordered = [...data];
+    const [movedItem] = reordered.splice(oldIndex, 1);
+    reordered.splice(newIndex, 0, movedItem);
+
+    setPendingOrder({
+      product: movedItem,
+      oldPosition: oldIndex + 1,
+      newPosition: newIndex + 1,
+      reorderedData: reordered,
+    });
+
+    setDraggedId(null);
+  };
+
+  const handleReorder = (reorderedData: Product[]) => {
+    setData(
+      reorderedData.map((product, index) => ({
+        ...product,
+        sortOrder: index + 1,
+      }))
+    );
+  };
+
+  const handleConfirmOrder = async () => {
+    if (!pendingOrder) return;
+
+    setIsReordering(true);
+    try {
+      const orderedIds = pendingOrder.reorderedData.map((product) => product._id);
+      const response = await fetch("/api/products/reorder", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ orderedIds }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to update product order");
+      }
+
+      handleReorder(pendingOrder.reorderedData);
+      toast({
+        title: "Product order updated",
+      });
+      setPendingOrder(null);
+    } catch (error) {
+      console.error("Error updating product order:", error);
+      toast({
+        title: "Error updating product order",
+        description: "Failed to save the new order. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsReordering(false);
+    }
+  };
+
   const columns: ColumnDef<Product>[] = [
+    {
+      id: "reorder",
+      header: "",
+      cell: ({ row }) => (
+        <button
+          type="button"
+          draggable
+          onDragStart={(event) => handleDragStart(event, row.original)}
+          onDragEnd={() => setDraggedId(null)}
+          className="cursor-grab active:cursor-grabbing p-2 text-gray-500"
+          title="Drag to reorder"
+        >
+          <GripVertical size={18} />
+        </button>
+      ),
+      enableSorting: false,
+      enableHiding: false,
+    },
     {
       id: "select",
       header: ({ table }) => (
@@ -446,6 +582,11 @@ const ProductList = ({
           <DataTable
             columns={columns}
             data={data}
+            enableSorting
+            onReorder={handleReorder}
+            draggedId={draggedId}
+            onRowDragOver={handleDragOver}
+            onRowDrop={handleDrop}
             onDelete={(ids) => {
               setSelectedIds(ids);
               setIsAlertOpen(true);
@@ -454,6 +595,37 @@ const ProductList = ({
           />
         </BoxComponent>
       )}
+      <Dialog
+        open={!!pendingOrder}
+        onOpenChange={(open) => {
+          if (!open && !isReordering) {
+            setPendingOrder(null);
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirm Product Order</DialogTitle>
+            <DialogDescription>
+              Move {pendingOrder?.product.title} from position{" "}
+              {pendingOrder?.oldPosition} to position{" "}
+              {pendingOrder?.newPosition}?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setPendingOrder(null)}
+              disabled={isReordering}
+            >
+              Cancel
+            </Button>
+            <Button onClick={handleConfirmOrder} disabled={isReordering}>
+              {isReordering ? "Saving..." : "Confirm"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };
