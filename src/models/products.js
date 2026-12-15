@@ -37,6 +37,11 @@ const productSchema = new Schema(
       min: 1,
       max: 5,
     },
+    sortOrder: {
+      type: Number,
+      default: null,
+      min: 1,
+    },
     images: {
       type: [String],
       default: [],
