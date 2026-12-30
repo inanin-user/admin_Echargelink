@@ -1,18 +1,111 @@
 import { getCurrentUser } from "@/lib/getCurrentUser";
-import { connectMongoDB } from "../../../lib/mongodb";
-import Invoice from "../../../models/invoice";
+import db from "@/lib/db";
 import { NextResponse } from "next/server";
+/** @typedef {import("@/mysql_types/invoice").InvoiceRow} InvoiceRow */
+/** @typedef {import("@/mysql_types/invoice").InvoicePayload} InvoicePayload */
+
+function parseJsonField(val, fallback) {
+  if (val == null) return fallback;
+  if (typeof val === "string") {
+    try {
+      return JSON.parse(val);
+    } catch {
+      return fallback;
+    }
+  }
+  return val;
+}
+
+function normalizeCustomerInfo(raw) {
+  const parsed = parseJsonField(raw, null);
+  if (!parsed || typeof parsed !== "object") return null;
+
+  const rawName = parsed.name;
+  const name =
+    rawName && typeof rawName === "object"
+      ? {
+          english: String(rawName.english ?? ""),
+          chinese: String(rawName.chinese ?? ""),
+        }
+      : { english: String(rawName ?? ""), chinese: "" };
+
+  const rawAddress = parsed.address;
+  const address =
+    rawAddress && typeof rawAddress === "object"
+      ? {
+          english: String(rawAddress.english ?? ""),
+          chinese: String(rawAddress.chinese ?? ""),
+        }
+      : { english: String(rawAddress ?? ""), chinese: "" };
+
+  return {
+    ...parsed,
+    email: String(parsed.email ?? ""),
+    name,
+    phoneNumber: String(parsed.phoneNumber ?? ""),
+    address,
+    client: String(parsed.client ?? ""),
+    additionalContact: Array.isArray(parsed.additionalContact)
+      ? parsed.additionalContact
+      : [],
+    customerImage: parsed.customerImage ? String(parsed.customerImage) : "",
+  };
+}
+
+export function mapInvoiceRow(row) {
+  return {
+    id: String(row.id ?? row._id ?? ""),
+    quotationNumber: row.quotation_number ?? row.quotationNumber ?? "",
+    invoiceNumber: String(row.invoice_number ?? row.invoiceNumber ?? ""),
+    client: String(row.client ?? ""),
+    title: String(row.title ?? ""),
+    customerInfo: normalizeCustomerInfo(row.customer_info ?? row.customerInfo),
+    products: parseJsonField(row.products, []),
+    subtotal: Number(row.subtotal ?? 0),
+    total: Number(row.total ?? 0),
+    paymentType: String(row.payment_type ?? row.paymentType ?? ""),
+    status: String(row.status ?? "draft"),
+    discount: parseJsonField(row.discount, null),
+    appendix: row.appendix ?? "",
+    dueDate: row.due_date ?? row.dueDate ?? null,
+    depositDetails: parseJsonField(row.deposit_details ?? row.depositDetails, null),
+    installmentDetails: parseJsonField(
+      row.installment_details ?? row.installmentDetails,
+      null
+    ),
+    createdAt: row.created_at ?? row.createdAt ?? null,
+  };
+}
+
 
 export async function GET() {
   try {
-    await connectMongoDB();
     const currentUser = await getCurrentUser();
+    if (!currentUser) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
 
-    const invoices = await Invoice.find({ client: currentUser.client }).sort({
-      createdAt: -1,
-    });
-    return NextResponse.json(invoices);
+    if (!currentUser.client) {
+      return NextResponse.json(
+        { error: "User has no client assigned" },
+        { status: 400 }
+      );
+    }
+
+    const [rawRows] = await db.query(
+      `SELECT *
+       FROM invoices
+       WHERE client = ?
+       ORDER BY created_at DESC`,
+      [currentUser.client]
+    );
+
+    const rows = /** @type {Record<string, any>[]} */ (rawRows);
+    const invoices = rows.map(mapInvoiceRow);
+
+    return NextResponse.json(invoices, { status: 200 });
   } catch (err) {
+    console.error("Failed to fetch invoices:", err);
     return NextResponse.json(
       { error: "Failed to fetch invoices" },
       { status: 500 }
@@ -22,7 +115,6 @@ export async function GET() {
 
 export async function POST(req) {
   try {
-    await connectMongoDB();
     const body = await req.json();
 
     // Validate required fields
@@ -48,7 +140,6 @@ export async function POST(req) {
           );
         }
         break;
-
       case "deposit":
         if (
           !body.depositDetails ||
@@ -61,7 +152,6 @@ export async function POST(req) {
           );
         }
         break;
-
       case "installment":
         if (!body.installmentDetails || !body.installmentDetails.installments) {
           return NextResponse.json(
@@ -72,45 +162,47 @@ export async function POST(req) {
         break;
     }
 
-    // Create invoice
     const currentUser = await getCurrentUser();
 
-    // Fetch existing orders to determine the order number
-    const highestInvoice = await Invoice.aggregate([
-      { $match: { client: currentUser.client } },
-      {
-        $group: { _id: null, maxInvoiceNumber: { $max: "$invoiceNumber" } },
-      },
-    ]);
+    const result = await db.query(
+      `SELECT MAX(invoice_number) AS maxNumber FROM invoices WHERE client = ?`,
+      [currentUser.client]
+    );
+    const highestNumber = result[0]?.maxNumber ? parseInt(result[0].maxNumber, 10) : 10000;
+    const invoiceNumber = highestNumber + 1;
 
-    const invoiceNumber =
-      (highestInvoice.length > 0
-        ? parseInt(highestInvoice[0].maxInvoiceNumber)
-        : 10000) + 1;
-
-    // If it's an installment payment, modify the installment numbers
-    if (
-      body.paymentType === "installment" &&
-      body.installmentDetails?.installments
-    ) {
-      const formattedInstallments = body.installmentDetails.installments.map(
-        (installment, index) => ({
-          ...installment,
-          // Format: INV-10001-A, INV-10001-B, etc.
-          installmentNumber: `INV-${invoiceNumber}-${String.fromCharCode(65 + index)}`,
-        })
-      );
-
-      body.installmentDetails.installments = formattedInstallments;
+    if (body.paymentType === "installment" && body.installmentDetails?.installments) {
+      const formatted = body.installmentDetails.installments.map((inst, idx) => ({
+        ...inst,
+        installmentNumber: `INV-${invoiceNumber}-${String.fromCharCode(65 + idx)}`
+      }));
+      body.installmentDetails.installments = formatted;
     }
 
-    const invoice = await Invoice.create({
-      ...body,
-      client: currentUser.client,
-      invoiceNumber,
-    });
-
-    return NextResponse.json(invoice, { status: 201 });
+    const insertResult = await db.execute(
+      `INSERT INTO invoices (quotation_number, invoice_number, client, title, customer_info, products, subtotal, total, payment_type, status, discount, appendix, due_date, deposit_details, installment_details, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())`,
+      [
+        body.quotationNumber,
+        invoiceNumber.toString(),
+        currentUser.client,
+        body.title,
+        JSON.stringify(body.customerInfo),
+        JSON.stringify(body.products),
+        body.subtotal,
+        body.total,
+        body.paymentType,
+        body.status || "draft",
+        JSON.stringify(body.discount),
+        body.appendix || null,
+        body.dueDate || null,
+        body.depositDetails ? JSON.stringify(body.depositDetails) : null,
+        body.installmentDetails ? JSON.stringify(body.installmentDetails) : null
+      ]
+    );
+    const newId = insertResult.insertId;
+    const invoice = await db.query(`SELECT * FROM invoices WHERE id = ?`, [newId]);
+    return NextResponse.json(invoice[0], { status: 201 });
   } catch (error) {
     console.error("Error creating invoice:", error);
     return NextResponse.json(
@@ -123,19 +215,16 @@ export async function POST(req) {
 export async function DELETE(req) {
   try {
     const { ids } = await req.json();
-    await connectMongoDB();
-
-    const result = await Invoice.deleteMany({ _id: { $in: ids } });
-    if (result.deletedCount === 0) {
+    const placeholders = ids.map(() => "?").join(",");
+    const result = await db.execute(`DELETE FROM invoices WHERE id IN (${placeholders})`, ids);
+    if (result.affectedRows === 0) {
       return NextResponse.json(
         { message: "No invoice found to delete" },
         { status: 404 }
       );
     }
     return NextResponse.json(
-      {
-        message: `${result.deletedCount} invoice(s) deleted successfully`,
-      },
+      { message: `${result.affectedRows} invoice(s) deleted successfully` },
       { status: 200 }
     );
   } catch (error) {
@@ -147,27 +236,52 @@ export async function DELETE(req) {
 export async function PATCH(req) {
   try {
     const data = await req.json();
-    await connectMongoDB();
-
-    const findInvoice = await Invoice.findById(data._id);
-
-    if (!findInvoice) {
+    const fields = [];
+    const values = [];
+    if (data.title !== undefined) {
+      fields.push("title = ?");
+      values.push(data.title);
+    }
+    if (data.customerInfo !== undefined) {
+      fields.push("customer_info = ?");
+      values.push(JSON.stringify(data.customerInfo));
+    }
+    if (data.products !== undefined) {
+      fields.push("products = ?");
+      values.push(JSON.stringify(data.products));
+    }
+    if (data.subtotal !== undefined) fields.push("subtotal = ?");
+    if (data.total !== undefined) fields.push("total = ?");
+    if (data.paymentType !== undefined) {
+      fields.push("payment_type = ?");
+      values.push(data.paymentType);
+    }
+    if (data.status !== undefined) {
+      fields.push("status = ?");
+      values.push(data.status);
+    }
+    if (data.discount !== undefined) {
+      fields.push("discount = ?");
+      values.push(JSON.stringify(data.discount));
+    }
+    if (data.appendix !== undefined) fields.push("appendix = ?");
+    if (data.dueDate !== undefined) fields.push("due_date = ?");
+    if (data.depositDetails !== undefined) {
+      fields.push("deposit_details = ?");
+      values.push(JSON.stringify(data.depositDetails));
+    }
+    if (data.installmentDetails !== undefined) {
+      fields.push("installment_details = ?");
+      values.push(JSON.stringify(data.installmentDetails));
+    }
+    if (!fields.length) return NextResponse.json({ error: "No updatable fields" }, { status: 400 });
+    values.push(data._id);
+    const result = await db.execute(`UPDATE invoices SET ${fields.join(", ")}, updated_at = NOW() WHERE id = ?`, values);
+    if (result.affectedRows === 0) {
       return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
     }
-
-    const updatedInvoice = await Invoice.findByIdAndUpdate(
-      data._id,
-      { $set: data },
-      { new: true }
-    );
-    if (!updatedInvoice) {
-      return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
-    }
-
-    return NextResponse.json({
-      message: "Invoice updated successfully",
-      invoice: updatedInvoice,
-    });
+    const updated = await db.query(`SELECT * FROM invoices WHERE id = ?`, [data._id]);
+    return NextResponse.json({ message: "Invoice updated successfully", invoice: updated[0] });
   } catch (error) {
     console.error("Error updating invoice:", error);
     return NextResponse.json({ message: error.message }, { status: 500 });

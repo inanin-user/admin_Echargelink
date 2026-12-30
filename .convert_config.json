@@ -1,0 +1,11 @@
+{
+  "folders": [
+    "src/app/(root)",
+    "src/lib"
+  ],
+  "exclude": [
+    "src/app/api"
+  ],
+  "types_dir": "src/mysql_types",
+  "types_alias": "@/mysql_types"
+}

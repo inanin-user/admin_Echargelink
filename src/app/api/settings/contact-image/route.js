@@ -1,66 +1,18 @@
 import { NextResponse } from "next/server";
-import { writeFile, mkdir } from "fs/promises";
 import path from "path";
-import { connectMongoDB } from "../../../../lib/mongodb";
-import Settings from "../../../../models/settings";
+import { writeFile, mkdir } from "fs/promises";
+import db from "@/lib/db";
 
-// export async function POST(req) {
-//   try {
-//     const formData = await req.formData();
-//     const file = formData.get("file");
+/** @typedef {import("@/mysql_types/settings").Row} SettingsRow */
 
-//     if (!file) {
-//       return NextResponse.json(
-//         { error: "No file uploaded" },
-//         { status: 400 }
-//       );
-//     }
-
-//     const bytes = await file.arrayBuffer();
-//     const buffer = Buffer.from(bytes);
-
-//     // Create uploads directory if it doesn't exist
-//     const uploadDir = path.join(process.cwd(), "public", "uploads", "contact");
-//     await mkdir(uploadDir, { recursive: true });
-
-//     const fileName = `${Date.now()}-${file.name}`;
-//     const filePath = path.join(uploadDir, fileName);
-
-//     await writeFile(filePath, buffer);
-
-//     // Update settings in database
-//     await connectMongoDB();
-//     await Settings.findOneAndUpdate(
-//       {},
-//       { $set: { contactUsImage: fileName } },
-//       { upsert: true }
-//     );
-
-//     const imageUrl = `/uploads/contact/${fileName}`;
-
-//     return NextResponse.json({
-//       message: "File uploaded successfully",
-//       fileName,
-//       imageUrl
-//     });
-//   } catch (error) {
-//     console.error("Error uploading file:", error);
-//     return NextResponse.json(
-//       { error: "Error uploading file" },
-//       { status: 500 }
-//     );
-//   }
-// }
 export async function POST(req) {
   try {
-    // Step 1: Connect to MongoDB first (validation/business logic)
-    await connectMongoDB();
-
-    // Get current settings for validation or backup
-    const currentSettings = await Settings.findOne({});
+    // Step 1: Retrieve current settings for validation or backup
+    const [currentRows] = await db.execute("SELECT * FROM settings LIMIT 1");
+    const currentSettings = currentRows[0];
     console.log(
       "Current contact settings retrieved:",
-      currentSettings?.contactUsImage
+      currentSettings?.contact_us_image
     );
 
     // Step 2: Get the uploaded file from request
@@ -92,18 +44,24 @@ export async function POST(req) {
 
     const uploadResult = await uploadResponse.json();
 
-    // Step 4: Update MongoDB with the new filename
-    await Settings.findOneAndUpdate(
-      {},
-      { $set: { contactUsImage: uploadResult.fileName } },
-      { upsert: true }
-    );
+    // Step 4: Update MySQL with the new filename
+    if (currentSettings) {
+      await db.execute(
+        "UPDATE settings SET contact_us_image = ? WHERE id = ?",
+        [uploadResult.fileName, currentSettings.id]
+      );
+    } else {
+      await db.execute(
+        "INSERT INTO settings (contact_us_image) VALUES (?)",
+        [uploadResult.fileName]
+      );
+    }
 
     return NextResponse.json({
       message: "Contact image updated successfully",
       fileName: uploadResult.fileName,
       imageUrl: uploadResult.imageUrl,
-      previousContactImage: currentSettings?.contactUsImage || null,
+      previousContactImage: currentSettings?.contact_us_image || null,
     });
   } catch (error) {
     console.error("Error in contact image update:", error);
@@ -127,12 +85,15 @@ export async function DELETE(req) {
     }
 
     // Update database to remove image reference
-    await connectMongoDB();
-    await Settings.findOneAndUpdate(
-      {},
-      { $set: { contactUsImage: null } },
-      { upsert: true }
-    );
+    const [currentRows] = await db.execute("SELECT * FROM settings LIMIT 1");
+    const currentSettings = currentRows[0];
+
+    if (currentSettings) {
+      await db.execute(
+        "UPDATE settings SET contact_us_image = NULL WHERE id = ?",
+        [currentSettings.id]
+      );
+    }
 
     return NextResponse.json({
       message: "Image reference removed successfully",

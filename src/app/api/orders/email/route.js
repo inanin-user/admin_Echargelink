@@ -3,15 +3,19 @@ import { NextResponse } from "next/server";
 import { render } from "@react-email/components";
 import { format } from "date-fns";
 import { getCurrentUser } from "../../../../lib/getCurrentUser";
-import { connectMongoDB } from "../../../../lib/mongodb";
-import Client from "../../../../models/client";
+import db from "@/lib/db";
+
+/** @typedef {import("@/mysql_types/client").ClientRow} ClientRow */
 
 export async function POST(req) {
   const order = await req.json();
   const currentUser = await getCurrentUser();
-  await connectMongoDB();
-  const client = await Client.findOne({ name: currentUser.client });
-  const useWarehouseInventory = client.useWarehouseInventory;
+  const clientRow = await db.query(
+    "SELECT * FROM clients WHERE name = ? LIMIT 1",
+    [currentUser.client]
+  );
+  const client = clientRow[0];
+  const useWarehouseInventory = client?.useWarehouseInventory;
 
   const {
     orderNumber,
@@ -50,7 +54,7 @@ export async function POST(req) {
     let subtotal = 0;
 
     const emailHtml = await render(
-      <>
+<>
         <div style={{ fontFamily: "Arial, sans-serif" }}>
           <p>Hello {name.english},</p>
           <p>This is your order:</p>
@@ -328,6 +332,7 @@ export async function POST(req) {
           <p style={{ margin: 0 }}>Alalba</p>
         </div>
       </>
+    
     );
 
     const mailOption = {

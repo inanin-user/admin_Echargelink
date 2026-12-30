@@ -1,19 +1,14 @@
-import { connectMongoDB } from "../../../lib/mongodb";
+import db from "@/lib/db";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "../../../lib/getCurrentUser";
-import StockTransfer from "../../../models/stockTransfer";
-import Product from "../../../models/products";
-import Client from "../../../models/client";
+
+/** @typedef {import("@/mysql_types/stockTransfer").StockTransferRow} StockTransferRow */
 
 export async function GET(req) {
   try {
     const currentUser = await getCurrentUser();
-    await connectMongoDB();
-    const stockTransfer = await StockTransfer.find({
-      client: currentUser.client,
-    }).sort({
-      createdAt: -1,
-    });
+    const sql = `SELECT id AS _id, username, title, sku, productId, variant, client, transferFrom, transferTo, confirmed, manageVariants, created_at, updated_at FROM stocktransfer WHERE client = ? ORDER BY created_at DESC`; //__KEEP_1__
+    const stockTransfer = await db.query(sql, [currentUser.client]);
     return NextResponse.json(
       { message: "Fetched stock transfer", stockTransfer },
       { status: 200 }
@@ -28,14 +23,9 @@ export async function GET(req) {
 
 export async function PATCH(req) {
   try {
-    await connectMongoDB();
     const { id, transferFrom, transferTo } = await req.json();
-
-    const stockTransfer = await StockTransfer.findByIdAndUpdate(
-      id,
-      { transferFrom, transferTo },
-      { new: true }
-    );
+    const sql = `UPDATE stocktransfer SET transferFrom = ?, transferTo = ? WHERE id = ? RETURNING id AS _id, username, title, sku, productId, variant, client, transferFrom, transferTo, confirmed, manageVariants, created_at, updated_at`; //__KEEP_2__
+    const [stockTransfer] = await db.query(sql, [JSON.stringify(transferFrom), JSON.stringify(transferTo), id]);
 
     if (!stockTransfer) {
       return NextResponse.json(
@@ -58,28 +48,24 @@ export async function PATCH(req) {
 
 export async function POST(req) {
   try {
-    await connectMongoDB();
     const currentUser = await getCurrentUser();
-    const client = await Client.findOne({ name: currentUser.client });
     const { transferFrom, transferTo, item: product } = await req.json();
-
-    const newStockTransfer = new StockTransfer({
-      username: currentUser.username,
-      client: currentUser.client,
-      title: product.title,
-      sku: product.sku,
-      productId: product.id,
-      variant:
-        product.manageVariants && product.options.length > 0
-          ? product.options.map((option) => option.optionValue).join(", ")
-          : "",
-      transferFrom,
-      transferTo,
-      confirmed: false,
-      manageVariants: product.manageVariants,
-    });
-
-    await newStockTransfer.save();
+    const sql = `INSERT INTO stocktransfer (username, client, title, sku, productId, variant, transferFrom, transferTo, confirmed, manageVariants, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()) RETURNING id AS _id, username, title, sku, productId, variant, client, transferFrom, transferTo, confirmed, manageVariants, created_at, updated_at`;
+    const variant = product.manageVariants && product.options && product.options.length > 0
+      ? product.options.map((option) => option.optionValue).join(", ")
+      : "";
+    const [newStockTransfer] = await db.query(sql, [
+      currentUser.username,
+      currentUser.client,
+      product.title,
+      product.sku,
+      product.id,
+      variant,
+      JSON.stringify(transferFrom),
+      JSON.stringify(transferTo),
+      false,
+      product.manageVariants,
+    ]);
 
     return NextResponse.json(
       { message: "Created stock transfer", stockTransfer: newStockTransfer },
@@ -96,9 +82,9 @@ export async function POST(req) {
 
 export async function DELETE(req) {
   try {
-    await connectMongoDB();
     const { id } = await req.json();
-    await StockTransfer.findByIdAndDelete(id);
+    const sql = `DELETE FROM stocktransfer WHERE id = ?`; //__KEEP_3__
+    await db.query(sql, [id]);
 
     return NextResponse.json(
       { message: "Deleted stock transfer" },

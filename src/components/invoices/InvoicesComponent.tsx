@@ -10,6 +10,7 @@ import {
 import { Button } from "../ui/button";
 import { IoIosArrowDown, IoIosInformationCircleOutline } from "react-icons/io";
 import { RiExchangeDollarLine } from "react-icons/ri";
+import { format, isValid } from "date-fns";
 import { BsCardList } from "react-icons/bs";
 import { PiChartBarLight } from "react-icons/pi";
 import { CiDollar, CiSettings } from "react-icons/ci";
@@ -25,7 +26,6 @@ import { SkeletonTable } from "./SkeletonTable";
 import { Checkbox } from "../ui/checkbox";
 import { Column, ColumnDef, FilterFn } from "@tanstack/react-table";
 import { InvoiceType } from "../../../types/invoice";
-import { format } from "date-fns";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -273,7 +273,7 @@ const InvoicesComponent = () => {
       filterFn: multiColumnFilterFn,
       header: "Date",
       cell: ({ row }) => {
-        return format(row.original.createdAt, "dd/MM/yyyy");
+        return isValid(row.original.createdAt) ? format(row.original.createdAt, "dd/MM/yyyy") : "-";
       },
     },
     {

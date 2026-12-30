@@ -1,21 +1,22 @@
-import { connectMongoDB } from "../../../../lib/mongodb";
-import Product from "../../../../models/products";
+import db from "@/lib/db";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "../../../../lib/getCurrentUser";
+
+/** @typedef {import("@/mysql_types/products").ProductRow} ProductRow */
+/** @typedef {import("@/mysql_types/product_variants").ProductVariantRow} ProductVariantRow */
 
 export async function POST(req) {
   try {
     const currentUser = await getCurrentUser();
-    await connectMongoDB();
     const { barcode } = await req.json();
-    console.log(barcode);
 
     // search for product without variant
-    const productWithoutVariants = await Product.findOne({
-      manageVariants: false,
-      sku: barcode,
-      client: currentUser.client,
-    });
+    const [productRows] = await db.query(
+      `SELECT * FROM products WHERE manage_variants = 0 AND sku = ? AND client = ? LIMIT 1`,
+      [barcode, currentUser.client]
+    );
+    /** @type {ProductRow | undefined} */
+    const productWithoutVariants = productRows[0];
 
     if (productWithoutVariants) {
       return NextResponse.json({
@@ -24,36 +25,36 @@ export async function POST(req) {
         itemType: "product",
         quantity: 1,
         sku: productWithoutVariants.sku,
-        id: productWithoutVariants._id,
-        image: productWithoutVariants.images[0],
+        id: productWithoutVariants.id,
+        image: productWithoutVariants.images?.[0] ?? "",
         itemInfo: "",
         options: [],
       });
     }
+
     // search for product with variant
-    const productWithVariants = await Product.findOne({
-      manageVariants: true,
-      client: currentUser.client,
-      "productVariants.sku": barcode,
-    });
+    const [variantRows] = await db.query(
+      `SELECT p.*, pv.* FROM products p JOIN product_variants pv ON pv.product_id = p.id WHERE manage_variants = 1 AND p.client = ? AND pv.sku = ? LIMIT 1`,
+      [currentUser.client, barcode]
+    );
+    /** @type {ProductVariantRow | undefined} */
+    const productWithVariants = variantRows[0];
 
     if (productWithVariants) {
-      const matchingVariant = productWithVariants.productVariants.find(
-        (variant) => variant.sku === barcode
-      );
+      /** @type {any} */
+      const productOptions = JSON.parse(productWithVariants.product_options || "[]");
+      const matchingVariant = {
+        id: productWithVariants.id,
+        sku: productWithVariants.sku,
+        price: productWithVariants.price,
+        variantOptions: JSON.parse(productWithVariants.variant_options || "[]"),
+      };
+
       if (matchingVariant) {
-        // Extract options by mapping variant options to the product's option names
-        const options = matchingVariant.variantOptions.map(
-          (optionValue, index) => {
-            // Get the corresponding option name from productOptions
-            const optionName =
-              productWithVariants.productOptions[index]?.optionName || "";
-            return {
-              optionName,
-              optionValue,
-            };
-          }
-        );
+        const options = matchingVariant.variantOptions.map((optionValue, index) => {
+          const optionName = productOptions[index]?.optionName ?? "";
+          return { optionName, optionValue };
+        });
 
         return NextResponse.json({
           price: matchingVariant.price,
@@ -62,7 +63,7 @@ export async function POST(req) {
           quantity: 1,
           id: matchingVariant.id,
           sku: matchingVariant.sku,
-          image: productWithVariants.images[0],
+          image: productWithVariants.images?.[0] ?? "",
           itemInfo: "",
           options,
         });

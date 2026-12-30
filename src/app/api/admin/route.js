@@ -1,8 +1,9 @@
-import { connectMongoDB } from "@/lib/mongodb";
+import db from "@/lib/db";
 import { getSession } from "@/lib/session";
-import BackendUser from "../../../models/BackendUser";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "../../../lib/getCurrentUser";
+
+/** @typedef {import("@/mysql_types/admin").BackendUserRow} BackendUserRow */
 
 export const revalidate = 0;
 export const dynamic = "force-dynamic";
@@ -13,18 +14,19 @@ export async function GET() {
   const currentUser = await getCurrentUser();
 
   try {
-    await connectMongoDB();
-    const user = await BackendUser.findById(session.user.id);
+    const userQuery = 'SELECT * FROM backend_users WHERE id = ?';
+    const [user] = await db.execute(userQuery, [session.user.id]);
 
     let accounts;
 
     if (user.level === 2) {
-      accounts = await BackendUser.find({
-        level: { $in: [2, 3] },
-        client: currentUser.client,
-      });
+      const accountsQuery = 'SELECT * FROM backend_users WHERE level IN (2,3) AND client = ?';
+      const [rows] = await db.execute(accountsQuery, [currentUser.client]);
+      accounts = rows;
     } else {
-      accounts = await BackendUser.find();
+      const accountsQuery = 'SELECT * FROM backend_users';
+      const [rows] = await db.execute(accountsQuery);
+      accounts = rows;
     }
 
     const sortedData = accounts.sort((a, b) => {
@@ -35,7 +37,7 @@ export async function GET() {
 
     return NextResponse.json(sortedData, { status: 200 });
   } catch (error) {
-    console.error(error); // Log error for debugging
+    console.error(error);
     return NextResponse.json({ message: error.message }, { status: 500 });
   }
 }

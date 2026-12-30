@@ -1,19 +1,24 @@
 import { NextResponse } from "next/server";
-import { connectMongoDB } from "../../../../../lib/mongodb";
+import db from "@/lib/db";
 import { getCurrentUser } from "../../../../../lib/getCurrentUser";
-import Order from "../../../../../models/orders";
-import DeliveryNote from "../../../../../models/deliveryNote";
+
+/** @typedef {import("@/mysql_types/orders").Order} Order */
+/** @typedef {import("@/mysql_types/deliveryNote").DeliveryNote} DeliveryNote */
+
 export async function POST(req) {
   try {
     const { id } = await req.json();
-    await connectMongoDB();
     const currentUser = await getCurrentUser();
 
-    const order = await Order.findById(id);
-
-    if (!order) {
+    // Fetch order
+    const orderRows = await db.query(
+      `SELECT * FROM orders WHERE id = ? LIMIT 1`,
+      [id]
+    );
+    if (!orderRows.length) {
       return NextResponse.json({ message: "Order not found" }, { status: 404 });
     }
+    const order = orderRows[0];
 
     if (order.client !== currentUser.client) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
@@ -23,58 +28,52 @@ export async function POST(req) {
       return NextResponse.json({ message: "Order is void" }, { status: 404 });
     }
 
-    // Fetch existing orders to determine the order number
-    const highestDelivery = await DeliveryNote.aggregate([
-      { $match: { client: currentUser.client } },
-      {
-        $group: { _id: null, maxDeliveryNumber: { $max: "$deliveryNumber" } },
-      },
-    ]);
+    // Get highest delivery number for client
+    const highestRows = await db.query(
+      `SELECT MAX(delivery_number) AS maxDeliveryNumber FROM delivery_notes WHERE client = ?`,
+      [currentUser.client]
+    );
+    const maxDeliveryNumber = highestRows[0].maxDeliveryNumber;
+    const deliveryNumber = (maxDeliveryNumber || 10000) + 1;
 
-    const deliveryNumber =
-      (highestDelivery.length > 0
-        ? parseInt(highestDelivery[0].maxDeliveryNumber)
-        : 10000) + 1;
-
-    const modifiedProducts = order.products.map((product) => {
-      const copiedProduct = structuredClone(
-        product.toObject ? product.toObject() : product
-      );
-
-      const quantity = product.warehouseQuantity.reduce(
-        (acc, warehouse) => acc + warehouse.quantity,
-        0
-      );
-
-      copiedProduct.quantity = quantity;
-      return copiedProduct;
+    // Prepare products array with quantity
+    const products = JSON.parse(order.products || "[]");
+    const modifiedProducts = products.map((product) => {
+      const warehouseQty = product.warehouseQuantity || [];
+      const quantity = warehouseQty.reduce((acc, w) => acc + (w.quantity || 0), 0);
+      return { ...product, quantity };
     });
 
-    const deliveryNote = await DeliveryNote.create({
-      deliveryNumber,
-      client: currentUser.client,
-      products: modifiedProducts,
-      customerInfo: {
-        email: order.email,
-        name: order.name,
-        address: order.address,
-        phoneNumber: order.phoneNumber,
-      },
-      discount: order.discount,
-      total: order.total,
-      appendix: order.appendix,
-    });
+    const customerInfo = {
+      email: order.email,
+      name: order.name,
+      address: order.address,
+      phoneNumber: order.phoneNumber,
+    };
 
-    if (!deliveryNote) {
-      return NextResponse.json(
-        { message: "Failed to convert order to delivery note" },
-        { status: 500 }
-      );
+    // Insert delivery note
+    const insertResult = await db.query(
+      `INSERT INTO delivery_notes (delivery_number, client, products, customer_info, discount, total, appendix)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        deliveryNumber,
+        currentUser.client,
+        JSON.stringify(modifiedProducts),
+        JSON.stringify(customerInfo),
+        JSON.stringify(order.discount || {}),
+        order.total,
+        order.appendix || "",
+      ]
+    );
+    const deliveryNoteId = insertResult.insertId;
+    const deliveryRows = await db.query(`SELECT * FROM delivery_notes WHERE id = ?`, [deliveryNoteId]);
+    if (!deliveryRows.length) {
+      return NextResponse.json({ message: "Failed to convert order to delivery note" }, { status: 500 });
     }
+    const deliveryNote = deliveryRows[0];
 
-    order.paid = true;
-    order.fulfillment = true;
-    await order.save();
+    // Update order paid and fulfillment
+    await db.query(`UPDATE orders SET paid = 1, fulfillment = 1 WHERE id = ?`, [id]);
 
     return NextResponse.json({
       message: "order converted to delivery note successfully",

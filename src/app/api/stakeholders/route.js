@@ -1,30 +1,78 @@
 import { NextResponse } from "next/server";
-import { connectMongoDB } from "../../../lib/mongodb";
-import Stakeholders from "../../../models/stakeholders";
+import db from "@/lib/db";
 import { getSession } from "../../../lib/session";
-import BackendUser from "../../../models/BackendUser";
+
+/** @typedef {import("@/mysql_types/backendUser").BackendUserRow} BackendUserRow */
+/** @typedef {import("@/mysql_types/stakeholders").StakeholderRow} StakeholderRow */
 
 export const revalidate = 0;
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 
+/** @typedef {import("@/mysql_types/stakeholders").StakeholderRow} StakeholderRow */
+
+function parseAdditionalContact(raw) {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw;
+  if (typeof raw === "string") {
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+/**
+ * @param {StakeholderRow} row
+ */
+function mapStakeholderRow(row) {
+  return {
+    _id: String(row.id ?? ""),
+    email: row.email ?? "",
+    name: {
+      english: row.name_english ?? "",
+      chinese: row.name_chinese ?? "",
+    },
+    phoneNumber: row.phone_number ?? "",
+    address: {
+      english: row.address_english ?? "",
+      chinese: row.address_chinese ?? "",
+    },
+    image: row.image ?? "",
+    additionalContact: parseAdditionalContact(row.additionalContact),
+    client: row.client ?? "",
+    type: row.type ?? "",
+  };
+}
+
+/**
+ * GET /api/stakeholders?type=... - fetch stakeholders
+ */
 export async function GET(req) {
   try {
-    await connectMongoDB();
     const session = await getSession();
-    const currentUser = await BackendUser.findById(
-      session.user ? session.user.id : ""
-    );
+    const currentUser = session?.user?.id
+      ? await db.query("SELECT * FROM backend_users WHERE id = ?", [session.user.id])
+      : [];
 
     const url = new URL(req.url);
     const type = url.searchParams.get("type");
 
-    const query = {};
-    if (type) query.type = type;
+    let query = "SELECT * FROM stakeholders";
+    const params = [];
+    if (type) {
+      query += " WHERE type = ?";
+      params.push(type);
+    }
+    query += " ORDER BY created_at DESC";
 
-    const stakeholders = await Stakeholders.find(query).sort({ createdAt: -1 });
-
-    return NextResponse.json({ stakeholders }, { status: 200 });
+    const [stakeholderRows] = await db.query(query, params);
+    const rows = /** @type {StakeholderRow[]} */ (stakeholderRows);
+    const stakeholders = rows.map(mapStakeholderRow);
+    return NextResponse.json({ stakeholders } , { status: 200 });
   } catch (error) {
     console.error("Error fetching stakeholders:", error);
     return NextResponse.json(
@@ -34,15 +82,12 @@ export async function GET(req) {
   }
 }
 
+/**
+ * POST /api/stakeholders - create a new stakeholder
+ */
 export async function POST(req) {
   try {
-    await connectMongoDB();
     const stakeholder = await req.json();
-
-    const findIfExist = await Stakeholders.find({
-      email: stakeholder.email,
-      type: stakeholder.type,
-    });
 
     if (!stakeholder.type) {
       return NextResponse.json(
@@ -50,6 +95,11 @@ export async function POST(req) {
         { status: 400 }
       );
     }
+
+    const findIfExist = await db.query(
+      "SELECT * FROM stakeholders WHERE email = ? AND type = ?",
+      [stakeholder.email, stakeholder.type]
+    );
 
     if (findIfExist.length > 0) {
       return NextResponse.json(
@@ -67,7 +117,6 @@ export async function POST(req) {
       );
     }
 
-    // Validate additional contacts if present
     if (
       stakeholder.additionalContact &&
       stakeholder.additionalContact.length > 0
@@ -87,10 +136,26 @@ export async function POST(req) {
       }
     }
 
-    const newStakeholder = await Stakeholders.create({
-      ...stakeholder,
-    });
+    const result = await db.query(
+      "INSERT INTO stakeholders (email, name_english, name_chinese, phoneNumber, address_english, address_chinese, client, additionalContact, image, type) VALUES (?,?,?,?,?,?,?,?,?,?)",
+      [
+        stakeholder.email,
+        stakeholder.name?.english || null,
+        stakeholder.name?.chinese || null,
+        stakeholder.phoneNumber || null,
+        stakeholder.address?.english || null,
+        stakeholder.address?.chinese || null,
+        stakeholder.client || null,
+        JSON.stringify(stakeholder.additionalContact || []),
+        stakeholder.image || null,
+        stakeholder.type,
+      ]
+    );
 
+    const newStakeholder = {
+      ...stakeholder,
+      id: result.insertId,
+    };
     return NextResponse.json(
       { message: "Stakeholder created", stakeholder: newStakeholder },
       { status: 201 }

@@ -1,23 +1,17 @@
-import { connectMongoDB } from "../../../../lib/mongodb";
-import Stakeholders from "../../../../models/stakeholders";
 import { NextResponse } from "next/server";
+import db from "@/lib/db";
+/** @typedef {import("@/mysql_types/stakeholders").Stakeholder} Stakeholder */
 
 export async function POST(request) {
   try {
     const { types } = await request.json();
-
     console.log(types);
-    
-    await connectMongoDB();
-    
-    const stakeholders = await Stakeholders.find({ 
-      type: { $in: types } 
-    }).select('email');
 
-    console.log(stakeholders);
+    const placeholders = types.map(() => "?").join(", ");
+    const sql = `SELECT email FROM stakeholders WHERE type IN (${placeholders})`;
+    const [rows] = await db.query(sql, types);
 
-    const emails = stakeholders.map(stakeholder => stakeholder.email);
-    
+    const emails = rows.map(row => row.email);
     return NextResponse.json(emails);
   } catch (error) {
     console.error("Error fetching stakeholder emails:", error);

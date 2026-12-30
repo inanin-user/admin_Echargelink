@@ -1,30 +1,12 @@
-import mongoose from "mongoose";
+// Converted to MySQL connection helper
+// This file now exports a function that returns the MySQL connection pool from src/lib/db.ts
 
-let cached = global.mongoose;
+import db from '@/lib/db';
 
-if (!cached) {
-  cached = global.mongoose = { conn: null, promise: null };
-}
-
-export const connectMongoDB = async () => {
-  if (cached.conn) {
-    return cached.conn;
-  }
-
-  if (!cached.promise) {
-    cached.promise = mongoose
-      .connect(process.env.MONGODB_URI, {
-        bufferCommands: false,
-      })
-      .then((mongooseInstance) => mongooseInstance);
-  }
-
-  try {
-    cached.conn = await cached.promise;
-    return cached.conn;
-  } catch (error) {
-    cached.promise = null;
-    console.error("Error connecting to MongoDB:", error);
-    throw error;
-  }
+/**
+ * Returns the MySQL connection pool.
+ * @returns {import('mysql2/promise').Pool}
+ */
+export const connectMySQL = async () => {
+  return db;
 };

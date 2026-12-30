@@ -1,43 +1,50 @@
 import QuotationDetailComponent from "@/components/quotations/quotationDetail/QuotationDetailComponent";
-import { connectMongoDB } from "@/lib/mongodb";
-import Quotations from "@/models/quotations";
+import db from "@/lib/db";
 import { redirect } from "next/navigation";
-import React from "react";
-import mongoose from "mongoose";
 import { getCurrentUser } from "@/lib/getCurrentUser";
-import Client from "@/models/client";
+import { toClient } from "@/lib/mongoCompat";
 
-// export const revalidate = 0;
+/** @typedef {import("@/mysql_types/quotations").QuotationRow} QuotationRow */
+/** @typedef {import("@/mysql_types/clients").Client} Client */
+
 export const dynamic = "force-dynamic";
-// export const fetchCache = "force-no-store";
 
-const page = async ({
-  params,
-}: {
-  params: {
-    quotationId: string;
-  };
-}) => {
-  await connectMongoDB();
+const objectIdHexRegex = /^[0-9a-f]{24}$/i;
 
-  if (!mongoose.isValidObjectId(params.quotationId)) {
+const page = async ({ params }) => {
+  const { quotationId } = params;
+
+  if (typeof quotationId !== "string" || !objectIdHexRegex.test(quotationId)) {
     redirect("/quotations");
   }
 
-  const quotation = await Quotations.findById(params.quotationId);
+  // Fetch quotation
+  const [quotationRows] = await db.query(
+    "SELECT * FROM quotations WHERE id = ? LIMIT 1",
+    [quotationId]
+  );
+  const quotation = /** @type {QuotationRow | undefined} */ (
+    /** @type {QuotationRow[]} */ (quotationRows)[0]
+  );
 
   if (!quotation) {
     redirect("/quotations");
   }
 
   const currentUser = await getCurrentUser();
-  const client = await Client.findOne({ name: currentUser.client });
+  const [clientRows] = await db.query(
+    "SELECT * FROM clients WHERE name = ? LIMIT 1",
+    [currentUser.client]
+  );
+  const client = /** @type {Client | undefined} */ (
+    /** @type {Client[]} */ (clientRows)[0]
+  );
 
   return (
     <QuotationDetailComponent
-      quotation={quotation}
+      quotation={toClient(quotation)}
       client={currentUser.client}
-      useWarehouseInventory={client.useWarehouseInventory}
+      useWarehouseInventory={client?.useWarehouseInventory ?? false}
     />
   );
 };

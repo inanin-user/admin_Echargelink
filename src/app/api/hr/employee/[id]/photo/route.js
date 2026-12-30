@@ -1,24 +1,22 @@
 import { NextResponse } from 'next/server';
 import { writeFile, unlink, readFile } from 'fs/promises';
 import path from 'path';
-import { connectMongoDB } from "../../../../../../lib/mongodb";
-import EmployeePhoto from '../../../../../../models/employeePhoto';
-import { access } from 'fs/promises';
+import db from '@/lib/db';
+
+/**
+ * @typedef {import('@/mysql_types/employeePhoto').EmployeePhotoRow} EmployeePhotoRow
+ */
 
 const uploadDir = path.join(process.cwd(), '/public/uploads/');
 
 export async function GET(request, { params }) {
   const { id } = params;
-
   try {
-    await connectMongoDB();
-    const employeePhoto = await EmployeePhoto.findOne({ employeeId: id });
-    
-    if (employeePhoto) {
-      const fileName = employeePhoto.fileName;
+    const [rows] = await db.execute('SELECT file_name FROM employee_photos WHERE employee_id = ?', [id]);
+    if (rows.length) {
+      const fileName = rows[0].file_name;
       const fileExtension = path.extname(fileName).toLowerCase();
       let contentType;
-
       switch (fileExtension) {
         case '.jpg':
         case '.jpeg':
@@ -33,12 +31,9 @@ export async function GET(request, { params }) {
         default:
           contentType = 'application/octet-stream';
       }
-
       const filePath = path.join(uploadDir, fileName);
-      
       try {
         const fileBuffer = await readFile(filePath);
-        
         return new NextResponse(fileBuffer, {
           headers: {
             'Content-Type': contentType,
@@ -59,56 +54,32 @@ export async function GET(request, { params }) {
 
 export async function POST(request, { params }) {
   const { id } = params;
-
   try {
     const formData = await request.formData();
     const file = formData.get('file');
-
     if (!file) {
       return NextResponse.json({ error: 'No file uploaded' }, { status: 400 });
     }
-
-    await connectMongoDB();
-
-    // Check if there's an existing photo
-    let employeePhoto = await EmployeePhoto.findOne({ employeeId: id });
-    if (employeePhoto) {
-      console.log('Existing photo found:', employeePhoto);
-      // Delete the existing file
-      const existingFilePath = path.join(uploadDir, employeePhoto.fileName);
+    const [existingRows] = await db.execute('SELECT file_name FROM employee_photos WHERE employee_id = ?', [id]);
+    if (existingRows.length) {
+      const existingFilePath = path.join(uploadDir, existingRows[0].file_name);
       try {
         await unlink(existingFilePath);
-        console.log('Existing file deleted:', existingFilePath);
-      } catch (error) {
-        console.error('Error deleting existing file:', error);
-        // Continue even if file deletion fails
+      } catch (err) {
+        console.error('Error deleting existing file:', err);
       }
+      await db.execute('DELETE FROM employee_photos WHERE employee_id = ?', [id]);
     }
-
     const fileExtension = path.extname(file.name);
     const fileName = `${id}${fileExtension}`;
     const filePath = path.join(uploadDir, fileName);
-
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
-
     await writeFile(filePath, buffer);
-    console.log('New file written:', filePath);
-
-    if (employeePhoto) {
-      employeePhoto.fileName = fileName;
-    } else {
-      employeePhoto = new EmployeePhoto({
-        employeeId: id,
-        fileName: fileName,
-      });
-    }
-    await employeePhoto.save();
-    console.log('Employee photo saved to database:', employeePhoto);
-
-    return NextResponse.json({ 
+    await db.execute('INSERT INTO employee_photos (employee_id, file_name) VALUES (?, ?)', [id, fileName]);
+    return NextResponse.json({
       message: 'Photo uploaded successfully',
-      fileName: fileName,
+      fileName,
       imageUrl: `/uploads/${fileName}`
     });
   } catch (error) {
@@ -119,28 +90,16 @@ export async function POST(request, { params }) {
 
 export async function DELETE(request, { params }) {
   const { id } = params;
-
   try {
-    await connectMongoDB();
-    const employeePhoto = await EmployeePhoto.findOne({ employeeId: id });
-
-    if (employeePhoto) {
-      const filePath = path.join(uploadDir, employeePhoto.fileName);
-
+    const [rows] = await db.execute('SELECT file_name FROM employee_photos WHERE employee_id = ?', [id]);
+    if (rows.length) {
+      const filePath = path.join(uploadDir, rows[0].file_name);
       try {
-        // Check if file exists before attempting to delete
-        await access(filePath);
         await unlink(filePath);
-        console.log('File deleted:', filePath);
       } catch (fileError) {
         console.error('Error deleting file:', fileError);
-        // Continue even if file deletion fails
       }
-
-      // Remove the database entry
-      await EmployeePhoto.deleteOne({ employeeId: id });
-      console.log('Employee photo removed from database');
-
+      await db.execute('DELETE FROM employee_photos WHERE employee_id = ?', [id]);
       return NextResponse.json({ message: 'Photo deleted successfully' });
     } else {
       return NextResponse.json({ error: 'Photo not found' }, { status: 404 });

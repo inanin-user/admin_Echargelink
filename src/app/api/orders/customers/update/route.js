@@ -1,7 +1,8 @@
 import { getCurrentUser } from "@/lib/getCurrentUser";
-import { connectMongoDB } from "../../../../../lib/mongodb";
-import Customers from "../../../../../models/customers";
+import db from "@/lib/db";
 import { NextResponse } from "next/server";
+
+/** @typedef {import("@/mysql_types/customers").CustomersRow} CustomersRow */
 
 export async function POST(request) {
   const {
@@ -15,16 +16,13 @@ export async function POST(request) {
   const currentUser = await getCurrentUser();
 
   try {
-    await connectMongoDB();
-
-    if (name.english === "" && name.chinese === "") {
-      return NextResponse.json(
-        { message: "Name is required" },
-        { status: 400 }
-      );
+    // Validate name
+    if (name?.english === "" && name?.chinese === "") {
+      return NextResponse.json({ message: "Name is required" }, { status: 400 });
     }
 
-    const hasIncompleteContacts = additionalContact.some(
+    // Validate additional contacts
+    const hasIncompleteContacts = additionalContact?.some(
       (contact) => !contact.name || !contact.phoneNumber
     );
     if (hasIncompleteContacts) {
@@ -38,26 +36,25 @@ export async function POST(request) {
     }
 
     // Update the customer information
-    const updatedCustomer = await Customers.findOneAndUpdate(
-      { email, client: currentUser.client },
-      {
-        name,
-        phoneNumber,
-        address,
-        additionalContact,
-        ...(customerImage ? { customerImage } : {}),
-      },
-      { new: true } // Return the updated document
+    const [updatedCustomer] = await db.query(
+      `UPDATE customers
+       SET name = ?, phoneNumber = ?, address = ?, additionalContact = ?, customerImage = ?
+       WHERE email = ? AND client = ?
+       LIMIT 1`,
+      [JSON.stringify(name), phoneNumber, JSON.stringify(address), JSON.stringify(additionalContact), customerImage || null, email, currentUser.client]
     );
 
-    if (!updatedCustomer) {
-      return NextResponse.json(
-        { message: "Customer not found" },
-        { status: 404 }
-      );
+    // Fetch the updated row
+    const [row] = await db.query(
+      `SELECT * FROM customers WHERE email = ? AND client = ? LIMIT 1`,
+      [email, currentUser.client]
+    );
+
+    if (!row) {
+      return NextResponse.json({ message: "Customer not found" }, { status: 404 });
     }
 
-    return NextResponse.json(updatedCustomer, { status: 200 });
+    return NextResponse.json(row, { status: 200 });
   } catch (error) {
     console.error("Error updating customer:", error);
     return NextResponse.json(

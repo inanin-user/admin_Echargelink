@@ -1,13 +1,20 @@
 import { getCurrentUser } from "@/lib/getCurrentUser";
-import { connectMongoDB } from "../../../../../lib/mongodb";
-import Quotations from "../../../../../models/quotations";
+import db from "@/lib/db";
 import { NextResponse } from "next/server";
+
+/**
+ * @typedef {import("@/mysql_types/quotations").QuotationsRow} QuotationsRow
+ */
+
 export async function POST(req, { params }) {
   const { id } = params;
 
   try {
-    await connectMongoDB();
-    const quotation = await Quotations.findById(id);
+    const quotationResult = await db.execute(
+      `SELECT *, id AS _id FROM quotations WHERE id = ?`,
+      [id]
+    );
+    const quotation = quotationResult[0];
     const currentUser = await getCurrentUser();
 
     if (!quotation) {
@@ -17,34 +24,55 @@ export async function POST(req, { params }) {
       );
     }
 
-    // Fetch existing orders to determine the order number
-    const highestQuotation = await Quotations.aggregate([
-      { $match: { client: currentUser.client } },
-      {
-        $group: { _id: null, maxQuotationNumber: { $max: "$quotationNumber" } },
-      },
-    ]);
-
+    const highestQuotationResult = await db.execute(
+      `SELECT MAX(quotation_number) AS maxQuotationNumber FROM quotations WHERE client = ?`,
+      [currentUser.client]
+    );
+    const highestQuotation = highestQuotationResult[0];
     const quotationNumber =
-      (highestQuotation.length > 0
-        ? highestQuotation[0].maxQuotationNumber
+      (highestQuotation && highestQuotation.maxQuotationNumber
+        ? highestQuotation.maxQuotationNumber
         : 10000) + 1;
 
-    // Create a new quotation object without the _id field
-    const quotationData = quotation.toObject();
-    delete quotationData._id;
+    const { _id, ...quotationData } = quotation;
 
-    // Create a new copy in the database
-    const newQuotation = await Quotations.create({
-      ...quotationData,
-      title: quotationData.title + " Copy",
-      quotationNumber,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    });
+    const newQuotationResult = await db.execute(
+      `INSERT INTO quotations (
+        name, quotation_number, email, products, tax, discount, total,
+        title, terms, notes, appendix, status, phone_number, address,
+        client, valid_date, additional_contact, created_at, updated_at
+      ) VALUES (
+        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()
+      )`,
+      [
+        quotationData.name,
+        quotationNumber,
+        quotationData.email,
+        JSON.stringify(quotationData.products),
+        quotationData.tax,
+        JSON.stringify(quotationData.discount),
+        quotationData.total,
+        quotationData.title + " Copy",
+        quotationData.terms,
+        quotationData.notes,
+        quotationData.appendix,
+        quotationData.status,
+        quotationData.phoneNumber,
+        JSON.stringify(quotationData.address),
+        quotationData.client,
+        quotationData.validDate,
+        JSON.stringify(quotationData.additionalContact)
+      ]
+    );
+
+    const newQuotationId = newQuotationResult.insertId;
+    const newQuotation = await db.execute(
+      `SELECT *, id AS _id FROM quotations WHERE id = ?`,
+      [newQuotationId]
+    );
 
     return NextResponse.json(
-      { message: "Quotation duplicated", quotation: newQuotation },
+      { message: "Quotation duplicated", quotation: newQuotation[0] },
       { status: 201 }
     );
   } catch (err) {

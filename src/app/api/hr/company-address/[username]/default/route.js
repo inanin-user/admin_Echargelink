@@ -1,29 +1,26 @@
-import { connectMongoDB } from "@/lib/mongodb";
-import CompanyAddress from "../../../../../../models/companyAddress";
+import db from "@/lib/db";
 import { getCurrentUser } from "../../../../../../lib/getCurrentUser";
+/**
+ * @typedef {import("@/mysql_types/companyAddress").CompanyAddressRow} CompanyAddressRow
+ * @typedef {import("@/mysql_types/companyAddress").CompanyAddressPayload} CompanyAddressPayload
+ */
 
 export const GET = async (req, { params }) => {
   try {
     const { username } = params;
     const currentUser = await getCurrentUser();
 
-    await connectMongoDB();
-    const defaultAddress = await CompanyAddress.findOne({
-      username,
-      default: true,
-      client: currentUser.client,
-    });
-
-    console.log(defaultAddress)
+    const [rows] = await db.query(
+      `SELECT id AS _id, username, title, address, \`default\` AS \`default\`, client, created_at, updated_at FROM hr_companyaddress WHERE username = ? AND \`default\` = 1 AND client = ? LIMIT 1`,
+      [username, currentUser.client]
+    );
+    const defaultAddress = rows[0];
 
     if (!defaultAddress) {
-      return new Response(
-        JSON.stringify({ message: "No default address found" }),
-        {
-          status: 404,
-          headers: { "Content-Type": "application/json" },
-        }
-      );
+      return new Response(JSON.stringify({ message: "No default address found" }), {
+        status: 404,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     return new Response(JSON.stringify(defaultAddress), {
@@ -47,28 +44,24 @@ export const GET = async (req, { params }) => {
 
 export const PATCH = async (request) => {
   try {
-    await connectMongoDB();
     const { id, username } = await request.json();
     const currentUser = await getCurrentUser();
 
-    const previousDefaultAddress = await CompanyAddress.findOne({
-      username,
-      default: true,
-      client: currentUser.client,
-    });
+    const [previousRows] = await db.query(
+      `SELECT id FROM hr_companyaddress WHERE username = ? AND \`default\` = 1 AND client = ? LIMIT 1`,
+      [username, currentUser.client]
+    );
+    const previousDefaultAddress = previousRows[0];
 
     if (previousDefaultAddress) {
-      await CompanyAddress.findByIdAndUpdate(previousDefaultAddress._id, {
-        default: false,
-      });
+      await db.query(`UPDATE hr_companyaddress SET \`default\` = 0 WHERE id = ?`, [previousDefaultAddress.id]);
     }
 
-    // Update the new default address
-    const updatedAddress = await CompanyAddress.findByIdAndUpdate(
-      id,
-      { default: true },
-      { new: true }
+    const [updatedRows] = await db.query(
+      `UPDATE hr_companyaddress SET \`default\` = 1 WHERE id = ? RETURNING id, username, title, address, \`default\` AS \`default\`, client, created_at, updated_at`,
+      [id]
     );
+    const updatedAddress = updatedRows[0];
 
     return new Response(JSON.stringify(updatedAddress), {
       status: 200,

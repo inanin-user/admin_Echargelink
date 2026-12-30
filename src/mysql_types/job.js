@@ -1,0 +1,3 @@
+/** @typedef {{_id:number, client:string, position:string, education:string, experience:string, companyProfile:string, responsibility:string, requirement:string, status:string, startDate:Date, endDate:Date, createdAt:Date, updatedAt:Date}} Row */
+/** @typedef {{position:string, education?:string, experience?:string, companyProfile?:string, responsibility?:string, requirement?:string, status:string, startDate:Date, endDate:Date}} Payload */
+export {};

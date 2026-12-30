@@ -1,193 +1,142 @@
-import { connectMongoDB } from "../../../../lib/mongodb";
-import StockTransfer from "../../../../models/stockTransfer";
-import Product from "../../../../models/products";
-import { NextResponse } from "next/server";
+import db from "@/lib/db";
+/** @typedef {import("@/mysql_types/stocktransfer").StockTransferRow} StockTransferRow */
+/** @typedef {import("@/mysql_types/product").ProductRow} ProductRow */
 
 export async function POST(req) {
   try {
-    await connectMongoDB();
     const { item, productId, stockTransferId, transferFrom, transferTo } = await req.json();
 
-    const stockTransfer = await StockTransfer.findById(stockTransferId);
-
+    // Fetch stock transfer
+    const [stockTransferRows] = await db.execute(
+      `SELECT * FROM stocktransfer WHERE id = ?`,
+      [stockTransferId]
+    );
+    const stockTransfer = stockTransferRows[0];
+    if (!stockTransfer) {
+      return new Response(JSON.stringify({ message: "Stock transfer not found" }), {
+        status: 404,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
     if (stockTransfer.confirmed) {
-      return NextResponse.json(
-        { message: "This stock transfer has already been confirmed" },
-        { status: 400 }
-      );
+      return new Response(JSON.stringify({ message: "This stock transfer has already been confirmed" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
+    // Helper to calculate total quantity
+    const transferQuantity = transferTo.reduce((acc, item) => acc + item.quantity, 0);
+
     if (item.manageVariants) {
-      const productInDB = await Product.findOne({
-        "productVariants.id": productId,
-      });
-
-      if (!productInDB) {
-        return NextResponse.json(
-          { message: "Product not found" }, 
-          { status: 404 }
-        );
+      // Variant case
+      // Find product id by variant id
+      const [variantRows] = await db.execute(
+        `SELECT product_id FROM product_variants WHERE id = ?`,
+        [productId]
+      );
+      if (variantRows.length === 0) {
+        return new Response(JSON.stringify({ message: "Product not found" }), {
+          status: 404,
+          headers: { "Content-Type": "application/json" },
+        });
       }
-      // reduce from transferFrom
-      // Find the product and specific warehouse variant first
-      const productDoc = await Product.findOne(
-        {
-          "productVariants.id": productId,
-          "productVariants.warehouseInventory.warehouseCode":
-            transferFrom.warehouseCode,
-        },
-        {
-          "productVariants.$": 1, // Project only the matching product variant
-        }
+      const productIdFromDB = variantRows[0].product_id;
+
+      // Current inventory for transferFrom warehouse
+      const [currentRows] = await db.execute(
+        `SELECT inventory FROM product_warehouse_inventory WHERE product_id = ? AND warehouse_code = ?`,
+        [productIdFromDB, transferFrom.warehouseCode]
       );
-
-      // Calculate total transfer quantity
-      const transferQuantity = transferTo.reduce(
-        (acc, item) => acc + item.quantity,
-        0
-      );
-
-      // Check if current inventory is sufficient
-      const currentWarehouseInventory =
-        productDoc.productVariants[0].warehouseInventory.find(
-          (w) => w.warehouseCode === transferFrom.warehouseCode
-        )?.inventory || 0;
-
-      if (currentWarehouseInventory < transferQuantity) {
-        return NextResponse.json(
-          {
+      const currentInventory = currentRows.length ? currentRows[0].inventory : 0;
+      if (currentInventory < transferQuantity) {
+        return new Response(
+          JSON.stringify({
             error: "Insufficient inventory",
-            current: warehouseInventory?.inventory || 0,
+            current: currentInventory,
             requested: transferQuantity,
-          },
-          { status: 400 }
+          }),
+          {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          }
         );
       }
 
-      // If sufficient, proceed with update
-      await Product.updateOne(
-        {
-          "productVariants.id": productId,
-        },
-        {
-          $inc: {
-            "productVariants.$[variant].warehouseInventory.$[warehouse].inventory":
-              -transferQuantity,
-          },
-        },
-        {
-          arrayFilters: [
-            { "variant.id": productId },
-            { "warehouse.warehouseCode": transferFrom.warehouseCode },
-          ],
-        }
+      // Reduce from transferFrom
+      await db.execute(
+        `UPDATE product_warehouse_inventory SET inventory = inventory - ? WHERE product_id = ? AND warehouse_code = ?`,
+        [transferQuantity, productIdFromDB, transferFrom.warehouseCode]
       );
 
-      // increase to transferTo
+      // Increase to each transferTo warehouse
       for (const wh of transferTo) {
-        await Product.updateOne(
-          {
-            "productVariants.id": productId,
-          },
-          {
-            $inc: {
-              "productVariants.$[variant].warehouseInventory.$[warehouse].inventory":
-                wh.quantity,
-            },
-          },
-          {
-            arrayFilters: [
-              { "variant.id": productId },
-              { "warehouse.warehouseCode": wh.warehouseCode },
-            ],
-          }
+        // Upsert inventory row
+        await db.execute(
+          `INSERT INTO product_warehouse_inventory (product_id, warehouse_code, inventory) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE inventory = inventory + ?`,
+          [productIdFromDB, wh.warehouseCode, wh.quantity, wh.quantity]
         );
       }
     } else {
-      const productInDB = await Product.findById(productId);
-
-      if (!productInDB) {
-        return NextResponse.json(
-          { message: "Product not found" }, 
-          { status: 404 }
-        );
+      // Non-variant case
+      // Find product
+      const [productRows] = await db.execute(`SELECT * FROM products WHERE id = ?`, [productId]);
+      if (productRows.length === 0) {
+        return new Response(JSON.stringify({ message: "Product not found" }), {
+          status: 404,
+          headers: { "Content-Type": "application/json" },
+        });
       }
 
-      // reduce from transferFrom
-
-      // First, check inventory sufficiency
-      const product = await Product.findOne({
-        _id: productId,
-        "warehouseInventory.warehouseCode": transferFrom.warehouseCode,
-      });
-
-      // Calculate total transfer quantity
-      const transferQuantity = transferTo.reduce(
-        (acc, item) => acc + item.quantity,
-        0
+      const [currentRows] = await db.execute(
+        `SELECT inventory FROM product_warehouse_inventory WHERE product_id = ? AND warehouse_code = ?`,
+        [productId, transferFrom.warehouseCode]
       );
-
-      // Find specific warehouse inventory
-      const currentWarehouseInventory =
-        product.warehouseInventory.find(
-          (w) => w.warehouseCode === transferFrom.warehouseCode
-        )?.inventory || 0;
-
-      // Check inventory sufficiency
-      if (currentWarehouseInventory < transferQuantity) {
-        return NextResponse.json(
-          {
+      const currentInventory = currentRows.length ? currentRows[0].inventory : 0;
+      if (currentInventory < transferQuantity) {
+        return new Response(
+          JSON.stringify({
             error: "Insufficient inventory",
-            current: warehouseInventory?.inventory || 0,
+            current: currentInventory,
             requested: transferQuantity,
-          },
-          { status: 400 }
+          }),
+          {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          }
         );
       }
 
-      // Proceed with update if sufficient
-      await Product.updateOne(
-        {
-          _id: productId,
-          "warehouseInventory.warehouseCode": transferFrom.warehouseCode,
-        },
-        {
-          $inc: {
-            "warehouseInventory.$.inventory": -transferQuantity,
-          },
-        }
+      // Reduce from transferFrom
+      await db.execute(
+        `UPDATE product_warehouse_inventory SET inventory = inventory - ? WHERE product_id = ? AND warehouse_code = ?`,
+        [transferQuantity, productId, transferFrom.warehouseCode]
       );
 
-      // increase to transferTo
+      // Increase to each transferTo warehouse
       for (const wh of transferTo) {
-        await Product.updateOne(
-          {
-            _id: productId,
-            "warehouseInventory.warehouseCode": wh.warehouseCode,
-          },
-          {
-            $inc: {
-              "warehouseInventory.$.inventory": wh.quantity,
-            },
-          }
+        await db.execute(
+          `INSERT INTO product_warehouse_inventory (product_id, warehouse_code, inventory) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE inventory = inventory + ?`,
+          [productId, wh.warehouseCode, wh.quantity, wh.quantity]
         );
       }
     }
 
-    stockTransfer.transferFrom = transferFrom;
-    stockTransfer.transferTo = transferTo;
-    stockTransfer.confirmed = true;
-    await stockTransfer.save();
-
-    return NextResponse.json(
-      { message: "Confirmed stock transfer" },
-      { status: 201 }
+    // Update stock transfer record
+    await db.execute(
+      `UPDATE stocktransfer SET transfer_from = ?, transfer_to = ?, confirmed = 1 WHERE id = ?`,
+      [JSON.stringify(transferFrom), JSON.stringify(transferTo), stockTransferId]
     );
+
+    return new Response(JSON.stringify({ message: "Confirmed stock transfer" }), {
+      status: 201,
+      headers: { "Content-Type": "application/json" },
+    });
   } catch (err) {
     console.error(err);
-    return NextResponse.json(
-      { message: "Failed to confirm stock transfer", error: err.message },
-      { status: 500 }
+    return new Response(
+      JSON.stringify({ message: "Failed to confirm stock transfer", error: err.message }),
+      { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }
 }

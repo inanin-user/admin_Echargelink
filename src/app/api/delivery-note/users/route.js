@@ -1,67 +1,39 @@
-import { connectMongoDB } from "../../../../lib/mongodb";
 import { NextResponse } from "next/server";
-import Users from "../../../../models/users";
-import Customers from '../../../../models/customers'
-import BackendUser from "../../../../models/BackendUser";
-import { getSession } from "../.././../../lib/session";
+import db from "@/lib/db";
+
+/** @typedef {import("@/mysql_types/backendUser").BackendUser} BackendUser */
+/** @typedef {import("@/mysql_types/customers").Customer} Customer */
+/** @typedef {import("@/mysql_types/users").User} User */
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const query = searchParams.get("query");
 
-  await connectMongoDB();
-
-  const session = await getSession();
-  const currentUser = await BackendUser.findById(
-    session.user ? session.user.id : ""
-  );
+  const session = await db.query("SELECT * FROM backend_users WHERE id = ?", [request.cookies.get("session")?.value]);
+  const currentUser = session[0] || {};
 
   try {
-    // Create a regex to search across multiple fields
-    const regex = new RegExp(query, "i"); // 'i' for case-insensitive
-
-    // Find users that match the query in email, name or phoneNumber
-    const users = await Users.find({
-      $and: [
-        { client: currentUser.client },
-        {
-          $or: [
-            { email: { $regex: regex } },
-            { name: { $regex: regex } },
-            { phoneNumber: { $regex: regex } },
-          ],
-        },
-      ],
-    });
-
-    // Find customers that match the query in email, name or phoneNumber
-    const customers = await Customers.find({
-      $and: [
-        { client: currentUser.client },
-        {
-          $or: [
-            { email: { $regex: regex } },
-            { "name.english": { $regex: regex } },
-            { "name.chinese": { $regex: regex } },
-            { phoneNumber: { $regex: regex } },
-          ],
-        },
-      ],
-    });
-
+    const regex = `%${query}%`;
+    const users = await db.query(
+      `SELECT id AS _id, email, name, phone_number AS phoneNumber, client, points, created_at, updated_at FROM users WHERE client = ? AND (email LIKE ? OR name LIKE ? OR phone_number LIKE ?)`,
+      [currentUser.client, regex, regex, regex]
+    );
+    const customers = await db.query(
+      `SELECT id AS _id, email, name->>'$.english' AS nameEnglish, name->>'$.chinese' AS nameChinese, phone_number AS phoneNumber, client, created_at, updated_at FROM customers WHERE client = ? AND (email LIKE ? OR name->>'$.english' LIKE ? OR name->>'$.chinese' LIKE ? OR phone_number LIKE ?)`,
+      [currentUser.client, regex, regex, regex, regex]
+    );
     console.log('Found Customers:', customers.length);
     console.log('Customer Details:', customers.map(c => ({
       email: c.email,
-      nameEnglish: c.name?.english,
-      nameChinese: c.name?.chinese,
+      nameEnglish: c.nameEnglish,
+      nameChinese: c.nameChinese,
       phoneNumber: c.phoneNumber
     })));
-
     return NextResponse.json(
-      { 
-        message: "Fetched Users and Customers", 
+      {
+        message: "Fetched Users and Customers",
         users,
-        customers 
+        customers
       },
       { status: 200 }
     );

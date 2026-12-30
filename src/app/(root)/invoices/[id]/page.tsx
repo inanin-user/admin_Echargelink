@@ -1,13 +1,14 @@
 import InvoiceDetailComponent from '@/components/invoices/invoiceDetail/InvoiceDetailComponent';
 import { getCurrentUser } from '@/lib/getCurrentUser';
-import { connectMongoDB } from '@/lib/mongodb';
-import Invoice from '@/models/invoice';
-import mongoose from 'mongoose';
+import db from '@/lib/db';
 import { redirect } from 'next/navigation';
-import React from 'react'
-import { InvoiceType } from '../../../../../types/invoice';
+import React from 'react';
+import { toClient } from '@/lib/mongoCompat';
+import { InvoiceRow } from '@/mysql_types/invoice';
 
 export const dynamic = "force-dynamic";
+
+const objectIdHexRegex = /^[0-9a-f]{24}$/i;
 
 const page = async ({
   params
@@ -16,23 +17,27 @@ const page = async ({
     id: string
   }
 }) => {
-  await connectMongoDB()
-
-  if (!mongoose.isValidObjectId(params.id)) {
+  const { id } = params;
+  const isValidId = typeof id === "string" && objectIdHexRegex.test(id);
+  if (!isValidId) {
     redirect("/invoices");
   }
 
-  const invoice = await Invoice.findById(params.id).lean() as InvoiceType;
+  const [invoiceRows] = await db.query<InvoiceRow[]>(
+    "SELECT * FROM invoices WHERE id = ? LIMIT 1",
+    [id]
+  );
+  const invoice = /** @type {InvoiceRow | undefined} */ (/** @type {InvoiceRow[]} */ (invoiceRows)[0]);
 
   if (!invoice) {
     redirect("/invoices");
   }
 
-  const currentUser = await getCurrentUser()
+  const currentUser = await getCurrentUser();
 
   return (
-    <InvoiceDetailComponent invoice={invoice} client={currentUser.client}/>
-  )
-}
+    <InvoiceDetailComponent invoice={toClient(invoice)} client={currentUser.client}/>
+  );
+};
 
-export default page
+export default page;

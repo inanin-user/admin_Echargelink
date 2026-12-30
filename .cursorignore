@@ -1,0 +1,24 @@
+# Ignore everything by default
+/*
+
+# 1. Allow folder: src/app/api/products/
+!/src/
+!/src/app/
+!/src/app/api/
+!/src/app/api/products/
+!/src/app/api/products/**
+
+# 2. Allow folder: src/components/Product/
+!/src/components/
+!/src/components/Product/
+!/src/components/Product/**
+
+# 3. Allow file: types/product.ts
+!/types/
+!/types/product.ts
+
+# 4. Allow file: src/models/products.js
+!/src/
+!/src/models/
+!/src/models/products.js
+

@@ -1,35 +1,26 @@
-import { connectMongoDB } from "../../../../../../lib/mongodb";
+import db from "@/lib/db";
 import { NextResponse } from "next/server";
-import Product from "../../../../../../models/products";
+
+/** @typedef {import("@/mysql_types/products").ProductVariantRow} ProductVariantRow */
 
 export async function PATCH(req, { params }) {
-  await connectMongoDB();
-
   try {
     const { id } = params; // The ID of the variant to update
-    const updateData = await req.json(); // Expecting { inventory: number } or { inStock: boolean }
+    const updateData = await req.json(); // Expecting { warehouseInventory: [...] }
 
-    // Initialize the update operation
-    const updateOperation = {};
-
-    updateOperation["productVariants.$.warehouseInventory"] =
-      updateData.warehouseInventory;
-
-    // If neither field is provided, return a bad request response
-    if (Object.keys(updateOperation).length === 0) {
+    if (!updateData?.warehouseInventory) {
       return NextResponse.json(
         { message: "No valid fields to update" },
         { status: 400 }
       );
     }
 
-    // Update the product variant
-    const updatedProduct = await Product.updateOne(
-      { "productVariants.id": id }, // Find the product variant by ID
-      { $set: updateOperation } // Update the inventory and/or inStock fields
+    const [result] = await db.execute(
+      `UPDATE product_variants SET warehouse_inventory = ? WHERE id = ?`,
+      [JSON.stringify(updateData.warehouseInventory), id]
     );
 
-    if (updatedProduct.modifiedCount === 0) {
+    if (result.affectedRows === 0) {
       return NextResponse.json(
         { message: "Variant not found or no change made" },
         { status: 404 }
@@ -40,7 +31,7 @@ export async function PATCH(req, { params }) {
 
     return NextResponse.json({
       message: "Product variant updated successfully",
-      product: updateData, // Include the updated variant in the response
+      product: updateData,
     });
   } catch (err) {
     console.error("Error updating product variant:", err);

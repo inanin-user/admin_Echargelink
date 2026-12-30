@@ -3,8 +3,7 @@ import { writeFile, unlink, mkdir, rename } from "fs/promises";
 import path from "path";
 import { v4 as uuidv4 } from "uuid";
 import sharp from "sharp";
-import Suppliers from "../../../../models/suppliers";
-import { connectMongoDB } from "@/lib/mongodb";
+import db from "@/lib/db";
 
 const tempUploadDir = path.join(process.cwd(), "public", "temp_uploads");
 const finalUploadDir = path.join(
@@ -60,7 +59,6 @@ export async function POST(request) {
     );
   }
 }
-
 export async function PUT(request) {
   try {
     const { tempFileName, supplierId } = await request.json();
@@ -91,70 +89,8 @@ export async function PUT(request) {
     );
   }
 }
-
-// export async function DELETE(request) {
-//   try {
-//     const { searchParams } = new URL(request.url);
-//     const fileName = searchParams.get("fileName");
-
-//     if (!fileName) {
-//       return NextResponse.json(
-//         { message: "File name is required" },
-//         { status: 400 }
-//       );
-//     }
-
-//     const tempFilePath = path.join(tempUploadDir, fileName);
-//     const finalFilePath = path.join(finalUploadDir, fileName);
-
-//     let deleted = false;
-
-//     // Try to delete from temp directory
-//     try {
-//       await unlink(tempFilePath);
-//       deleted = true;
-//     } catch (error) {
-//       if (error.code !== "ENOENT") {
-//         throw error;
-//       }
-//     }
-
-//     // If not found in temp, try to delete from final directory
-//     if (!deleted) {
-//       try {
-//         await Suppliers.updateOne(
-//           { supplierImage: fileName },
-//           { $unset: { supplierImage: 1 } }
-//         );
-//         await unlink(finalFilePath);
-//         deleted = true;
-//       } catch (error) {
-//         if (error.code !== "ENOENT") {
-//           throw error;
-//         }
-//       }
-//     }
-
-//     if (deleted) {
-//       return NextResponse.json(
-//         { message: "File deleted successfully" },
-//         { status: 200 }
-//       );
-//     } else {
-//       return NextResponse.json({ message: "File not found" }, { status: 404 });
-//     }
-//   } catch (error) {
-//     console.error("Error deleting file:", error);
-//     return NextResponse.json(
-//       { message: "Error deleting file" },
-//       { status: 500 }
-//     );
-//   }
-// }
-
 export async function DELETE(request) {
   try {
-    await connectMongoDB();
     const { searchParams } = new URL(request.url);
     const fileName = searchParams.get("fileName");
 
@@ -194,11 +130,11 @@ export async function DELETE(request) {
       );
     }
 
-    // Update the Suppliers collection to unset customerImage
+    // Update the Suppliers table to unset supplierImage
     try {
-      await Suppliers.updateOne(
-        { supplierImage: fileName },
-        { $unset: { supplierImage: 1 } }
+      await db.execute(
+        "UPDATE suppliers SET supplierImage = NULL WHERE supplierImage = ?",
+        [fileName]
       );
     } catch (error) {
       console.error("Error updating database:", error);

@@ -1,18 +1,19 @@
-import { getCurrentUser } from "../../../../../lib/getCurrentUser";
-import EmployeeSalarySlip from "../../../../../models/employeeSalarySlip";
-import { connectMongoDB } from "../../../../../lib/mongodb";
+import { getCurrentUser } from "../../../../../../lib/getCurrentUser";
+import db from "@/lib/db";
+
+/** @typedef {import("@/mysql_types/employeeSalarySlip").Row} Row */
+/** @typedef {import("@/mysql_types/employeeSalarySlip").Payload} Payload */
 
 export const GET = async (request, { params }) => {
   const { employeeId } = params;
   const currentUser = await getCurrentUser();
 
   try {
-    await connectMongoDB();
-    const salarySlips = await EmployeeSalarySlip.find({
-      employeeId: employeeId,
-      client: currentUser.client,
-    });
-    return new Response(JSON.stringify(salarySlips), { status: 200 });
+    const rows = await db.query(
+      `SELECT id AS _id, employeeId, date, startDate, endDate, payMethod, bankAcNumber, hourWorked, title, client, createdAt, updatedAt FROM hr_salary_slip WHERE employeeId = ? AND client = ?`,
+      [employeeId, currentUser.client]
+    );
+    return new Response(JSON.stringify(rows), { status: 200 });
   } catch (error) {
     return new Response("Failed to fetch salary slips", { status: 500 });
   }
@@ -20,7 +21,6 @@ export const GET = async (request, { params }) => {
 
 export const POST = async (request) => {
   try {
-    await connectMongoDB();
     const salarySlipData = await request.json();
     const currentUser = await getCurrentUser();
 
@@ -35,11 +35,26 @@ export const POST = async (request) => {
       );
     }
 
-    const newSalarySlip = await EmployeeSalarySlip.create({
-      ...salarySlipData,
-      client: currentUser.client,
-    });
-    return new Response(JSON.stringify(newSalarySlip), {
+    const result = await db.query(
+      `INSERT INTO hr_salary_slip (employeeId, date, startDate, endDate, payMethod, bankAcNumber, hourWorked, title, client, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())`,
+      [
+        salarySlipData.employeeId,
+        salarySlipData.date,
+        salarySlipData.startDate,
+        salarySlipData.endDate,
+        salarySlipData.payMethod,
+        salarySlipData.bankAcNumber,
+        salarySlipData.hourWorked,
+        salarySlipData.title,
+        currentUser.client,
+      ]
+    );
+    const newId = result.insertId;
+    const newSalarySlip = await db.query(
+      `SELECT id AS _id, employeeId, date, startDate, endDate, payMethod, bankAcNumber, hourWorked, title, client, createdAt, updatedAt FROM hr_salary_slip WHERE id = ?`,
+      [newId]
+    );
+    return new Response(JSON.stringify(newSalarySlip[0]), {
       status: 201,
       headers: { "Content-Type": "application/json" },
     });

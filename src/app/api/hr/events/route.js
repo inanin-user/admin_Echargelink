@@ -1,50 +1,46 @@
-import { connectMongoDB } from "../../../../lib/mongodb";
-import Event from "../../../../models/event";
-import { NextResponse } from "next/server";
+import db from "@/lib/db";
+
+/** @typedef {import("@/mysql_types/event").EventRow} EventRow */
+/** @typedef {import("@/mysql_types/event").EventPayload} EventPayload */
 
 export const POST = async (request) => {
   try {
+    /** @type {EventPayload} */
     const event = await request.json();
-    await connectMongoDB();
 
     const [day, month, year] = event.date.split("-");
     const eventDate = `${day}-${month}-${year}`;
 
-    // Check if any event exists for the given employee IDs and date
-    const existingEvents = await Event.find({
-      employeeId: { $in: event.employeeIds },
-      date: eventDate,
-    });
+    const [existingEvents] = await db.query(
+      `SELECT id FROM hr_events WHERE employee_id IN (?) AND date = ?`,
+      [event.employeeIds, eventDate]
+    );
 
     if (existingEvents.length > 0) {
-      return NextResponse.json(
-        {
+      return new Response(
+        JSON.stringify({
           message: `An event already exists for one or more employees on the specified date`,
-        },
+        }),
         { status: 400 }
       );
     }
 
-    // If no existing events, create new events
     for (const employeeId of event.employeeIds) {
-      await Event.create({
-        ...event,
-        employeeId: employeeId,
-      });
+      await db.execute(
+        `INSERT INTO hr_events (employee_id, date, start_time, end_time, description, color) VALUES (?, ?, ?, ?, ?, ?)`,
+        [employeeId, event.date, event.startTime, event.endTime, event.description, event.color]
+      );
     }
 
-    return NextResponse.json({ message: "Events added" }, { status: 201 });
+    return new Response(JSON.stringify({ message: "Events added" }), { status: 201 });
   } catch (error) {
-    return NextResponse.json({ message: error.message }, { status: 500 });
+    return new Response(JSON.stringify({ message: error.message }), { status: 500 });
   }
 };
 
-export const GET = async (request) => {
+export const GET = async () => {
   try {
-    await connectMongoDB();
-
-    const events = await Event.find();
-
+    const [events] = await db.query(`SELECT id AS _id, employee_id, date, start_time AS startTime, end_time AS endTime, description, color FROM hr_events`);
     return new Response(JSON.stringify(events), { status: 200 });
   } catch (error) {
     return new Response("Failed to fetch all events", { status: 500 });
@@ -53,26 +49,20 @@ export const GET = async (request) => {
 
 export const PATCH = async (request) => {
   try {
-    await connectMongoDB();
+    /** @type {EventPayload & { _id: number }} */
     const eventData = await request.json();
+    const { _id, employeeId, date, startTime, endTime, description, color } = eventData;
 
-    const { _id, employeeId, date, startTime, endTime, description, color } =
-      eventData;
-
-    const existingEvent = await Event.findById(_id);
-
-    if (!existingEvent) {
+    const [rows] = await db.query(`SELECT id FROM hr_events WHERE id = ?`, [_id]);
+    if (rows.length === 0) {
       return new Response("Event not found", { status: 404 });
     }
 
-    existingEvent.employeeId = employeeId;
-    existingEvent.date = date;
-    existingEvent.startTime = startTime;
-    existingEvent.endTime = endTime;
-    existingEvent.description = description;
-    existingEvent.color = color;
+    await db.execute(
+      `UPDATE hr_events SET employee_id = ?, date = ?, start_time = ?, end_time = ?, description = ?, color = ? WHERE id = ?`,
+      [employeeId, date, startTime, endTime, description, color, _id]
+    );
 
-    await existingEvent.save();
     return new Response("Successfully updated the event", { status: 200 });
   } catch (error) {
     return new Response(`Error updating event: `, { status: 500 });
@@ -81,11 +71,8 @@ export const PATCH = async (request) => {
 
 export const DELETE = async (request) => {
   try {
-    await connectMongoDB();
     const { _id } = await request.json();
-
-    await Event.findByIdAndDelete(_id);
-
+    await db.execute(`DELETE FROM hr_events WHERE id = ?`, [_id]);
     return new Response("Event deleted successfully", { status: 200 });
   } catch (error) {
     return new Response("Failed to delete event", { status: 500 });

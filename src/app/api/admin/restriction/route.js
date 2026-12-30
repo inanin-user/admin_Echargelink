@@ -1,23 +1,16 @@
-import { connectMongoDB } from "@/lib/mongodb";
-import BackendUser from "../../../../models/BackendUser";
-import { NextResponse } from "next/server";
+import db from "@/lib/db";
+
+/** @typedef {import("@/mysql_types/accounts").BackendUser} BackendUser */
 
 export async function POST(req) {
   try {
     const { id, pages } = await req.json();
-    await connectMongoDB();
-
-    const account = await BackendUser.findById(id);
-
-    if (!account) {
-      return NextResponse.json(
-        { message: "Account not found" },
-        { status: 404 }
-      );
+    const [accountRows] = await db.query('SELECT * FROM backend_users WHERE id = ?', [id]);
+    if (accountRows.length === 0) {
+      return NextResponse.json({ message: "Account not found" }, { status: 404 });
     }
-
-    account.restriction = pages;
-    await account.save();
+    const account = accountRows[0];
+    await db.execute('UPDATE backend_users SET restriction = ? WHERE id = ?', [JSON.stringify(pages), id]);
     return NextResponse.json({ message: "Restriction updated successfully" });
   } catch (error) {
     console.error(error);

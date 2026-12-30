@@ -1,16 +1,18 @@
 import { NextResponse } from "next/server";
-import { connectMongoDB } from "../../../../lib/mongodb";
-import Order from "../../../../models/orders";
-import Log from "../../../../models/Log";
+import db from "@/lib/db";
 import { getCurrentUser } from "../../../../lib/getCurrentUser";
+/** @typedef {import("@/mysql_types/orders").OrdersRow} OrdersRow */
+/** @typedef {import("@/mysql_types/log").LogPayload} LogPayload */
 
 export async function POST(req) {
   const { orderId, voidRemark } = await req.json();
-  await connectMongoDB();
-
   const currentUser = await getCurrentUser();
 
-  const order = await Order.findById(orderId);
+  const [{ order }] = await db.query(
+    `SELECT * FROM orders WHERE id = ?`,
+    [orderId]
+  );
+
   if (!order) {
     return NextResponse.json({ message: "Order not found", status: 404 });
   }
@@ -19,16 +21,19 @@ export async function POST(req) {
     return NextResponse.json({ message: "Order is void", status: 404 });
   }
 
-  order.void = true;
-  order.voidRemark = voidRemark;
-  await order.save();
+  await db.query(
+    `UPDATE orders SET void = ?, void_remark = ? WHERE id = ?`,
+    [true, voidRemark, orderId]
+  );
 
-  await Log.create({
-    title: `Order #${order.orderNumber} is void`,
-    page: "Orders",
-    username: currentUser.username,
-    // client: "Alalba"
-  });
+  await db.query(
+    `INSERT INTO logs (username, page, title, created_at, updated_at) VALUES (?, ?, ?, NOW(), NOW())`,
+    [
+      currentUser.username,
+      "Orders",
+      `Order #${order.orderNumber} is void`,
+    ]
+  );
 
   return NextResponse.json({
     message: "Order voided successfully",

@@ -1,19 +1,19 @@
-import { connectMongoDB } from "../../../lib/mongodb";
+import db from "@/lib/db";
 import { NextResponse } from "next/server";
-import Invoice from "../../../models/invoice";
 import { getCurrentUser } from "@/lib/getCurrentUser";
+/** @typedef {import("@/mysql_types/invoice").InvoiceRow} InvoiceRow */
 
 export async function GET() {
   try {
-    await connectMongoDB();
     const currentUser = await getCurrentUser();
 
-    const invoices = await Invoice.find({
-      client: currentUser.client,
-      status: "paid",
-    }).sort({
-      createdAt: -1,
-    });
+    const invoices = await db.execute(
+      `SELECT id AS _id, quotationNumber, invoiceNumber, client, title, customerInfo, subtotal, total, paymentType, status, discount, appendix, dueDate, depositDetails, installmentDetails, created_at, updated_at
+       FROM invoices
+       WHERE client = ? AND status = 'paid'
+       ORDER BY created_at DESC`,
+      [currentUser.client]
+    );
     return NextResponse.json(invoices);
   } catch (err) {
     return NextResponse.json(
@@ -23,13 +23,16 @@ export async function GET() {
   }
 }
 
-
 export async function POST(req) {
   try {
-    await connectMongoDB();
     const { id } = await req.json();
 
-    const invoice = await Invoice.findById(id);
+    const [invoice] = await db.execute(
+      `SELECT id AS _id, quotationNumber, invoiceNumber, client, title, customerInfo, subtotal, total, paymentType, status, discount, appendix, dueDate, depositDetails, installmentDetails, created_at, updated_at
+       FROM invoices
+       WHERE id = ?`,
+      [id]
+    );
 
     if (!invoice) {
       return NextResponse.json(

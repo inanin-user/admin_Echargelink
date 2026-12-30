@@ -1,32 +1,33 @@
-import { connectMongoDB } from "../../../../lib/mongodb";
-import Product from "../../../../models/products";
+import db from "@/lib/db";
 import { NextResponse } from "next/server";
+
+/** @typedef {import("@/mysql_types/products").Product} Product */
 
 export async function POST(request) {
   try {
     const { id, manageVariants } = await request.json();
-    await connectMongoDB();
-    if (manageVariants) {
-      const product = await Product.findOne({
-        "productVariants.id": id,
-      });
-      if (!product) {
-        return NextResponse.json(
-          { error: "Product not found" },
-          { status: 404 }
-        );
-      }
 
+    if (manageVariants) {
+      // Query product that has the specified variant id
+      const query = `SELECT p.*, JSON_EXTRACT(p.data, '$.productVariants') AS productVariants
+        FROM products p
+        JOIN product_variants pv ON pv.product_id = p.id
+        WHERE pv.variant_id = ?`;
+      const [rows] = await db.execute(query, [id]);
+      if (!rows || rows.length === 0) {
+        return NextResponse.json({ error: "Product not found" }, { status: 404 });
+      }
+      const product = rows[0];
       return NextResponse.json(product);
     } else {
-      const product = await Product.findById(id);
-      if (!product) {
-        return NextResponse.json(
-          { error: "Product not found" },
-          { status: 404 }
-        );
+      const query = `SELECT p.*, JSON_EXTRACT(p.data, '$.productVariants') AS productVariants
+        FROM products p
+        WHERE p.id = ?`;
+      const [rows] = await db.execute(query, [id]);
+      if (!rows || rows.length === 0) {
+        return NextResponse.json({ error: "Product not found" }, { status: 404 });
       }
-
+      const product = rows[0];
       return NextResponse.json(product);
     }
   } catch (error) {

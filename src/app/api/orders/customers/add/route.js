@@ -1,43 +1,48 @@
-import { connectMongoDB } from "../../../../../lib/mongodb";
-import Users from "../../../../../models/users";
-import Customers from "../../../../../models/customers";
 import { NextResponse } from "next/server";
+import db from "@/lib/db";
 import { getCurrentUser } from "@/lib/getCurrentUser";
+
+/** @typedef {import("@/mysql_types/users").Row} UserRow */
+/** @typedef {import("@/mysql_types/customers").Row} CustomerRow */
 
 export async function POST(request) {
   const { email } = await request.json();
 
   try {
-    await connectMongoDB();
     const currentUser = await getCurrentUser();
 
-    let customer = await Customers.findOne({
-      email,
-      client: currentUser.client,
-    });
+    // Find existing customer by email and client
+    const [customerRows] = await db.query(
+      `SELECT id, email, name, phoneNumber, address, client, additionalContact, customerImage FROM customers WHERE email = ? AND client = ?`,
+      [email, currentUser.client]
+    );
+    let customer = customerRows[0] ?? null;
+
     if (!customer) {
-      const user = await Users.findOne({ email, client: currentUser.client });
+      // Find user with the same email
+      const [userRows] = await db.query(
+        `SELECT id, email, name, phoneNumber FROM users WHERE email = ? AND client = ?`,
+        [email, currentUser.client]
+      );
+      const user = userRows[0] ?? null;
       if (!user) {
-        return NextResponse.json(
-          { message: "User not found" },
-          { status: 404 }
-        );
+        return NextResponse.json({ message: "User not found" }, { status: 404 });
       }
-      // Create new customer
-      customer = new Customers({
+      // Insert new customer
+      const [insertResult] = await db.query(
+        `INSERT INTO customers (email, name, phoneNumber, address, client) VALUES (?, ?, ?, ?, ?)`,
+        [user.email, JSON.stringify({ english: user.name, chinese: "" }), user.phoneNumber, JSON.stringify({ english: "", chinese: "" }), currentUser.client]
+      );
+      customer = {
+        id: insertResult.insertId,
         email: user.email,
-        name: {
-          english: user.name,
-          chinese: "",
-        },
+        name: { english: user.name, chinese: "" },
         phoneNumber: user.phoneNumber,
-        address: {
-          english: "",
-          chinese: "",
-        },
-        client: currentUser.client
-      });
-      await customer.save();
+        address: { english: "", chinese: "" },
+        client: currentUser.client,
+        additionalContact: null,
+        customerImage: null,
+      };
     }
 
     return NextResponse.json(
@@ -54,15 +59,12 @@ export async function POST(request) {
         },
         additionalContact: customer.additionalContact,
         client: currentUser.client,
-        customerImage: customer.customerImage
+        customerImage: customer.customerImage,
       },
       { status: 200 }
     );
   } catch (error) {
     console.error("Error in customer creation:", error);
-    return NextResponse.json(
-      { message: "Failed to add customer", error },
-      { status: 500 }
-    );
+    return NextResponse.json({ message: "Failed to add customer", error }, { status: 500 });
   }
 }

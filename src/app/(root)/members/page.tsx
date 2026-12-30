@@ -1,17 +1,22 @@
-import CustomersComponent from "@/components/customers/CustomersComponent";
 import { getSession } from "@/lib/session";
-import { IronSession } from "iron-session";
+import db from "@/lib/db";
+import { toClient } from "@/lib/mongoCompat";
 import React from "react";
-import { SessionData } from "../../../../types/session";
-import BackendUser from "@/models/BackendUser";
+import type { BackendUserRow } from "@/mysql_types/backendUser";
 import MembersComponent from "@/components/members/MembersComponent";
 
 const page = async () => {
-  const session = (await getSession()) as IronSession<SessionData>;
-  const currentUser = await BackendUser.findById(
-    session.user ? session.user.id : ""
+  const session = await getSession();
+  const userId = session?.user?.id ?? "";
+  const [rows] = await db.query(
+    "SELECT * FROM backend_users WHERE id = ? LIMIT 1",
+    [userId]
   );
-  return <MembersComponent currentUser={currentUser}/>;
+  const currentUserRow = /** @type {BackendUserRow | undefined} */ (
+    /** @type {BackendUserRow[]} */ (rows)[0]
+  );
+  const currentUser = currentUserRow ? toClient(currentUserRow) : undefined;
+  return <MembersComponent currentUser={currentUser} />;
 };
 
 export default page;

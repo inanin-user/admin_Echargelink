@@ -1,63 +1,19 @@
 import { NextResponse } from "next/server";
-import { writeFile, mkdir } from "fs/promises";
 import path from "path";
-import { connectMongoDB } from "../../../../lib/mongodb";
-import Settings from "../../../../models/settings";
+import { writeFile, mkdir } from "fs/promises";
+import db from "@/lib/db";
 
-// export async function POST(req) {
-//   try {
-//     const formData = await req.formData();
-//     const file = formData.get("file");
+/** @typedef {import("@/mysql_types/settings").Row} SettingsRow */
 
-//     if (!file) {
-//       return NextResponse.json(
-//         { error: "No file uploaded" },
-//         { status: 400 }
-//       );
-//     }
-
-//     const bytes = await file.arrayBuffer();
-//     const buffer = Buffer.from(bytes);
-
-//     // Create uploads directory if it doesn't exist
-//     const uploadDir = path.join(process.cwd(), "public", "uploads", "company");
-//     await mkdir(uploadDir, { recursive: true });
-
-//     const fileName = `${Date.now()}-${file.name}`;
-//     const filePath = path.join(uploadDir, fileName);
-
-//     await writeFile(filePath, buffer);
-
-//     // Update settings in database
-//     await connectMongoDB();
-//     await Settings.findOneAndUpdate(
-//       {},
-//       { $set: { companyImage: fileName } },
-//       { upsert: true }
-//     );
-
-//     const imageUrl = `/uploads/company/${fileName}`;
-
-//     return NextResponse.json({
-//       message: "File uploaded successfully",
-//       fileName,
-//       imageUrl
-//     });
-//   } catch (error) {
-//     console.error("Error uploading file:", error);
-//     return NextResponse.json(
-//       { error: "Error uploading file" },
-//       { status: 500 }
-//     );
-//   }
-// }
 export async function POST(req) {
   try {
-    // Step 1: Connect to MongoDB first (validation/business logic)
-    await connectMongoDB();
+    // Step 1: Connect to MySQL (via db helper)
+    const { pool } = db;
 
     // Get current settings for validation or backup
-    const currentSettings = await Settings.findOne({});
+    const [rows] = await pool.execute("SELECT * FROM settings LIMIT 1");
+    /** @type {SettingsRow | undefined} */
+    const currentSettings = rows[0];
     console.log("Current settings retrieved:", currentSettings?.companyImage);
 
     // Step 2: Get the uploaded file from request
@@ -89,25 +45,24 @@ export async function POST(req) {
 
     const uploadResult = await uploadResponse.json();
 
-    // Step 4: Update MongoDB with the new filename
-    await Settings.findOneAndUpdate(
-      {},
-      { $set: { companyImage: uploadResult.fileName } },
-      { upsert: true }
-    );
+    // Step 4: Update MySQL with the new filename
+    const fileName = uploadResult.fileName;
+    const sqlUpdate = "UPDATE settings SET company_image = ?, updated_at = NOW() WHERE id = 1";
+    const [result] = await pool.execute(sqlUpdate, [fileName]);
+    if (result.affectedRows === 0) {
+      const sqlInsert = "INSERT INTO settings (id, company_image, created_at, updated_at) VALUES (1, ?, NOW(), NOW())";
+      await pool.execute(sqlInsert, [fileName]);
+    }
 
     return NextResponse.json({
       message: "Company logo updated successfully",
-      fileName: uploadResult.fileName,
+      fileName,
       imageUrl: uploadResult.imageUrl,
       previousLogo: currentSettings?.companyImage || null,
     });
   } catch (error) {
     console.error("Error in company logo update:", error);
-    return NextResponse.json(
-      { error: "Error updating company logo" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Error updating company logo" }, { status: 500 });
   }
 }
 
@@ -117,28 +72,21 @@ export async function DELETE(req) {
     const fileName = searchParams.get("fileName");
 
     if (!fileName) {
-      return NextResponse.json(
-        { error: "No filename provided" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "No filename provided" }, { status: 400 });
     }
 
     // Update database to remove image reference
-    await connectMongoDB();
-    await Settings.findOneAndUpdate(
-      {},
-      { $set: { companyImage: null } },
-      { upsert: true }
-    );
+    const { pool } = db;
+    const sqlUpdate = "UPDATE settings SET company_image = NULL WHERE id = 1";
+    const [result] = await pool.execute(sqlUpdate);
+    if (result.affectedRows === 0) {
+      const sqlInsert = "INSERT INTO settings (id, company_image, created_at, updated_at) VALUES (1, NULL, NOW(), NOW())";
+      await pool.execute(sqlInsert);
+    }
 
-    return NextResponse.json({
-      message: "Image reference removed successfully",
-    });
+    return NextResponse.json({ message: "Image reference removed successfully" });
   } catch (error) {
     console.error("Error deleting image:", error);
-    return NextResponse.json(
-      { error: "Error deleting image" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Error deleting image" }, { status: 500 });
   }
 }

@@ -1,49 +1,71 @@
 import { NextResponse } from "next/server";
-import { connectMongoDB } from "../../../../../lib/mongodb";
-import Prospects from "../../../../../models/prospects";
-import Customers from "../../../../../models/customers";
+import db from "@/lib/db";
 import { getSession } from "../../../../../lib/session";
-import BackendUser from "../../../../../models/BackendUser";
+import { readFileSync } from "fs";
+/** @typedef {import("@/mysql_types/backendUser").BackendUserRow} BackendUserRow */
+/** @typedef {import("@/mysql_types/customers").CustomersRow} CustomersRow */
+/** @typedef {import("@/mysql_types/prospects").ProspectsRow} ProspectsRow */
 
 export async function POST(req) {
   const { email } = await req.json();
-  await connectMongoDB();
   const session = await getSession();
-  const currentUser = await BackendUser.findById(
-    session.user ? session.user.id : ""
+  const currentUserId = session?.user?.id ?? "";
+
+  // Fetch current backend user
+  const currentUserResult = await db.execute(
+    "SELECT id, client FROM backend_users WHERE id = ? AND deleted_at IS NULL",
+    [currentUserId]
   );
+  const currentUser = currentUserResult[0];
+
+  if (!currentUser) {
+    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  }
+
+  const clientId = currentUser.client;
 
   try {
-    const prospect = await Prospects.findOne({
-      email,
-      client: currentUser.client,
-    });
+    // Find prospect
+    const prospectResult = await db.execute(
+      "SELECT * FROM prospects WHERE email = ? AND client = ? AND deleted_at IS NULL",
+      [email, clientId]
+    );
+    const prospect = prospectResult[0];
 
-    const findIfExist = await Customers.findOne({
-      email,
-      client: currentUser.client,
-    });
+    if (!prospect) {
+      return NextResponse.json({ message: "Prospect not found" }, { status: 404 });
+    }
 
-    if (findIfExist) {
+    // Check if customer already exists
+    const existingCustomerResult = await db.execute(
+      "SELECT * FROM customers WHERE email = ? AND client = ? AND deleted_at IS NULL",
+      [email, clientId]
+    );
+    if (existingCustomerResult.length) {
       return NextResponse.json(
         { message: "Customer email already exists" },
         { status: 409 }
       );
     }
 
-    await Customers.create({
-      email,
-      client: currentUser.client,
-      name: prospect.name,
-      phoneNumber: prospect.phoneNumber,
-      address: prospect.address,
-    });
+    // Insert new customer
+    const insertResult = await db.execute(
+      `INSERT INTO customers (email, client, name, phone_number, address)
+       VALUES (?, ?, ?, ?, ?)`,
+      [
+        email,
+        clientId,
+        prospect.name,
+        prospect.phoneNumber,
+        JSON.stringify(prospect.address)
+      ]
+    );
 
     return NextResponse.json({ message: "Customer created" }, { status: 201 });
   } catch (error) {
     console.error("Error creating customer:", error);
     return NextResponse.json(
-      { message: "Failed to create customer", error },
+      { message: "Failed to create customer", error: error.message },
       { status: 500 }
     );
   }

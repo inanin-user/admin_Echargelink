@@ -1,87 +1,18 @@
 import { NextResponse } from "next/server";
-import { connectMongoDB } from "../../../../../lib/mongodb";
-import Suppliers from "../../../../../models/suppliers";
-import Customers from "../../../../../models/customers";
+import db from "@/lib/db";
 import { getSession } from "../../../../../lib/session";
 import BackendUser from "../../../../../models/BackendUser";
 import path from "path";
 import fs from "fs/promises";
 
-// const supplierDir = path.join(process.cwd(), "public", "uploads", "suppliers");
-
-// const customerDir = path.join(process.cwd(), "public", "uploads", "customers");
-
-// export async function POST(req) {
-//   const { email } = await req.json();
-//   await connectMongoDB();
-//   const session = await getSession();
-//   const currentUser = await BackendUser.findById(
-//     session.user ? session.user.id : ""
-//   );
-
-//   try {
-//     const supplier = await Suppliers.findOne({
-//       email,
-//       client: currentUser.client,
-//     });
-
-//     const findIfExist = await Customers.findOne({
-//       email,
-//       client: currentUser.client,
-//     });
-
-//     if (findIfExist) {
-//       return NextResponse.json(
-//         { message: "Customer email already exists" },
-//         { status: 409 }
-//       );
-//     }
-
-//     let customerImage = "";
-//     if (supplier.supplierImage) {
-//       // Construct full source and destination paths
-//       const sourcePath = path.join(supplierDir, supplier.supplierImage);
-//       const newFileName = supplier.supplierImage.replace("supplier", "customer");
-//       const destPath = path.join(customerDir, newFileName);
-
-//       try {
-//         // Ensure destination directory exists
-//         await fs.mkdir(supplierDir, { recursive: true });
-//         // Copy the file
-//         await fs.copyFile(sourcePath, destPath);
-//         customerImage = newFileName;
-//       } catch (copyError) {
-//         console.error("Error copying image:", copyError);
-//       }
-//     }
-
-//     await Customers.create({
-//       email,
-//       client: currentUser.client,
-//       name: supplier.name,
-//       phoneNumber: supplier.phoneNumber,
-//       address: supplier.address,
-//       customerImage
-//     });
-
-//     return NextResponse.json({ message: "Customer created" }, { status: 201 });
-//   } catch (error) {
-//     console.error("Error creating customer:", error);
-//     return NextResponse.json(
-//       { message: "Failed to create customer", error },
-//       { status: 500 }
-//     );
-//   }
-// }
+/** @typedef {import("@/mysql_types/suppliers").Supplier} Supplier */
+/** @typedef {import("@/mysql_types/customers").Customer} Customer */
 
 export async function POST(req) {
   try {
     const { email } = await req.json();
-    await connectMongoDB();
     const session = await getSession();
-    const currentUser = await BackendUser.findById(
-      session.user ? session.user.id : ""
-    );
+    const currentUser = await BackendUser.findById(session.user ? session.user.id : "");
 
     if (!currentUser) {
       return NextResponse.json(
@@ -90,11 +21,12 @@ export async function POST(req) {
       );
     }
 
-    // Check for existing supplier and customer
-    const supplier = await Suppliers.findOne({
-      email,
-      client: currentUser.client,
-    });
+    // Find supplier by email and client
+    const supplierRow = await db.query(
+      `SELECT * FROM suppliers WHERE email = ? AND client = ? LIMIT 1`,
+      [email, currentUser.client]
+    );
+    const supplier = supplierRow[0];
 
     if (!supplier) {
       return NextResponse.json(
@@ -103,12 +35,12 @@ export async function POST(req) {
       );
     }
 
-    const findIfExist = await Customers.findOne({
-      email,
-      client: currentUser.client,
-    });
-
-    if (findIfExist) {
+    // Check if customer already exists
+    const customerRow = await db.query(
+      `SELECT * FROM customers WHERE email = ? AND client = ? LIMIT 1`,
+      [email, currentUser.client]
+    );
+    if (customerRow[0]) {
       return NextResponse.json(
         { message: "Customer email already exists" },
         { status: 409 }
@@ -117,7 +49,6 @@ export async function POST(req) {
 
     let customerImage = "";
     if (supplier.supplierImage) {
-      // Call the cPanel file handler API to copy the image
       try {
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/suppliers/convert/customer`,
@@ -132,28 +63,22 @@ export async function POST(req) {
             }),
           }
         );
-
         if (!response.ok) {
           throw new Error(`File handler API error: ${response.statusText}`);
         }
-
         const data = await response.json();
         customerImage = data.newFileName || "";
       } catch (error) {
         console.error("Error calling file handler API:", error);
-        customerImage = ""; // Continue without image on failure
+        customerImage = "";
       }
     }
 
-    // Create the customer in MongoDB
-    await Customers.create({
-      email,
-      client: currentUser.client,
-      name: supplier.name,
-      phoneNumber: supplier.phoneNumber,
-      address: supplier.address,
-      customerImage,
-    });
+    // Insert new customer
+    await db.execute(
+      `INSERT INTO customers (email, client, name, phoneNumber, address, customerImage) VALUES (?, ?, ?, ?, ?, ?)`,
+      [email, currentUser.client, JSON.stringify(supplier.name), supplier.phoneNumber, JSON.stringify(supplier.address), customerImage]
+    );
 
     return NextResponse.json({ message: "Customer created" }, { status: 201 });
   } catch (error) {

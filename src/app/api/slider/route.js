@@ -1,169 +1,54 @@
 import { NextResponse } from "next/server";
-import { connectMongoDB } from "../../../lib/mongodb";
-import Slider from "../../../models/slider";
-import { getCurrentUser } from "../../../lib/getCurrentUser";
 import path from "path";
 import { unlink } from "fs/promises";
+import db from "@/lib/db";
+import type { Slider } from "@/mysql_types/slider";
 
 const finalUploadDir = path.join(process.cwd(), "public", "uploads", "sliders");
-
-export async function DELETE(req) {
   try {
-    await connectMongoDB();
-    const { id } = await req.json();
+    // Update the slider record in MySQL
+    const updateSql = `UPDATE sliders SET page_title = ?, page_description = ?, page_buttonText = ?, page_buttonUrl = ?, page_image = ?, page_color = ? WHERE id = ?`;
+    const [result] = await db.execute(updateSql, [data.title, data.description, data.buttonText, data.buttonUrl, data.image, data.color, data.id]);
 
-    const sliderObject = await Slider.findOne({ "page._id": id });
-
-    const specificObject = sliderObject.page.find(
-      (item) => item._id.toString() === id
-    );
-
-    const finalFilePath = path.join(finalUploadDir, specificObject.image);
-
-    try {
-      await unlink(finalFilePath);
-    } catch (err) {
-      if (err.code !== "ENOENT") {
-        throw err;
-      }
-    }
-
-    const slider = await Slider.findOneAndUpdate(
-      { "page._id": id },
-      { $pull: { page: { _id: id } } },
-      { new: true }
-    );
-
-    if (!slider) {
+    if (result.affectedRows === 0) {
       return NextResponse.json({ error: "Slider not found" }, { status: 404 });
     }
 
+    // Retrieve the updated slider
+    const [rows] = await db.execute(`SELECT * FROM sliders WHERE id = ?`, [data.id]);
+    const slider = rows[0];
+
     return NextResponse.json({
-      message: "Slider deleted successfully",
+      message: "Slider updated successfully",
       slider: slider,
     });
   } catch (err) {
-    return NextResponse.json(
-      {
-        message: "Failed to delete slider",
-        error: err.message,
-      },
-      { status: 500 }
-    );
+    console.error("Error updating slider:", err);
+    return NextResponse.json({ message: err.message }, { status: 500 });
   }
-}
-export async function GET(req) {
-  try {
-    await connectMongoDB();
-    const currentUser = await getCurrentUser();
-
-    if (!currentUser) {
-      return NextResponse.json(
-        { message: "Unauthorized", error: "User session not found" },
-        { status: 401 }
-      );
-    }
-
-    const client = currentUser.client || "Alalba";
-    const slider = await Slider.findOne({ client });
-
-    return NextResponse.json(slider?.page || []);
-  } catch (err) {
-    return NextResponse.json(
-      {
-        message: "Failed to fetch slider",
-        error: err.message,
-      },
-      { status: 500 }
-    );
-  }
-}
-// export async function PATCH(req) {
-//   try {
-//     await connectMongoDB();
-
-//     const data = await req.json();
-
-//     const sliderObject = await Slider.findOne({ "page._id": data.id });
-
-//     const specificObject = sliderObject.page.find(
-//       (item) => item._id.toString() === data.id
-//     );
-
-//     const finalFilePath = path.join(finalUploadDir, specificObject.image);
-
-//     try {
-//       await unlink(finalFilePath);
-//     } catch (err) {
-//       if (err.code !== "ENOENT") {
-//         throw err;
-//       }
-//     }
-
-//     const slider = await Slider.findOneAndUpdate(
-//       { "page._id": data.id },
-//       {
-//         $set: {
-//           "page.$.title": data.title,
-//           "page.$.description": data.description,
-//           "page.$.buttonUrl": data.buttonUrl,
-//           "page.$.buttonText": data.buttonText,
-//           "page.$.image": data.image,
-//           "page.$.color": data.color,
-//         },
-//       },
-//       { new: true }
-//     );
-
-//     if (!slider) {
-//       return NextResponse.json({ error: "Slider not found" }, { status: 404 });
-//     }
-
-//     return NextResponse.json({
-//       message: "Slider updated successfully",
-//       slider: slider,
-//     });
-//   } catch (err) {
-//     console.error("Error updating slider:", err);
-//     return NextResponse.json({ message: err.message }, { status: 500 });
-//   }
-// }
-
 export async function PATCH(req) {
   try {
-    // Step 1: Connect to MongoDB first
-    await connectMongoDB();
-
     const data = await req.json();
 
-    // Step 2: Find and validate the slider object
-    const sliderObject = await Slider.findOne({ "page._id": data.id });
+    // Retrieve the current slider
+    const [rows] = await db.execute(`SELECT * FROM sliders WHERE id = ?`, [data.id]);
+    const sliderObject = rows[0];
 
     if (!sliderObject) {
       return NextResponse.json({ error: "Slider not found" }, { status: 404 });
     }
 
-    const specificObject = sliderObject.page.find(
-      (item) => item._id.toString() === data.id
-    );
-
-    if (!specificObject) {
-      return NextResponse.json({ error: "Slider page not found" }, { status: 404 });
-    }
-
-    // Step 3: Delete old image file if it exists and is different from new image
-    if (specificObject.image && specificObject.image !== data.image) {
+    // Delete old image file if it exists and is different from new image
+    if (sliderObject.page_image && sliderObject.page_image !== data.image) {
       const deleteUrl = `${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/slider`;
-      
       try {
         const deleteResponse = await fetch(deleteUrl, {
           method: "PATCH",
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ fileName: specificObject.image }),
+          body: JSON.stringify({ fileName: sliderObject.page_image }),
         });
-
         const deleteResult = await deleteResponse.json();
         console.log("Old image deletion result:", deleteResult.message);
       } catch (deleteError) {
@@ -172,27 +57,23 @@ export async function PATCH(req) {
       }
     }
 
-    // Step 4: Update the slider in MongoDB
-    const slider = await Slider.findOneAndUpdate(
-      { "page._id": data.id },
-      {
-        $set: {
-          "page.$.title": data.title,
-          "page.$.description": data.description,
-          "page.$.buttonUrl": data.buttonUrl,
-          "page.$.buttonText": data.buttonText,
-          "page.$.image": data.image,
-          "page.$.color": data.color,
-        },
-      },
-      { new: true }
-    );
+    // Update the slider in MySQL
+    const updateSql = `UPDATE sliders SET page_title = ?, page_description = ?, page_buttonText = ?, page_buttonUrl = ?, page_image = ?, page_color = ? WHERE id = ?`;
+    await db.execute(updateSql, [data.title, data.description, data.buttonText, data.buttonUrl, data.image, data.color, data.id]);
 
     return NextResponse.json({
       message: "Slider updated successfully",
-      slider: slider,
-      oldImageDeleted: specificObject.image !== data.image,
-      previousImage: specificObject.image
+      slider: {
+        id: data.id,
+        page_title: data.title,
+        page_description: data.description,
+        page_buttonText: data.buttonText,
+        page_buttonUrl: data.buttonUrl,
+        page_image: data.image,
+        page_color: data.color,
+      },
+      oldImageDeleted: sliderObject.page_image !== data.image,
+      previousImage: sliderObject.page_image
     });
 
   } catch (err) {
@@ -200,8 +81,6 @@ export async function PATCH(req) {
     return NextResponse.json({ message: err.message }, { status: 500 });
   }
 }
-
-
 export async function POST(req) {
   const validateUrl = (url) => {
     if (url.startsWith("/")) {
@@ -212,17 +91,16 @@ export async function POST(req) {
       "^(https?:\\/\\/)?" + // protocol
         "((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|" + // domain name
         "((\\d{1,3}\\.){3}\\d{1,3}))" + // OR ip (v4) address
-        "(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*" + // port and path
+        "(\\:\\d+)?(\\/[-a-z\\d%_.~+\$]*)*" + // port and path
         "(\\?[;&a-z\\d%_.~+=-]*)?" + // query string
         "(\\#[-a-z\\d_]*)?$",
-      "i" // fragment locator
+      "i"
     );
 
     return urlPattern.test(url);
   };
 
   try {
-    await connectMongoDB();
     const currentUser = await getCurrentUser();
 
     if (!currentUser) {
@@ -242,16 +120,24 @@ export async function POST(req) {
       );
     }
 
-    const existingSlider = await Slider.findOne({ client });
+    // Check if slider exists for the client
+    const [existingRows] = await db.execute(`SELECT * FROM sliders WHERE client = ?`, [client]);
+    if (existingRows.length > 0) {
+      const existingSlider = existingRows[0];
+      const currentPages = existingSlider.page ? JSON.parse(existingSlider.page) : [];
+      currentPages.push({
+        title: data.title,
+        description: data.description,
+        buttonText: data.buttonText,
+        buttonUrl: data.buttonUrl,
+        image: data.image,
+        color: data.color,
+      });
+      const updatedPageJson = JSON.stringify(currentPages);
+      await db.execute(`UPDATE sliders SET page = ? WHERE client = ?`, [updatedPageJson, client]);
 
-    if (existingSlider) {
-      if (!Array.isArray(existingSlider.page)) {
-        existingSlider.page = [];
-      }
-
-      existingSlider.page.push(data);
-
-      const updatedSlider = await existingSlider.save();
+      const [updatedRows] = await db.execute(`SELECT * FROM sliders WHERE client = ?`, [client]);
+      const updatedSlider = updatedRows[0];
 
       return NextResponse.json(
         {
@@ -262,10 +148,20 @@ export async function POST(req) {
       );
     }
 
-    const newSlider = await Slider.create({
-      client,
-      page: [data],
-    });
+    // Create new slider with the first page
+    const newPageObject = {
+      title: data.title,
+      description: data.description,
+      buttonText: data.buttonText,
+      buttonUrl: data.buttonUrl,
+      image: data.image,
+      color: data.color,
+    };
+    const pageArrayJson = JSON.stringify([newPageObject]);
+    await db.execute(`INSERT INTO sliders (client, page) VALUES (?, ?)`, [client, pageArrayJson]);
+
+    const [createdRows] = await db.execute(`SELECT * FROM sliders WHERE client = ?`, [client]);
+    const newSlider = createdRows[0];
 
     return NextResponse.json(
       {

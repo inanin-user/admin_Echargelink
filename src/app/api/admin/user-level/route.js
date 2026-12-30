@@ -1,44 +1,42 @@
-import { connectMongoDB } from "@/lib/mongodb";
-import BackendUser from "../../../../models/BackendUser";
-import { NextResponse } from "next/server";
+import db from '@/lib/db';
+
+/** @typedef {import('@/mysql_types/accounts').BackendUser} BackendUser */
 
 export async function PATCH(req) {
   try {
-    await connectMongoDB();
     const { id, action } = await req.json();
 
-    const account = await BackendUser.findById(id);
+    // Fetch account
+    const [accountRows] = await db.query('SELECT id AS _id, username, password, email, first_name AS firstName, last_name AS lastName, level, restriction, client, created_at, updated_at FROM backend_users WHERE id = ?', [id]);
+    const account = accountRows[0];
 
     if (!account) {
-      return NextResponse.json(
-        { message: "Account not found" },
-        { status: 404 }
-      );
+      return new Response(JSON.stringify({ message: 'Account not found' }), { status: 404 });
     }
 
-    if (action === "promote" && account.level === 3) {
-      account.level = 2;
-      account.restriction = [];
-    } else if (action === "promote" && account.level === 2) {
-      account.level = 1;
+    let newLevel = account.level;
+    let newRestriction = account.restriction;
+
+    if (action === 'promote' && account.level === 3) {
+      newLevel = 2;
+      newRestriction = JSON.stringify([]);
+    } else if (action === 'promote' && account.level === 2) {
+      newLevel = 1;
     }
 
-    if (action === "demote" && account.level === 2) {
-      account.level = 3;
-    } else if (action === "demote" && account.level === 1) {
-      account.level = 2;
+    if (action === 'demote' && account.level === 2) {
+      newLevel = 3;
+    } else if (action === 'demote' && account.level === 1) {
+      newLevel = 2;
     }
 
-    await account.save();
+    await db.query('UPDATE backend_users SET level = ?, restriction = ? WHERE id = ?', [newLevel, JSON.stringify(newRestriction), id]);
 
-    return NextResponse.json(
-      { message: "Account updated successfully", account },
-      { status: 200 }
-    );
+    const [updatedRows] = await db.query('SELECT id AS _id, username, password, email, first_name AS firstName, last_name AS lastName, level, restriction, client, created_at, updated_at FROM backend_users WHERE id = ?', [id]);
+    const updatedAccount = updatedRows[0];
+
+    return new Response(JSON.stringify({ message: 'Account updated successfully', account: updatedAccount }), { status: 200 });
   } catch (error) {
-    return NextResponse.json(
-      { message: "Error updating account", error },
-      { status: 400 }
-    );
+    return new Response(JSON.stringify({ message: 'Error updating account', error }), { status: 400 });
   }
 }

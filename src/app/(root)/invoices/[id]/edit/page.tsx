@@ -1,12 +1,11 @@
 import EditInvoiceComponent from "@/components/invoices/edit/EditInvoiceComponent";
-import { connectMongoDB } from "@/lib/mongodb";
-import Invoice from "@/models/invoice";
-import mongoose from "mongoose";
+import db from "@/lib/db";
 import { redirect } from "next/navigation";
-import React from "react";
-import { InvoiceType } from "../../../../../../types/invoice";
-import Client from "@/models/client";
+import { InvoiceRow } from "@/mysql_types/invoice";
+import { Client } from "@/mysql_types/clients";
 import { getCurrentUser } from "@/lib/getCurrentUser";
+
+const objectIdHexRegex = /^[0-9a-f]{24}$/i;
 
 const page = async ({
   params,
@@ -15,27 +14,39 @@ const page = async ({
     id: string;
   };
 }) => {
-  await connectMongoDB();
-
-  if (!mongoose.isValidObjectId(params.id)) {
+  // Validate ID
+  if (!objectIdHexRegex.test(params.id)) {
     redirect("/invoices");
   }
 
-  const invoice = (await Invoice.findById(params.id).lean()) as InvoiceType;
+  // Fetch invoice
+  const [invoiceRows] = await db.query(
+    "SELECT * FROM invoices WHERE id = ? LIMIT 1",
+    [params.id]
+  );
+  const invoice = /** @type {InvoiceRow | undefined} */ (
+    /** @type {InvoiceRow[]} */ (invoiceRows)[0]
+  );
 
   if (!invoice) {
     redirect("/invoices");
   }
 
   const currentUser = await getCurrentUser();
-  await connectMongoDB();
 
-  const client = await Client.findOne({ name: currentUser.client });
+  // Fetch client based on current user’s client name
+  const [clientRows] = await db.query(
+    "SELECT * FROM clients WHERE name = ? LIMIT 1",
+    [currentUser.client]
+  );
+  const client = /** @type {Client | undefined} */ (
+    /** @type {Client[]} */ (clientRows)[0]
+  );
 
   return (
     <EditInvoiceComponent
       invoice={invoice}
-      useWarehouseInventory={client.useWarewhouseInventory}
+      useWarehouseInventory={client?.useWarehouseInventory ?? false}
     />
   );
 };

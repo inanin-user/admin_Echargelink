@@ -1,48 +1,44 @@
 import { NextResponse } from "next/server";
-import { connectMongoDB } from "../../../../lib/mongodb";
-import Users from "../../../../models/users";
+import db from "@/lib/db";
 import { getSession } from "../../../../lib/session";
-import BackendUser from "../../../../models/BackendUser";
+
+/** @typedef {import("@/mysql_types/backendUser").BackendUserRow} BackendUserRow */
+/** @typedef {import("@/mysql_types/users").UserRow} UserRow */
 
 export async function PUT(req, { params }) {
-  await connectMongoDB();
-  // const session = await getSession();
-  // const currentUser = await BackendUser.findById(
-  //   session.user ? session.user.id : ""
-  // );
-
   try {
     const { id } = params;
     const memberData = await req.json();
 
     // Check if another user already has this phone number
     if (memberData.phoneNumber) {
-      const existingUserWithSamePhone = await Users.findOne({
-        phoneNumber: memberData.phoneNumber,
-        _id: { $ne: id }, // Exclude the current user being updated
-      });
-
-      if (existingUserWithSamePhone) {
+      const existingUserWithSamePhone = await db.query(
+        `SELECT id FROM users WHERE phoneNumber = ? AND id <> ?`,
+        [memberData.phoneNumber, id]
+      );
+      if (existingUserWithSamePhone.length > 0) {
         return NextResponse.json(
           { message: "Phone number already exists for another member" },
-          { status: 409 } // 409 Conflict
+          { status: 409 }
         );
       }
     }
 
-    // Keep only the fields that are in the user model
-    const updatedMember = await Users.findByIdAndUpdate(
-      id,
-      {
-        name: memberData.name,
-        email: memberData.email,
-        phoneNumber: memberData.phoneNumber,
-        address: memberData.address,
-        additionalContact: memberData.additionalContact,
-        image: memberData.image,
-        points: memberData.points,
-      },
-      { new: true }
+    const [updatedMember] = await db.query(
+      `UPDATE users SET name = ?, email = ?, phoneNumber = ?, address = JSON_OBJECT('english', ?, 'chinese', ?), additionalContact = JSON_ARRAYAGG(JSON_OBJECT('name', ?, 'phoneNumber', ?)), image = ?, points = ?, client = ? WHERE id = ? RETURNING *`,
+      [
+        memberData.name,
+        memberData.email,
+        memberData.phoneNumber,
+        memberData.address?.english ?? "",
+        memberData.address?.chinese ?? "",
+        memberData.additionalContact?.map((c) => c.name).join(","),
+        memberData.additionalContact?.map((c) => c.phoneNumber).join(","),
+        memberData.image,
+        memberData.points,
+        memberData.client,
+        id
+      ]
     );
 
     if (!updatedMember) {
@@ -66,19 +62,19 @@ export async function PUT(req, { params }) {
 }
 
 export async function DELETE(req, { params }) {
-  await connectMongoDB();
-  const session = await getSession();
-  const currentUser = await BackendUser.findById(
-    session.user ? session.user.id : ""
-  );
-
   try {
     const { id } = params;
+    const session = await getSession();
+    const currentUser = await db.query(
+      `SELECT client FROM backend_users WHERE id = ?`,
+      [session.user ? session.user.id : ""]
+    );
+    const client = currentUser?.client ?? "";
 
-    const deletedMember = await Users.findOneAndDelete({
-      _id: id,
-      client: currentUser.client,
-    });
+    const [deletedMember] = await db.query(
+      `DELETE FROM users WHERE id = ? AND client = ? RETURNING *`,
+      [id, client]
+    );
 
     if (!deletedMember) {
       return NextResponse.json(

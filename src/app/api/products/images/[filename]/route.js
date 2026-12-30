@@ -1,14 +1,9 @@
 // app/api/products/images/[filename]/route.js
 
 import { NextResponse } from 'next/server';
-import { connectMongoDB } from '@/lib/mongodb';
-import Product from '@/models/products';
-import path from 'path';
+import db from '@/lib/db';
 
-export async function DELETE(
-  request,
-  { params }
-) {
+export async function DELETE(request, { params }) {
   const { filename } = params;
   const { searchParams } = new URL(request.url);
   const productId = searchParams.get('productId');
@@ -16,25 +11,19 @@ export async function DELETE(
   console.log('Delete route hit:', { filename, productId });
 
   try {
-    // Step 1: Update MongoDB record locally
-    await connectMongoDB();
-
-    if (productId && !filename.includes("temp_")) {
+    if (productId && !filename.includes('temp_')) {
       // For existing products
-      const product = await Product.findById(productId);
-      if (!product) {
+      const [rows] = await db.query('SELECT images FROM products WHERE id = ?', [productId]);
+      if (!rows || rows.length === 0) {
         return NextResponse.json({ message: 'Product not found' }, { status: 404 });
       }
-
-      // Remove the image from the product's images array
-      const updatedImages = product.images.filter(img => img !== filename);
-      if (updatedImages.length === product.images.length) {
+      const images = rows[0].images ? JSON.parse(rows[0].images) : [];
+      const updatedImages = images.filter(img => img !== filename);
+      if (updatedImages.length === images.length) {
         return NextResponse.json({ message: 'Image not found in product' }, { status: 404 });
       }
-
-      product.images = updatedImages;
-      await product.save();
-      console.log('MongoDB record updated successfully');
+      await db.query('UPDATE products SET images = ? WHERE id = ?', [JSON.stringify(updatedImages), productId]);
+      console.log('MySQL record updated successfully');
     }
 
     const response = await fetch(`${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/products/images/${filename}`, {
@@ -45,20 +34,17 @@ export async function DELETE(
       },
       body: JSON.stringify({
         filename,
-        isTempFile: filename.includes("temp_")
+        isTempFile: filename.includes('temp_')
       })
     });
 
     if (!response.ok) {
       const errorData = await response.json();
       console.error('cPanel file deletion failed:', errorData);
-      
-      // You may want to decide how to handle this case - whether to return an error
-      // or consider the operation partially successful since the DB was updated
-      return NextResponse.json({ 
+      return NextResponse.json({
         message: 'Database updated but file deletion failed',
         error: errorData
-      }, { status: 207 }); // 207 Multi-Status
+      }, { status: 207 });
     }
 
     return NextResponse.json({ message: 'Image deleted successfully' }, { status: 200 });

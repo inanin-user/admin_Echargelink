@@ -1,7 +1,7 @@
-import { connectMongoDB } from "@/lib/mongodb";
-import bcrypt from 'bcryptjs'
-import BackendUser from "@/models/BackendUser";
-import { NextResponse } from "next/server";
+import db from '@/lib/db';
+import bcrypt from 'bcryptjs';
+import { NextResponse } from 'next/server';
+/** @typedef {import('@/mysql_types/backendUser').BackendUser} BackendUser */
 
 export async function POST(req) {
   const { username, password } = await req.json();
@@ -14,10 +14,10 @@ export async function POST(req) {
   }
 
   try {
-    await connectMongoDB();
-
-    const existingUser = await BackendUser.findOne({ username });
-    if (existingUser) {
+    // Check if user exists
+    const [rows] = await db.execute('SELECT * FROM backend_users WHERE username = ?', [username]);
+    /*__KEEP_1__*/
+    if (rows.length > 0) {
       return NextResponse.json(
         { message: "Username already exists" },
         { status: 400 }
@@ -26,7 +26,10 @@ export async function POST(req) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    await BackendUser.create({ username, password: hashedPassword });
+    await db.execute(
+      'INSERT INTO backend_users (username, password, created_at, updated_at) VALUES (?, ?, NOW(), NOW())',
+      [username, hashedPassword]
+    );
 
     return NextResponse.json(
       { message: "User signed up successfully" },

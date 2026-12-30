@@ -1,16 +1,22 @@
 import AddInvoiceComponent from '@/components/invoices/add/AddInvoiceComponent'
-import { getCurrentUser } from '@/lib/getCurrentUser';
-import { connectMongoDB } from '@/lib/mongodb';
-import Client from '@/models/client';
+import { getCurrentUser } from '@/lib/getCurrentUser'
+import db from '@/lib/db'
 import React from 'react'
 
-const page = async () => {
-  const currentUser = await getCurrentUser();
-  await connectMongoDB();
+/** @typedef {import('@/mysql_types/clients').Client} Client */
 
-  const client = await Client.findOne({ name: currentUser.client });
+const page = async () => {
+  const currentUser = await getCurrentUser()
+
+  const [rows] = await db.query(
+    'SELECT * FROM clients WHERE name = ? LIMIT 1',
+    [currentUser.client]
+  )
+  /** @type {Client | undefined} */
+  const client = /** @type {Client[]} */ (rows)[0]
+
   return (
-    <AddInvoiceComponent useWarehouseInventory={client.useWarehouseInventory}/>
+    <AddInvoiceComponent useWarehouseInventory={client?.useWarehouseInventory ?? false} />
   )
 }
 

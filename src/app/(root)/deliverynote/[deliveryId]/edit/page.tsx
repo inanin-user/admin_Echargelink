@@ -1,14 +1,12 @@
 import { getCurrentUser } from "@/lib/getCurrentUser";
-import { connectMongoDB } from "@/lib/mongodb";
-import Client from "@/models/client";
-import Product from "@/models/products";
-import mongoose from "mongoose";
+import db from "@/lib/db";
 import { redirect } from "next/navigation";
-import React from "react";
-import { IProduct } from "../../../../../../types/orders";
-import { ProductVariantsItem } from "../../../../../../types/addProductComponent";
-import DeliveryNote from "@/models/deliveryNote";
+import { toClient } from "@/lib/mongoCompat";
 import EditDeliveryNoteComponent from "@/components/deliveryNote/edit/EditDeliveryNoteComponent";
+import type { IProduct } from "../../../../../../types/orders";
+import type { ProductVariantsItem } from "../../../../../../types/addProductComponent";
+import type { Client } from "@/mysql_types/clients";
+import type { DeliveryNote } from "@/mysql_types/deliveryNote";
 
 export const revalidate = 0;
 export const dynamic = "force-dynamic";
@@ -18,82 +16,83 @@ interface Params {
   deliveryId: string;
 }
 
-// Helper function to safely convert Mongoose document to plain object
-const sanitizeMongooseObject = (obj: any) => {
-  const plainObj = JSON.parse(JSON.stringify(obj));
-  return plainObj;
-};
+const objectIdHexRegex = /^[0-9a-f]{24}$/i;
 
 const page = async ({ params }: { params: Params }) => {
-  await connectMongoDB();
-  if (!mongoose.isValidObjectId(params.deliveryId)) {
+  const { deliveryId } = params;
+  if (!objectIdHexRegex.test(deliveryId)) {
     redirect("/orders");
   }
 
   const currentUser = await getCurrentUser();
-  const client = await Client.findOne({ name: currentUser.client });
-  const deliveryNote = await DeliveryNote.findById(params.deliveryId);
+  const clientResult = await db.query(
+    "SELECT * FROM clients WHERE name = ? LIMIT 1",
+    [currentUser.client]
+  );
+  const [clientRows] = clientResult;
+  const client = /** @type {Client | undefined} */ (
+    /** @type {Client[]} */ (clientRows)[0]
+  );
+  if (!client) {
+    redirect("/deliverynote");
+  }
 
+  const deliveryNoteResult = await db.query(
+    "SELECT * FROM delivery_notes WHERE id = ? LIMIT 1",
+    [deliveryId]
+  );
+  const [noteRows] = deliveryNoteResult;
+  const deliveryNote = /** @type {DeliveryNote | undefined} */ (
+    /** @type {DeliveryNote[]} */ (noteRows)[0]
+  );
   if (!deliveryNote) {
     redirect("/deliverynote");
   }
 
-  // Convert order to plain object first
-  const plainDeliveryNote = sanitizeMongooseObject(deliveryNote);
+  const plainDeliveryNote = deliveryNote;
 
-  // Create a new array to store updated products
   const updatedProducts = await Promise.all(
     plainDeliveryNote.products.map(async (product: IProduct) => {
       if (product.itemType === "product") {
-        try {
-          // First try to find variant product
-          const variantProduct = await Product.findOne({
-            "productVariants.id": product.id,
-          });
-
-          if (variantProduct) {
-            // Handle variant product
-            const variant = variantProduct.productVariants.find(
-              (v: ProductVariantsItem) => v.id === product.id
-            );
-
-            if (variant) {
-              return {
-                ...product,
-                manageVariants: true,
-                trackInventory: variantProduct.variantTrackInventory,
-                warehouseInventory: client.useWarehouseInventory
-                  ? sanitizeMongooseObject(variant.warehouseInventory)
-                  : undefined,
-                inventory: variant.inventory,
-              };
-            }
-          } else if (mongoose.isValidObjectId(product.id)) {
-            // Try to find standalone product
-            const standaloneProduct = await Product.findById(product.id);
-
-            if (standaloneProduct) {
-              return {
-                ...product,
-                manageVariants: false,
-                trackInventory: standaloneProduct.trackInventory,
-                warehouseInventory: client.useWarehouseInventory
-                  ? sanitizeMongooseObject(standaloneProduct.warehouseInventory)
-                  : undefined,
-                inventory: standaloneProduct.inventory,
-              };
-            }
-          }
-        } catch (error) {
-          console.error("Error processing product:", error);
-          return product; // Return original product if there's an error
+        const variantRes = await db.query(
+          "SELECT * FROM product_variants WHERE id = ?",
+          [product.id]
+        );
+        const [variantRows] = variantRes;
+        const variant = variantRows[0];
+        if (variant) {
+          return {
+            ...product,
+            manageVariants: true,
+            trackInventory: variant.variant_track_inventory, // TODO: verify column
+            warehouseInventory: client.useWarehouseInventory
+              ? variant.warehouse_inventory
+              : undefined,
+            inventory: variant.inventory,
+          };
+        }
+        const productRes = await db.query(
+          "SELECT * FROM products WHERE id = ?",
+          [product.id]
+        );
+        const [productRows] = productRes;
+        const prod = productRows[0];
+        if (prod) {
+          return {
+            ...product,
+            manageVariants: false,
+            trackInventory: prod.track_inventory,
+            warehouseInventory: client.useWarehouseInventory
+              ? prod.warehouse_inventory
+              : undefined,
+            inventory: prod.inventory,
+          };
         }
       }
-      return product; // Return original product if it's a custom item or product not found
+      return product;
     })
   );
 
-  // Create updated order object with new product information
   const updatedDeliveryNote = {
     ...plainDeliveryNote,
     products: updatedProducts,
@@ -101,7 +100,7 @@ const page = async ({ params }: { params: Params }) => {
 
   return (
     <EditDeliveryNoteComponent
-      deliveryNote={updatedDeliveryNote}
+      deliveryNote={toClient(updatedDeliveryNote)}
       useWarehouseInventory={client.useWarehouseInventory}
     />
   );

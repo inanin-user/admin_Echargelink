@@ -1,23 +1,32 @@
 import { getCurrentUser } from "../../../../lib/getCurrentUser";
-import BackendUser from "../../../../models/BackendUser";
-import Client from "../../../../models/client";
-import Product from "../../../../models/products";
-import Order from "../../../../models/orders";
-import Log from "../../../../models/Log";
-import Warehouse from "../../../../models/warehouse";
 import { NextResponse } from "next/server";
-import { connectMongoDB } from "@/lib/mongodb";
-import Quotation from "../../../../models/quotations";
+import db from "@/lib/db";
+
+function parseJson(value, fallback = []) {
+  if (Array.isArray(value) || (value && typeof value === "object")) {
+    return value;
+  }
+  if (typeof value === "string") {
+    try {
+      return JSON.parse(value);
+    } catch {
+      return fallback;
+    }
+  }
+  return fallback;
+}
 
 export async function PATCH(req) {
   try {
     const { useWarehouseInventory } = await req.json();
-
     const currentUser = await getCurrentUser();
-    await connectMongoDB();
-    const backendUser = await BackendUser.findOne({
-      username: currentUser.username,
-    });
+
+    // 1. Check backend user
+    const [backendUserRows] = await db.query(
+      "SELECT * FROM backend_users WHERE username = ? LIMIT 1",
+      [currentUser.username]
+    );
+    const backendUser = backendUserRows[0];
 
     if (!backendUser) {
       return NextResponse.json(
@@ -25,7 +34,13 @@ export async function PATCH(req) {
         { status: 403 }
       );
     }
-    const client = await Client.findOne({ name: backendUser.client });
+
+    // 2. Check client
+    const [clientRows] = await db.query(
+      "SELECT * FROM clients WHERE name = ? LIMIT 1",
+      [backendUser.client]
+    );
+    const client = clientRows[0];
 
     if (!client) {
       return NextResponse.json(
@@ -34,166 +49,194 @@ export async function PATCH(req) {
       );
     }
 
-    client.useWarehouseInventory = useWarehouseInventory;
-    await client.save();
+    // 3. Update client setting
+    await db.query(
+      "UPDATE clients SET use_warehouse_inventory = ? WHERE id = ?",
+      [useWarehouseInventory ? 1 : 0, client.id]
+    );
 
-    const clientProducts = await Product.find({ client: "Alalba" });
-    const clientOrders = await Order.find({ client: "Alalba" });
-    const clientQuotations = await Quotation.find({ client: "Alalba" });
+    const clientName = client.name;
+
+    // 4. Fetch client records from MySQL
+    const [clientProducts] = await db.query(
+      "SELECT * FROM products WHERE client = ?",
+      [clientName]
+    );
+    const [clientOrders] = await db.query(
+      "SELECT * FROM orders WHERE client = ?",
+      [clientName]
+    );
+    const [clientQuotations] = await db.query(
+      "SELECT * FROM quotations WHERE client = ?",
+      [clientName]
+    );
 
     if (useWarehouseInventory) {
-      await Warehouse.create({
-        code: "DEF",
-        name: "Default Warehouse",
-        location: "",
-        client: "Alalba",
-      });
+      await db.query(
+        "INSERT INTO warehouses (code, name, location, client) VALUES (?, ?, ?, ?)",
+        ["DEF", "Default Warehouse", "", clientName]
+      );
 
       for (const product of clientProducts) {
-        if (!product.manageVariants) {
-          product.warehouseInventory = [
+        if (!product.manage_variants) {
+          const warehouseInventory = [
             {
               warehouseCode: "DEF",
-              inventory: product.inventory,
-              inStock: product.inStock,
+              inventory: product.inventory ?? 0,
+              inStock: Boolean(product.in_stock),
             },
           ];
-          await product.save();
+
+          await db.query(
+            "UPDATE products SET warehouse_inventory = ? WHERE id = ?",
+            [JSON.stringify(warehouseInventory), product.id]
+          );
         } else {
-          const updatedVariants = product.productVariants.map((variant) => ({
+          const productVariants = parseJson(product.product_variants, []);
+          const updatedVariants = productVariants.map((variant) => ({
             ...variant,
             warehouseInventory: [
               {
                 warehouseCode: "DEF",
-                inventory: variant.inventory,
-                inStock: variant.inStock,
+                inventory: variant.inventory ?? 0,
+                inStock: Boolean(variant.inStock),
               },
             ],
           }));
 
-          product.productVariants = updatedVariants;
-          await product.save(); // Save the product with variants
+          await db.query(
+            "UPDATE products SET product_variants = ?, warehouse_inventory = ? WHERE id = ?",
+            [JSON.stringify(updatedVariants), JSON.stringify([]), product.id]
+          );
         }
       }
+
       for (const order of clientOrders) {
-        // Map through products array to update each product
-        order.products = order.products.map((product) => {
-          // Set warehouseQuantity for the default warehouse using the product's quantity
-          product.warehouseQuantity = [
+        const products = parseJson(order.products, []);
+        const updatedProducts = products.map((product) => ({
+          ...product,
+          warehouseQuantity: [
             {
               warehouseCode: "DEF",
-              quantity: product.quantity,
+              quantity: product.quantity ?? 0,
             },
-          ];
-          return product;
-        });
+          ],
+        }));
 
-        // Mark the products array as modified
-        order.markModified("products");
-        await order.save();
+        await db.query("UPDATE orders SET products = ? WHERE id = ?", [
+          JSON.stringify(updatedProducts),
+          order.id,
+        ]);
       }
+
       for (const quotation of clientQuotations) {
-        // Map through products array to update each product
-        quotation.products = quotation.products.map((product) => {
-          // Set warehouseQuantity for the default warehouse using the product's quantity
-          product.warehouseQuantity = [
+        const products = parseJson(quotation.products, []);
+        const updatedProducts = products.map((product) => ({
+          ...product,
+          warehouseQuantity: [
             {
               warehouseCode: "DEF",
-              quantity: product.quantity,
+              quantity: product.quantity ?? 0,
             },
-          ];
-          return product;
-        });
+          ],
+        }));
 
-        // Mark the products array as modified
-        quotation.markModified("products");
-        await quotation.save();
+        await db.query("UPDATE quotations SET products = ? WHERE id = ?", [
+          JSON.stringify(updatedProducts),
+          quotation.id,
+        ]);
       }
 
-      await Log.create({
-        title: `Warehouse inventory enabled`,
-        page: "Warehouse",
-        username: currentUser.username,
-        // client: currentUser.client,
-      });
+      await db.query(
+        "INSERT INTO logs (title, page, username) VALUES (?, ?, ?)",
+        ["Warehouse inventory enabled", "Warehouse", currentUser.username]
+      );
     } else {
-      await Warehouse.deleteMany({
-        client: "Alalba",
-      });
+      await db.query("DELETE FROM warehouses WHERE client = ?", [clientName]);
 
       for (const product of clientProducts) {
-        if (!product.manageVariants) {
-          let combinedInventory = 0;
-          product.warehouseInventory.forEach((warehouse) => {
-            combinedInventory += warehouse.inventory;
-          });
-          product.inventory = combinedInventory;
-          await product.save();
+        if (!product.manage_variants) {
+          const warehouseInventory = parseJson(product.warehouse_inventory, []);
+          const combinedInventory = warehouseInventory.reduce(
+            (sum, wh) => sum + (wh.inventory ?? 0),
+            0
+          );
+
+          await db.query(
+            "UPDATE products SET inventory = ?, warehouse_inventory = ? WHERE id = ?",
+            [combinedInventory, JSON.stringify([]), product.id]
+          );
         } else {
-          const updatedVariants = product.productVariants.map((variant) => {
-            let combinedInventory = 0;
-            variant.warehouseInventory.forEach((warehouse) => {
-              combinedInventory += warehouse.inventory;
-            });
+          const productVariants = parseJson(product.product_variants, []);
+          const updatedVariants = productVariants.map((variant) => {
+            const whList = Array.isArray(variant.warehouseInventory)
+              ? variant.warehouseInventory
+              : [];
+            const combinedInventory = whList.reduce(
+              (sum, wh) => sum + (wh.inventory ?? 0),
+              0
+            );
             return { ...variant, inventory: combinedInventory };
           });
-          product.productVariants = updatedVariants;
-          await product.save(); // Save the product with variants
+
+          for (const variant of updatedVariants) {
+            await db.query(
+              "UPDATE product_variants SET inventory = ? WHERE product_id = ? AND id = ?",
+              [variant.inventory, product.id, variant.id]
+            );
+          }
+
+          await db.query(
+            "UPDATE products SET product_variants = ? WHERE id = ?",
+            [JSON.stringify(updatedVariants), product.id]
+          );
         }
       }
 
       for (const order of clientOrders) {
-        // Map through products array to update each product
-        order.products = order.products.map((product) => {
-          if (product.warehouseQuantity) {
-            // Calculate total quantity from all warehouses
-            const totalQuantity = product.warehouseQuantity.reduce(
-              (acc, warehouse) => acc + warehouse.quantity,
+        const products = parseJson(order.products, []);
+        const updatedProducts = products.map((product) => {
+          const updated = { ...product };
+          if (Array.isArray(updated.warehouseQuantity)) {
+            updated.quantity = updated.warehouseQuantity.reduce(
+              (acc, warehouse) => acc + (warehouse.quantity ?? 0),
               0
             );
-
-            // Update the product quantity
-            product.quantity = totalQuantity;
-            // Remove the warehouseQuantity array since we're disabling warehouse feature
-            delete product.warehouseQuantity;
+            delete updated.warehouseQuantity;
           }
-          return product;
+          return updated;
         });
 
-        // Mark the products array as modified
-        order.markModified("products");
-        await order.save();
+        await db.query("UPDATE orders SET products = ? WHERE id = ?", [
+          JSON.stringify(updatedProducts),
+          order.id,
+        ]);
       }
 
       for (const quotation of clientQuotations) {
-        // Map through products array to update each product
-        quotation.products = quotation.products.map((product) => {
-          if (product.warehouseQuantity) {
-            // Calculate total quantity from all warehouses
-            const totalQuantity = product.warehouseQuantity.reduce(
-              (acc, warehouse) => acc + warehouse.quantity,
+        const products = parseJson(quotation.products, []);
+        const updatedProducts = products.map((product) => {
+          const updated = { ...product };
+          if (Array.isArray(updated.warehouseQuantity)) {
+            updated.quantity = updated.warehouseQuantity.reduce(
+              (acc, warehouse) => acc + (warehouse.quantity ?? 0),
               0
             );
-
-            // Update the product quantity
-            product.quantity = totalQuantity;
-            // Remove the warehouseQuantity array since we're disabling warehouse feature
-            delete product.warehouseQuantity;
+            delete updated.warehouseQuantity;
           }
-          return product;
+          return updated;
         });
 
-        // Mark the products array as modified
-        quotation.markModified("products");
-        await quotation.save();
+        await db.query("UPDATE quotations SET products = ? WHERE id = ?", [
+          JSON.stringify(updatedProducts),
+          quotation.id,
+        ]);
       }
 
-      await Log.create({
-        title: `Warehouse inventory disabled`,
-        page: "Warehouse",
-        username: currentUser.username,
-        // client: currentUser.client,
-      });
+      await db.query(
+        "INSERT INTO logs (title, page, username) VALUES (?, ?, ?)",
+        ["Warehouse inventory disabled", "Warehouse", currentUser.username]
+      );
     }
 
     return NextResponse.json(

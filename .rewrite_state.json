@@ -1,0 +1,567 @@
+{
+  "current": "src/app/api/warehouse/enable/route.js",
+  "src/app/api/admin/route.js": {
+    "types": [
+      "admin.js"
+    ],
+    "saved": true,
+    "tables": [
+      "backend_users"
+    ]
+  },
+  "src/app/api/admin/add/route.js": {
+    "saved": true
+  },
+  "src/app/api/admin/delete/route.js": {
+    "saved": true
+  },
+  "src/app/api/admin/password/route.js": {
+    "types": [
+      "admin.js"
+    ],
+    "saved": true
+  },
+  "src/app/api/admin/restriction/route.js": {
+    "saved": true
+  },
+  "src/app/api/admin/user-level/route.js": {
+    "saved": true
+  },
+  "src/app/api/allProducts/route.js": {
+    "saved": true,
+    "tables": [
+      "products"
+    ]
+  },
+  "src/app/api/cash-sales/route.js": {
+    "saved": true,
+    "tables": [
+      "orders"
+    ]
+  },
+  "src/app/api/category/route.js": {
+    "saved": true,
+    "tables": [
+      "categories"
+    ]
+  },
+  "src/app/api/category/[id]/route.js": {
+    "saved": true
+  },
+  "src/app/api/category/addCategory/route.js": {
+    "types": [
+      "category.js"
+    ],
+    "saved": true
+  },
+  "src/app/api/category/allProducts/route.js": {
+    "saved": true
+  },
+  "src/app/api/client/route.js": {
+    "saved": true,
+    "tables": [
+      "clients"
+    ]
+  },
+  "src/app/api/client/[name]/route.js": {
+    "saved": true
+  },
+  "src/app/api/customers/route.js": {
+    "saved": true,
+    "tables": [
+      "customers"
+    ]
+  },
+  "src/app/api/customers/[email]/route.js": {
+    "saved": true
+  },
+  "src/app/api/customers/convert/supplier/route.js": {
+    "saved": true,
+    "tables": [
+      "suppliers"
+    ]
+  },
+  "src/app/api/customers/image/route.js": {
+    "types": [
+      "customers.js"
+    ],
+    "saved": true
+  },
+  "src/app/api/delivery-note/convert/invoice/route.js": {
+    "saved": true,
+    "tables": [
+      "invoices"
+    ]
+  },
+  "src/app/api/delivery-note/customers/add/route.js": {
+    "saved": true
+  },
+  "src/app/api/delivery-note/customers/update/route.js": {
+    "saved": true
+  },
+  "src/app/api/delivery-note/email/route.js": {
+    "saved": true
+  },
+  "src/app/api/delivery-note/users/route.js": {
+    "saved": true,
+    "tables": [
+      "users"
+    ]
+  },
+  "src/app/api/eshop-user/route.js": {
+    "saved": true
+  },
+  "src/app/api/expenses/route.js": {
+    "saved": true,
+    "types": [
+      "expenses.js"
+    ],
+    "tables": [
+      "expenses"
+    ]
+  },
+  "src/app/api/hr/attachments/[employeeId]/route.js": {
+    "types": [
+      "attachment.js"
+    ],
+    "saved": true,
+    "tables": [
+      "hr_attachments"
+    ]
+  },
+  "src/app/api/hr/attachments/delete/route.js": {
+    "saved": true
+  },
+  "src/app/api/hr/company-address/[username]/route.js": {
+    "types": [
+      "companyAddress.js"
+    ],
+    "saved": true,
+    "tables": [
+      "hr_companyaddress"
+    ]
+  },
+  "src/app/api/hr/company-address/[username]/default/route.js": {
+    "saved": true
+  },
+  "src/app/api/hr/employee/route.js": {
+    "types": [
+      "employee.js"
+    ],
+    "saved": true,
+    "tables": [
+      "hr_employees"
+    ]
+  },
+  "src/app/api/hr/employee/[id]/route.js": {
+    "saved": true,
+    "tables": [
+      "hr_annualleaverecords"
+    ]
+  },
+  "src/app/api/hr/employee/[id]/photo/route.js": {
+    "types": [
+      "employeePhoto.js"
+    ],
+    "saved": true,
+    "tables": [
+      "employee_photos"
+    ]
+  },
+  "src/app/api/hr/employee/annualLeaveRecords/[id]/route.js": {
+    "types": [
+      "annualLeaveRecord.js"
+    ],
+    "saved": true
+  },
+  "src/app/api/hr/employees/route.js": {
+    "saved": true
+  },
+  "src/app/api/hr/events/route.js": {
+    "saved": true,
+    "types": [
+      "event.js"
+    ],
+    "tables": [
+      "hr_events"
+    ]
+  },
+  "src/app/api/hr/former-employees/route.js": {
+    "saved": true,
+    "types": [
+      "employee.js"
+    ]
+  },
+  "src/app/api/hr/salary-slip/[employeeId]/route.js": {
+    "saved": true,
+    "tables": [
+      "hr_salary_slip"
+    ]
+  },
+  "src/app/api/hr/salary-slip/delete/route.js": {
+    "saved": true
+  },
+  "src/app/api/hr/upload/route.js": {
+    "types": [
+      "attachment.js"
+    ],
+    "saved": true
+  },
+  "src/app/api/inventory/route.js": {
+    "types": [
+      "products.js"
+    ],
+    "saved": true
+  },
+  "src/app/api/inventory/[id]/route.js": {
+    "saved": true,
+    "types": [
+      "inventoryInOut.js"
+    ],
+    "tables": [
+      "inventory_in_out"
+    ]
+  },
+  "src/app/api/inventory/[id]/warehouse/route.js": {
+    "saved": true
+  },
+  "src/app/api/inventory/logs/route.js": {
+    "saved": true
+  },
+  "src/app/api/inventory/variant/[id]/route.js": {
+    "saved": true
+  },
+  "src/app/api/inventory/variant/[id]/warehouse/route.js": {
+    "saved": true
+  },
+  "src/app/api/invoices/route.js": {
+    "saved": true
+  },
+  "src/app/api/invoices/barcode/route.js": {
+    "saved": true
+  },
+  "src/app/api/invoices/overdue/route.js": {
+    "types": [
+      "invoice.js"
+    ],
+    "saved": true
+  },
+  "src/app/api/invoices/quotations/route.js": {
+    "saved": true,
+    "types": [
+      "quotations.js"
+    ],
+    "tables": [
+      "quotations"
+    ]
+  },
+  "src/app/api/invoices/status/route.js": {
+    "saved": true
+  },
+  "src/app/api/login/route.js": {
+    "types": [
+      "backendUser.js"
+    ],
+    "saved": true
+  },
+  "src/app/api/logs/route.js": {
+    "types": [
+      "log.js"
+    ],
+    "saved": true,
+    "tables": [
+      "logs"
+    ]
+  },
+  "src/app/api/members/route.js": {
+    "types": [
+      "users.js"
+    ],
+    "saved": true
+  },
+  "src/app/api/members/[id]/route.js": {
+    "saved": true
+  },
+  "src/app/api/members/check-exists/route.js": {
+    "saved": true
+  },
+  "src/app/api/newsletter/[id]/route.js": {
+    "saved": true,
+    "tables": [
+      "newsletter"
+    ]
+  },
+  "src/app/api/newsletter/emails/customers/route.js": {
+    "saved": true
+  },
+  "src/app/api/newsletter/emails/members/route.js": {
+    "saved": true
+  },
+  "src/app/api/newsletter/emails/prospects/route.js": {
+    "saved": true,
+    "tables": [
+      "prospects"
+    ]
+  },
+  "src/app/api/newsletter/emails/suppliers/route.js": {
+    "types": [
+      "suppliers.js"
+    ],
+    "saved": true
+  },
+  "src/app/api/newsletter/records/route.js": {
+    "types": [
+      "newsletter.js"
+    ],
+    "saved": true
+  },
+  "src/app/api/newsletter/save/route.js": {
+    "saved": true
+  },
+  "src/app/api/newsletter/save-as/route.js": {
+    "saved": true
+  },
+  "src/app/api/newsletter/search/route.js": {
+    "saved": true
+  },
+  "src/app/api/notifications/[id]/route.js": {
+    "saved": true,
+    "types": [
+      "notifications.js"
+    ],
+    "tables": [
+      "notifications"
+    ]
+  },
+  "src/app/api/orders/convert/delivery-note/route.js": {
+    "saved": true,
+    "types": [
+      "deliveryNote.js"
+    ]
+  },
+  "src/app/api/orders/convert/invoice/route.js": {
+    "saved": true
+  },
+  "src/app/api/orders/customers/add/route.js": {
+    "saved": true
+  },
+  "src/app/api/orders/customers/update/route.js": {
+    "saved": true
+  },
+  "src/app/api/orders/email/route.js": {
+    "saved": true
+  },
+  "src/app/api/orders/fulfillment/route.js": {
+    "saved": true
+  },
+  "src/app/api/orders/paid/route.js": {
+    "saved": true,
+    "types": [
+      "orders.js"
+    ]
+  },
+  "src/app/api/orders/stakeholders/add/route.js": {
+    "types": [
+      "stakeholders.js"
+    ],
+    "saved": true,
+    "tables": [
+      "stakeholders"
+    ]
+  },
+  "src/app/api/orders/users/route.js": {
+    "saved": true
+  },
+  "src/app/api/orders/void/route.js": {
+    "saved": true
+  },
+  "src/app/api/products/route.js": {
+    "types": [
+      "product.js"
+    ],
+    "saved": true
+  },
+  "src/app/api/products/[id]/route.js": {
+    "saved": true
+  },
+  "src/app/api/products/[id]/images/route.js": {
+    "saved": true
+  },
+  "src/app/api/products/[id]/store-display-order/route.js": {
+    "types": [
+      "store-display-order.js"
+    ],
+    "saved": true
+  },
+  "src/app/api/products/[id]/visibility/route.js": {
+    "saved": true
+  },
+  "src/app/api/products/images/[filename]/route.js": {
+    "saved": true
+  },
+  "src/app/api/products/reorder/route.js": {
+    "saved": true
+  },
+  "src/app/api/prospects/route.js": {
+    "saved": true
+  },
+  "src/app/api/prospects/convert/customer/route.js": {
+    "saved": true
+  },
+  "src/app/api/prospects/convert/supplier/route.js": {
+    "saved": true
+  },
+  "src/app/api/quotations/route.js": {
+    "saved": true
+  },
+  "src/app/api/quotations/[id]/route.js": {
+    "saved": true
+  },
+  "src/app/api/quotations/convert/invoice/route.js": {
+    "saved": true
+  },
+  "src/app/api/quotations/copy/[id]/route.js": {
+    "saved": true
+  },
+  "src/app/api/quotations/createOrder/route.js": {
+    "saved": true
+  },
+  "src/app/api/quotations/email/route.js": {
+    "saved": true
+  },
+  "src/app/api/quotations/overdue/route.js": {
+    "saved": true,
+    "types": [
+      "quotations.js"
+    ]
+  },
+  "src/app/api/receipts/route.js": {
+    "types": [
+      "invoice.js"
+    ],
+    "saved": true
+  },
+  "src/app/api/recruitment/route.js": {
+    "saved": true,
+    "types": [
+      "job.js"
+    ],
+    "tables": [
+      "jobs"
+    ]
+  },
+  "src/app/api/recruitment/[id]/route.js": {
+    "saved": true
+  },
+  "src/app/api/settings/route.js": {
+    "saved": true,
+    "types": [
+      "settings.js"
+    ],
+    "tables": [
+      "settings"
+    ]
+  },
+  "src/app/api/settings/about-image/route.js": {
+    "saved": true
+  },
+  "src/app/api/settings/company-logo/route.js": {
+    "saved": true
+  },
+  "src/app/api/settings/contact-image/route.js": {
+    "saved": true
+  },
+  "src/app/api/settings/footer/route.js": {
+    "saved": true
+  },
+  "src/app/api/settings/password/route.js": {
+    "saved": true
+  },
+  "src/app/api/signup/route.js": {
+    "saved": true
+  },
+  "src/app/api/slider/route.js": {
+    "tables": [
+      "sliders"
+    ],
+    "types": [
+      "slider.js"
+    ],
+    "saved": true
+  },
+  "src/app/api/stakeholder-types/route.js": {
+    "types": [
+      "stakeholderType.js"
+    ],
+    "saved": true,
+    "tables": [
+      "stakeholder_types"
+    ]
+  },
+  "src/app/api/stakeholder-types/[name]/route.js": {
+    "saved": true
+  },
+  "src/app/api/stakeholders/route.js": {
+    "saved": true
+  },
+  "src/app/api/stakeholders/[id]/route.js": {
+    "saved": true
+  },
+  "src/app/api/stakeholders/convert/member/route.js": {
+    "saved": true
+  },
+  "src/app/api/stakeholders/email/route.js": {
+    "saved": true
+  },
+  "src/app/api/stakeholders/image/route.js": {
+    "saved": true
+  },
+  "src/app/api/stakeholders/search/route.js": {
+    "saved": true
+  },
+  "src/app/api/stock-take/route.js": {
+    "saved": true
+  },
+  "src/app/api/stock-transfer/route.js": {
+    "saved": true,
+    "tables": [
+      "stocktransfer"
+    ]
+  },
+  "src/app/api/stock-transfer/confirm/route.js": {
+    "saved": true
+  },
+  "src/app/api/stock-transfer/product/route.js": {
+    "saved": true
+  },
+  "src/app/api/suppliers/route.js": {
+    "saved": true
+  },
+  "src/app/api/suppliers/convert/customer/route.js": {
+    "saved": true
+  },
+  "src/app/api/suppliers/image/route.js": {
+    "saved": true
+  },
+  "src/app/api/user/route.js": {
+    "saved": true
+  },
+  "src/app/api/warehouse/route.js": {
+    "saved": true
+  },
+  "src/app/api/warehouse/enable/route.js": {
+    "saved": true
+  },
+  "src/app/api/orders/route.js": {
+    "tables": [
+      "warehouses"
+    ],
+    "saved": true
+  },
+  "src/app/api/delivery-note/route.js": {
+    "types": [
+      "deliveryNote.js"
+    ],
+    "saved": true
+  }
+}

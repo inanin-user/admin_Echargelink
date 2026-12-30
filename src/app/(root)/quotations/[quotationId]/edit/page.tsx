@@ -1,79 +1,103 @@
 import EditQuotationComponent from "@/components/quotations/edit/EditQuotationComponent";
 import { getCurrentUser } from "@/lib/getCurrentUser";
-import { connectMongoDB } from "@/lib/mongodb";
-import Client from "@/models/client";
-import Quotations from "@/models/quotations";
-import mongoose from "mongoose";
+import db from "@/lib/db";
 import { redirect } from "next/navigation";
 import React from "react";
-import { IProduct } from "../../../../../../types/orders";
-import Product from "@/models/products";
-import { ProductVariantsItem } from "../../../../../../types/addProductComponent";
-const sanitizeMongooseObject = (obj: any) => {
-  const plainObj = JSON.parse(JSON.stringify(obj));
-  return plainObj;
-};
-const page = async ({
-  params,
-}: {
-  params: {
-    quotationId: string;
-  };
-}) => {
-  await connectMongoDB();
+import { IProduct } from "../../../../../types/orders";
+import { ProductVariantsItem } from "../../../../../types/addProductComponent";
+import { Client } from "@/mysql_types/clients";
+import { QuotationRow } from "@/mysql_types/quotations";
+import { Product, Variant } from "@/mysql_types/products";
+import { toClient } from "@/lib/mongoCompat";
 
-  if (!mongoose.isValidObjectId(params.quotationId)) {
+/**
+ * @typedef {import("@/mysql_types/clients").Client} Client
+ * @typedef {import("@/mysql_types/quotations").QuotationRow} QuotationRow
+ * @typedef {import("@/mysql_types/products").Product} Product
+ * @typedef {import("@/mysql_types/products").Variant} Variant
+ */
+
+const objectIdHexRegex = /^[0-9a-f]{24}$/i;
+const isValidId = (id: unknown) => typeof id === "string" && objectIdHexRegex.test(id);
+
+const page = async ({ params }: { params: { quotationId: string } }) => {
+  if (!isValidId(params.quotationId)) {
     redirect("/quotations");
   }
 
-  const quotation = await Quotations.findById(params.quotationId);
+  const [quotationRows] = await db.query(
+    "SELECT * FROM quotations WHERE id = ? LIMIT 1",
+    [params.quotationId]
+  );
+  const quotation: QuotationRow | undefined = /** @type {QuotationRow | undefined} */ (
+    /** @type {QuotationRow[]} */ (quotationRows)[0]
+  );
 
   if (!quotation || quotation.status === "accepted") {
     redirect("/quotations");
   }
 
   const currentUser = await getCurrentUser();
-  const client = await Client.findOne({ name: currentUser.client });
 
-  const plainQuotation = sanitizeMongooseObject(quotation);
-  // Create a new array to store updated products
+  const [clientRows] = await db.query(
+    "SELECT * FROM clients WHERE name = ? LIMIT 1",
+    [currentUser.client]
+  );
+  const client: Client | undefined = /** @type {Client | undefined} */ (
+    /** @type {Client[]} */ (clientRows)[0]
+  );
+
+  if (!client) {
+    redirect("/quotations");
+  }
+
+  const plainQuotation = /** @type {any} */ (JSON.parse(JSON.stringify(quotation)));
+
   const updatedProducts = await Promise.all(
     plainQuotation.products.map(async (product: IProduct) => {
       if (product.itemType === "product") {
         try {
-          // First try to find variant product
-          const variantProduct = await Product.findOne({
-            "productVariants.id": product.id,
-          });
-
-          if (variantProduct) {
-            // Handle variant product
-            const variant = variantProduct.productVariants.find(
-              (v: ProductVariantsItem) => v.id === product.id
+          const [variantRows] = await db.query(
+            "SELECT * FROM product_variants WHERE id = ? LIMIT 1",
+            [product.id]
+          );
+          const variant: Variant | undefined = /** @type {Variant | undefined} */ (
+            /** @type {Variant[]} */ (variantRows)[0]
+          );
+          if (variant) {
+            const [parentProductRows] = await db.query(
+              "SELECT * FROM products WHERE id = ? LIMIT 1",
+              [variant.product_id]
             );
-
-            if (variant) {
+            const parentProduct: Product | undefined = /** @type {Product | undefined} */ (
+              /** @type {Product[]} */ (parentProductRows)[0]
+            );
+            if (parentProduct) {
               return {
                 ...product,
                 manageVariants: true,
-                trackInventory: variantProduct.variantTrackInventory,
+                trackInventory: parentProduct.variant_track_inventory,
                 warehouseInventory: client.useWarehouseInventory
-                  ? sanitizeMongooseObject(variant.warehouseInventory)
+                  ? JSON.parse(JSON.stringify(variant.warehouse_inventory))
                   : undefined,
                 inventory: variant.inventory,
               };
             }
-          } else if (mongoose.isValidObjectId(product.id)) {
-            // Try to find standalone product
-            const standaloneProduct = await Product.findById(product.id);
-
+          } else if (isValidId(product.id)) {
+            const [productRows] = await db.query(
+              "SELECT * FROM products WHERE id = ? LIMIT 1",
+              [product.id]
+            );
+            const standaloneProduct: Product | undefined = /** @type {Product | undefined} */ (
+              /** @type {Product[]} */ (productRows)[0]
+            );
             if (standaloneProduct) {
               return {
                 ...product,
                 manageVariants: false,
-                trackInventory: standaloneProduct.trackInventory,
+                trackInventory: standaloneProduct.track_inventory,
                 warehouseInventory: client.useWarehouseInventory
-                  ? sanitizeMongooseObject(standaloneProduct.warehouseInventory)
+                  ? JSON.parse(JSON.stringify(standaloneProduct.warehouse_inventory))
                   : undefined,
                 inventory: standaloneProduct.inventory,
               };
@@ -81,22 +105,23 @@ const page = async ({
           }
         } catch (error) {
           console.error("Error processing product:", error);
-          return product; // Return original product if there's an error
+          return product;
         }
       }
-      return product; // Return original product if it's a custom item or product not found
+      return product;
     })
   );
 
-  // Create updated order object with new product information
   const updatedQuotation = {
     ...plainQuotation,
     products: updatedProducts,
   };
 
+  const clientSideQuotation = toClient(updatedQuotation);
+
   return (
     <EditQuotationComponent
-      quotation={updatedQuotation}
+      quotation={clientSideQuotation}
       useWarehouseInventory={client.useWarehouseInventory}
     />
   );

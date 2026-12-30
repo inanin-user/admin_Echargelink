@@ -1,43 +1,59 @@
 import { NextResponse } from "next/server";
-import { connectMongoDB } from "../../../../../lib/mongodb";
-import Prospects from "../../../../../models/prospects";
-import Suppliers from "../../../../../models/suppliers";
+import db from "@/lib/db";
 import { getSession } from "../../../../../lib/session";
-import BackendUser from "../../../../../models/BackendUser";
+import type { Supplier } from "@/mysql_types/suppliers";
+import type { Prospect } from "@/mysql_types/prospects";
+import type { BackendUser } from "@/mysql_types/backendUser";
+
+/**
+ * @typedef {import("@/mysql_types/suppliers").Supplier} Supplier
+ * @typedef {import("@/mysql_types/prospects").Prospect} Prospect
+ * @typedef {import("@/mysql_types/backendUser").BackendUser} BackendUser
+ */
 
 export async function POST(req) {
   const { email } = await req.json();
-  await connectMongoDB();
   const session = await getSession();
-  const currentUser = await BackendUser.findById(
-    session.user ? session.user.id : ""
-  );
+  const client = session?.user?.client ?? "";
+  const currentUserId = session?.user?.id ?? "";
 
   try {
-    const prospect = await Prospects.findOne({
-      email,
-      client: currentUser.client,
-    });
+    // Get current user
+    const [userRows] = await db.query<BackendUser[]>(
+      `SELECT id, client FROM backend_users WHERE id = ?`,
+      [currentUserId]
+    );
+    const currentUser = userRows[0];
 
-    const findIfExist = await Suppliers.findOne({
-      email,
-      client: currentUser.client,
-    });
+    // Find prospect
+    const [prospectRows] = await db.query<Prospect[]>(
+      `SELECT * FROM prospects WHERE email = ? AND client = ?`,
+      [email, currentUser.client]
+    );
+    const prospect = prospectRows[0];
 
-    if (findIfExist) {
-      return NextResponse.json(
-        { message: "Supplier email already exists" },
-        { status: 409 }
-      );
+    // Check if supplier exists
+    const [supplierRows] = await db.query<Readonly<Supplier>[]>(
+      `SELECT id FROM suppliers WHERE email = ? AND client = ?`,
+      [email, currentUser.client]
+    );
+    if (supplierRows.length > 0) {
+      return NextResponse.json({ message: "Supplier email already exists" }, {
+        status: 409
+      });
     }
 
-    await Suppliers.create({
-      email,
-      client: currentUser.client,
-      name: prospect.name,
-      phoneNumber: prospect.phoneNumber,
-      address: prospect.address,
-    });
+    // Insert new supplier
+    await db.query(
+      `INSERT INTO suppliers (email, client, name, phoneNumber, address) VALUES (?, ?, ?, ?, ?)`,
+      [
+        email,
+        currentUser.client,
+        prospect?.name,
+        prospect?.phoneNumber,
+        prospect?.address
+      ]
+    );
 
     return NextResponse.json({ message: "Supplier created" }, { status: 201 });
   } catch (error) {

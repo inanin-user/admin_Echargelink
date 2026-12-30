@@ -1,18 +1,25 @@
 import AddQuotationComponent from "@/components/quotations/add/AddQuotationComponent";
 import { getCurrentUser } from "@/lib/getCurrentUser";
-import { connectMongoDB } from "@/lib/mongodb";
-import Client from "@/models/client";
+import db from "@/lib/db";
+import { Client } from "@/mysql_types/clients";
 import React from "react";
+
+/**
+ * @typedef {import("@/mysql_types/clients").Client} Client
+ */
 
 const page = async () => {
   const currentUser = await getCurrentUser();
-  await connectMongoDB();
+  const [rows] = await db.query(
+    "SELECT * FROM clients WHERE name = ? LIMIT 1",
+    [currentUser.client]
+  );
+  const client = /** @type {Client | undefined} */ (
+    /** @type {Client[]} */ (rows)[0]
+  );
 
-  const client = await Client.findOne({ name: currentUser.client });
   return (
-    <AddQuotationComponent
-      useWarehouseInventory={client.useWarehouseInventory}
-    />
+    <AddQuotationComponent useWarehouseInventory={client?.useWarehouseInventory} />
   );
 };
 

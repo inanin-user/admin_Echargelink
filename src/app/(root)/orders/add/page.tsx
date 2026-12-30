@@ -1,16 +1,23 @@
 import AddOrderComponent from "@/components/orders/add/AddOrderComponent";
 import { getCurrentUser } from "@/lib/getCurrentUser";
-import { connectMongoDB } from "@/lib/mongodb";
-import Client from "@/models/client";
-import React from "react";
+import db from "@/lib/db";
+import { toClient } from "@/lib/mongoCompat";
+import type { Client } from "@/mysql_types/clients";
+
+/** @typedef {import("@/mysql_types/clients").Client} Client */
 
 const page = async () => {
   const currentUser = await getCurrentUser();
-  await connectMongoDB();
-
-  const client = await Client.findOne({ name: currentUser.client });
+  const [rows] = await db.query(
+    "SELECT * FROM clients WHERE name = ? LIMIT 1",
+    [currentUser.client]
+  );
+  const client = /** @type {Client | undefined} */ (
+    /** @type {Client[]} */ (rows)[0]
+  );
+  const clientData = client ? toClient(client) : undefined;
   return (
-    <AddOrderComponent useWarehouseInventory={client.useWarehouseInventory} />
+    <AddOrderComponent useWarehouseInventory={clientData?.useWarehouseInventory ?? false} />
   );
 };
 

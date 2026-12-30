@@ -181,6 +181,20 @@ const StakeholdersComponent = () => {
     },
   ];
 
+  console.log("rows: " + JSON.stringify(data, null, 2));
+
+  console.log(
+    "columns:",
+    columns.map((col, index) => ({
+      index,
+      accessorKey: "accessorKey" in col ? col.accessorKey : undefined,
+      id: col.id,
+      header: typeof col.header === "string" ? col.header : typeof col.header,
+      hasFilterFn: typeof col.filterFn === "function",
+      hasCell: typeof col.cell === "function",
+    }))
+  );
+
   // Member columns definition
   const memberColumns: ColumnDef<User>[] = [
     {

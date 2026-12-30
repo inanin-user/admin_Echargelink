@@ -1,0 +1,99 @@
+{
+  "current": "src/lib/mongodb.js",
+  "src/app/(root)/customers/page.tsx": {
+    "saved": true
+  },
+  "src/app/(root)/deliverynote/[deliveryId]/edit/page.tsx": {
+    "saved": true
+  },
+  "src/app/(root)/deliverynote/[deliveryId]/page.tsx": {
+    "saved": true,
+    "created": [
+      "src/lib/regex.js"
+    ]
+  },
+  "src/app/(root)/deliverynote/add/page.tsx": {
+    "saved": true
+  },
+  "src/app/(root)/document/page.tsx": {
+    "saved": true
+  },
+  "src/app/(root)/inventory/page.tsx": {
+    "saved": true
+  },
+  "src/app/(root)/invoices/[id]/edit/page.tsx": {
+    "saved": true
+  },
+  "src/app/(root)/invoices/[id]/page.tsx": {
+    "saved": true
+  },
+  "src/app/(root)/invoices/add/page.tsx": {
+    "saved": true
+  },
+  "src/app/(root)/layout.tsx": {
+    "saved": true
+  },
+  "src/app/(root)/members/page.tsx": {
+    "saved": true
+  },
+  "src/app/(root)/orders/[orderId]/edit/page.tsx": {
+    "created": [
+      "src/lib/toClient.js"
+    ],
+    "saved": true
+  },
+  "src/app/(root)/orders/[orderId]/page.tsx": {
+    "saved": true
+  },
+  "src/app/(root)/orders/add/page.tsx": {
+    "saved": true
+  },
+  "src/lib/createFormattedWarehouse.js": {
+    "saved": true
+  },
+  "src/app/(root)/product/add/page.tsx": {
+    "created": [
+      "src/mysql_types/warehouses.js"
+    ],
+    "saved": true
+  },
+  "src/app/(root)/product/edit/[id]/page.tsx": {
+    "saved": true
+  },
+  "src/app/(root)/product/page.tsx": {
+    "saved": true
+  },
+  "src/app/(root)/quotations/[quotationId]/edit/page.tsx": {
+    "created": [
+      "src/lib/mongoCompat.ts"
+    ],
+    "saved": true
+  },
+  "src/app/(root)/quotations/[quotationId]/page.tsx": {
+    "saved": true
+  },
+  "src/app/(root)/quotations/add/page.tsx": {
+    "saved": true
+  },
+  "src/app/(root)/recruitment/edit/[id]/page.tsx": {
+    "saved": true
+  },
+  "src/app/(root)/settings/page.tsx": {
+    "saved": true
+  },
+  "src/app/(root)/stocktake/page.tsx": {
+    "saved": true
+  },
+  "src/app/(root)/stocktransfer/page.tsx": {
+    "saved": true
+  },
+  "src/app/(root)/warehouse/page.tsx": {
+    "saved": true
+  },
+  "src/lib/getCurrentUser.js": {
+    "saved": true
+  },
+  "src/lib/mongodb.js": {
+    "saved": true
+  }
+}

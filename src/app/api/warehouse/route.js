@@ -1,18 +1,12 @@
 import { NextResponse } from "next/server";
-import { connectMongoDB } from "../../../lib/mongodb";
-import Warehouse from "../../../models/warehouse";
+import db from "@/lib/db";
 import { getCurrentUser } from "@/lib/getCurrentUser";
-import Client from "@/models/client";
-import BackendUser from "@/models/BackendUser";
-import Product from "../../../models/products";
-import Log from "../../../models/Log";
-import Orders from "../../../models/orders";
 
 export async function GET(req) {
   try {
     const currentUser = await getCurrentUser();
-    await connectMongoDB();
-    const warehouses = await Warehouse.find({ client: "Alalba" });
+    const [rows] = await db.execute("SELECT * FROM warehouses WHERE client = ?", ["Alalba"]);
+    const warehouses = rows;
 
     return NextResponse.json(
       { message: "Fetched Warehouses", warehouses },
@@ -25,18 +19,14 @@ export async function GET(req) {
     );
   }
 }
-
 export async function PATCH(req) {
   try {
     const { editedWarehouse, selectedWarehouse } = await req.json();
 
     const currentUser = await getCurrentUser();
-    await connectMongoDB();
 
-    const warehouse = await Warehouse.findOne({
-      code: selectedWarehouse.code,
-      client: "Alalba"
-    });
+    const [warehouseRows] = await db.execute("SELECT * FROM warehouses WHERE code = ? AND client = ?", [editedWarehouse.code, "Alalba"]);
+    const warehouse = warehouseRows[0];
 
     if (!warehouse) {
       return NextResponse.json(
@@ -45,10 +35,8 @@ export async function PATCH(req) {
       );
     }
 
-    const findRepeatWarehouseCode = await Warehouse.findOne({
-      code: editedWarehouse.code,
-      client: "Alalba"
-    });
+    const [repeatRows] = await db.execute("SELECT * FROM warehouses WHERE code = ? AND client = ?", [editedWarehouse.code, "Alalba"]);
+    const findRepeatWarehouseCode = repeatRows[0];
 
     if (
       findRepeatWarehouseCode &&
@@ -60,7 +48,7 @@ export async function PATCH(req) {
       );
     }
 
-    const clientProducts = await Product.find({ client: "Alalba" });
+    const [clientProducts] = await db.execute("SELECT * FROM products WHERE client = ?", ["Alalba"]);
     for (const product of clientProducts) {
       if (!product.manageVariants) {
         // Update regular products
@@ -69,7 +57,7 @@ export async function PATCH(req) {
             ? { ...inv, warehouseCode: editedWarehouse.code }
             : inv
         );
-        await product.save();
+        await db.execute("UPDATE products SET warehouseInventory = ? WHERE id = ?", [JSON.stringify(product.warehouseInventory), product.id]);
       } else {
         // Update products with variants
         product.productVariants = product.productVariants.map((variant) => ({
@@ -80,22 +68,13 @@ export async function PATCH(req) {
               : inv
           ),
         }));
-        await product.save();
+        await db.execute("UPDATE products SET productVariants = ? WHERE id = ?", [JSON.stringify(product.productVariants), product.id]);
       }
     }
 
-    warehouse.code = editedWarehouse.code;
-    warehouse.name = editedWarehouse.name;
-    warehouse.address = editedWarehouse.address;
+    await db.execute("UPDATE warehouses SET code = ?, name = ?, location = ? WHERE id = ?", [editedWarehouse.code, editedWarehouse.name, editedWarehouse.address, warehouse.id]);
 
-    await warehouse.save();
-
-    await Log.create({
-      title: `Warehouse inventory edited`,
-      page: "Warehouse",
-      username: currentUser.username,
-      // client: currentUser.client,
-    });
+    await db.execute("INSERT INTO logs (username, page, title) VALUES (?, ?, ?)", [currentUser.username, "Warehouse", `Warehouse inventory edited`]);
 
     return NextResponse.json(
       { message: "Updated warehouse settings" },
@@ -109,16 +88,16 @@ export async function PATCH(req) {
     );
   }
 }
-
 export async function POST(req) {
   try {
-    await connectMongoDB();
     const currentUser = await getCurrentUser();
     const warehouse = await req.json();
 
-    const findIfCodeExist = await Warehouse.find({ code: warehouse.code });
-
-    if (findIfCodeExist.length > 0) {
+    const [codeRows] = await db.execute(
+      "SELECT * FROM warehouses WHERE code = ? AND client = ?",
+      [warehouse.code, "Alalba"]
+    );
+    if (codeRows.length > 0) {
       return NextResponse.json(
         { message: "Warehouse code already exists" },
         { status: 500 }
@@ -132,30 +111,43 @@ export async function POST(req) {
       );
     }
 
-    const newWarehouse = await Warehouse.create({
-      ...warehouse,
-      client: "Alalba",
-    });
+    await db.execute(
+      "INSERT INTO warehouses (code, name, location, client) VALUES (?, ?, ?, ?)",
+      [warehouse.code, warehouse.name, warehouse.address, "Alalba"]
+    );
 
-    const clientProducts = await Product.find({ client: "Alalba" });
-    const clientOrders = await Orders.find({ client: "Alalba" });
+    const [productRows] = await db.execute(
+      "SELECT * FROM products WHERE client = ?",
+      ["Alalba"]
+    );
+    const [orderRows] = await db.execute(
+      "SELECT * FROM orders WHERE client = ?",
+      ["Alalba"]
+    );
 
-    for (const product of clientProducts) {
+    for (const product of productRows) {
       if (!product.manageVariants) {
-        let newWarehouseInventory = [
-          ...product.warehouseInventory,
+        const existing = JSON.parse(product.warehouseInventory || "[]");
+        const newWarehouseInventory = [
+          ...existing,
           {
             warehouseCode: warehouse.code,
             inventory: 0,
             inStock: false,
           },
         ];
-        product.warehouseInventory = newWarehouseInventory;
-        await product.save();
+        await db.execute(
+          "UPDATE products SET warehouseInventory = ? WHERE id = ?",
+          [JSON.stringify(newWarehouseInventory), product.id]
+        );
       } else {
-        const updatedVariants = product.productVariants.map((variant) => {
-          let newWarehouseInventory = [
-            ...variant.warehouseInventory,
+        const variants = JSON.parse(product.productVariants || "[]");
+        const updatedVariants = variants.map((variant) => {
+          const existingInv = JSON.parse(
+            JSON.stringify(variant.warehouseInventory || [])
+          );
+          const newWarehouseInventory = [
+            ...existingInv,
             {
               warehouseCode: warehouse.code,
               inventory: 0,
@@ -164,43 +156,32 @@ export async function POST(req) {
           ];
           return { ...variant, warehouseInventory: newWarehouseInventory };
         });
-
-        product.productVariants = updatedVariants;
-        await product.save(); // Save the product with variants
+        await db.execute(
+          "UPDATE products SET productVariants = ? WHERE id = ?",
+          [JSON.stringify(updatedVariants), product.id]
+        );
       }
     }
 
-    for (const order of clientOrders) {
-      // Update each product in the order
-      order.products = order.products.map((product) => {
-        // If the product doesn't have warehouseQuantity, initialize it
-        if (!product.warehouseQuantity) {
-          product.warehouseQuantity = [];
-        }
-
-        // Add the new warehouse with 0 quantity
-        product.warehouseQuantity = [
-          ...product.warehouseQuantity,
+    for (const order of orderRows) {
+      const products = JSON.parse(order.products || "[]");
+      const updatedProducts = products.map((product) => {
+        const warehouseQuantity = product.warehouseQuantity || [];
+        const newWarehouseQuantity = [
+          ...warehouseQuantity,
           {
             warehouseCode: warehouse.code,
             quantity: 0,
           },
         ];
-
-        return product;
+        return { ...product, warehouseQuantity: newWarehouseQuantity };
       });
-
-      // Mark the products array as modified to ensure MongoDB updates it
-      order.markModified("products");
-      await order.save();
+      await db.execute(
+        "UPDATE orders SET products = ? WHERE id = ?",
+        [JSON.stringify(updatedProducts), order.id]
+      );
     }
-
-    await Log.create({
-      title: `Warehouse "${warehouse.code}" created`,
-      page: "Warehouse",
-      username: currentUser.username,
-      // client: currentUser.client,
-    });
+    await db.execute("INSERT INTO logs (title, page, username) VALUES (?, ?, ?)", [`Warehouse \"${warehouse.code}\" created`, "Warehouse", currentUser.username]);
 
     return NextResponse.json(
       { message: "Warehouse created", warehouse: newWarehouse },
@@ -209,7 +190,7 @@ export async function POST(req) {
   } catch (error) {
     console.error("Error creating warehouse:", error);
     return NextResponse.json(
-      { message: "Failed to create warehouse", error },
+      { message: "Failed to create warehouse", error: error.message },
       { status: 500 }
     );
   }

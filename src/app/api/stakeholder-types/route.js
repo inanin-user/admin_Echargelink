@@ -1,17 +1,17 @@
 import { NextResponse } from "next/server";
-import { connectMongoDB } from "../../../lib/mongodb";
-import StakeholderType from "../../../models/stakeholderType";
-import { getSession } from "../../../lib/session";
+import db from "@/lib/db";
+/**
+ * @typedef {import("@/mysql_types/stakeholderType").StakeholderTypeRow} StakeholderTypeRow
+ * @typedef {import("@/mysql_types/stakeholderType").StakeholderTypePayload} StakeholderTypePayload
+ */
 
 // Get all stakeholder types
 export async function GET() {
   try {
-    await connectMongoDB();
+    const [rows] = await db.execute('SELECT id AS _id, name, created_at, updated_at FROM stakeholder_types');
+    console.log(rows);
 
-    const types = await StakeholderType.find({});
-    console.log(types);
-
-    return NextResponse.json({ types }, { status: 200 });
+    return NextResponse.json({ types: rows }, { status: 200 });
   } catch (error) {
     console.error("Error fetching stakeholder types:", error);
     return NextResponse.json(
@@ -24,13 +24,15 @@ export async function GET() {
 // Add a new stakeholder type
 export async function POST(req) {
   try {
-    await connectMongoDB();
-    const { name } = await req.json();
-    const session = await getSession();
-
-    const newType = await StakeholderType.create({
-      name,
-    });
+    const body = await req.json();
+    const { name } = /** @type {StakeholderTypePayload} */ (body);
+    const [insertResult] = await db.execute(
+      'INSERT INTO stakeholder_types (name, created_at, updated_at) VALUES (?, NOW(), NOW())',
+      [name]
+    );
+    const insertedId = insertResult.insertId;
+    const [rows] = await db.execute('SELECT id AS _id, name, created_at, updated_at FROM stakeholder_types WHERE id = ?', [insertedId]);
+    const newType = rows[0];
 
     return NextResponse.json(
       { message: "Stakeholder type created", type: newType },

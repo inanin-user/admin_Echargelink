@@ -1,6 +1,7 @@
-import { connectMongoDB } from "../../../../../lib/mongodb";
-import CompanyAddress from "../../../../../models/companyAddress";
-import { getCurrentUser } from "../../../../../lib/getCurrentUser";
+import db from '@/lib/db';
+
+/** @typedef {import('@/mysql_types/companyAddress').CompanyAddressRow} CompanyAddressRow */
+/** @typedef {import('@/mysql_types/companyAddress').CompanyAddressPayload} CompanyAddressPayload */
 
 export const GET = async (request, { params }) => {
   if (!params || !params.username) {
@@ -13,13 +14,13 @@ export const GET = async (request, { params }) => {
   const username = params.username;
   const currentUser = await getCurrentUser();
   try {
-    await connectMongoDB();
-    const companyAddress = await CompanyAddress.find({
-      username,
-      client: currentUser.client,
-    });
-
-    return new Response(JSON.stringify(companyAddress), {
+    const rows = await db.query(
+      `SELECT id, username, title, address, \`default\` AS \`default\`, client, created_at, updated_at
+       FROM hr_companyaddress
+       WHERE username = ? AND client = ?`,
+      [username, currentUser.client]
+    );
+    return new Response(JSON.stringify(rows), {
       status: 200,
       headers: { "Content-Type": "application/json" },
     });
@@ -40,26 +41,16 @@ export const GET = async (request, { params }) => {
 
 export const POST = async (request) => {
   try {
-    const {
-      title,
-      address,
-      username,
-      default: isDefault,
-    } = await request.json();
-
+    const { title, address, username, default: isDefault } = await request.json();
     const currentUser = await getCurrentUser();
-
-    await connectMongoDB();
-
-    const newCompanyAddress = await CompanyAddress.create({
-      title,
-      address,
-      username,
-      default: isDefault,
-      client: currentUser.client,
-    });
-
-    return new Response(JSON.stringify(newCompanyAddress), {
+    const [result] = await db.execute(
+      `INSERT INTO hr_companyaddress (title, address, username, \`default\`, client, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, NOW(), NOW())`,
+      [title, address, username, isDefault, currentUser.client]
+    );
+    const insertedId = result.insertId;
+    const [rows] = await db.execute(`SELECT * FROM hr_companyaddress WHERE id = ?`, [insertedId]);
+    return new Response(JSON.stringify(rows[0]), {
       status: 201,
       headers: { "Content-Type": "application/json" },
     });
@@ -77,20 +68,15 @@ export const POST = async (request) => {
 
 export const PATCH = async (request) => {
   try {
-    await connectMongoDB();
     const { id, title, address } = await request.json();
-
-    const existingCompanyAddress = await CompanyAddress.findByIdAndUpdate(id);
-    if (!existingCompanyAddress) {
+    const [result] = await db.execute(
+      `UPDATE hr_companyaddress SET title = ?, address = ?, updated_at = NOW() WHERE id = ?`,
+      [title, address, id]
+    );
+    if (result.affectedRows === 0) {
       return new Response("Company address not found", { status: 404 });
     }
-
-    existingCompanyAddress.title = title;
-    existingCompanyAddress.address = address;
-    await existingCompanyAddress.save();
-    return new Response("Successfully updated the company address", {
-      status: 200,
-    });
+    return new Response("Successfully updated the company address", { status: 200 });
   } catch (error) {
     return new Response("Failed to update company address", { status: 500 });
   }
@@ -98,16 +84,12 @@ export const PATCH = async (request) => {
 
 export const DELETE = async (request) => {
   try {
-    await connectMongoDB();
     const { id } = await request.json();
-
-    const existingCompanyAddress = await CompanyAddress.findByIdAndDelete(id);
-    if (!existingCompanyAddress) {
+    const [result] = await db.execute(`DELETE FROM hr_companyaddress WHERE id = ?`, [id]);
+    if (result.affectedRows === 0) {
       return new Response("Company address not found", { status: 404 });
     }
-    return new Response("Company address deleted successfully", {
-      status: 200,
-    });
+    return new Response("Company address deleted successfully", { status: 200 });
   } catch (error) {
     return new Response("Failed to delete company address", { status: 500 });
   }

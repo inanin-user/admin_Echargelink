@@ -1,18 +1,19 @@
 import { NextResponse } from 'next/server';
-import { connectMongoDB } from '../../../../../lib/mongodb'
-import Attachment from '../../../../../models/attachment';
+import db from '@/lib/db';
+
+/**
+ * @typedef {import('@/mysql_types/attachment').AttachmentRow} AttachmentRow
+ */
 
 export async function GET(request, { params }) {
   const { employeeId } = params;
 
   try {
-    console.log('Connecting to database...');
-    await connectMongoDB();
-    console.log('Connected to database');
-
     console.log('Fetching attachments for employeeId:', employeeId);
-    const attachments = await Attachment.find({ employeeId });
-    console.log('Fetched attachments:', attachments);
+    const query = `SELECT id AS _id, employee_id AS employeeId, file_name AS fileName, created_at AS createdAt, updated_at AS updatedAt
+                  FROM hr_attachments
+                  WHERE employee_id = ?`; //__KEEP_0__
+    const attachments = await db.execute(query, [employeeId]); //__KEEP_1__
 
     return NextResponse.json(attachments);
   } catch (error) {

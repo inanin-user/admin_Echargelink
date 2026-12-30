@@ -1,21 +1,23 @@
-import { connectMongoDB } from "../../../../lib/mongodb";
+import db from "@/lib/db";
 import { NextResponse } from "next/server";
-import Notifications from "../../../../models/notifications";
+
+/** @typedef {import("@/mysql_types/notifications").NotificationRow} NotificationRow */
 
 export async function PATCH(req, { params }) {
-  const { id } = params; // This is the ID of the user or context
-  const { notificationId } = await req.json(); // This is the ID of the notification to update
+  const { id } = params;
+  const { notificationId } = await req.json();
 
   try {
-    await connectMongoDB();
-
     // Update the notification by adding the id to the read array
-    const result = await Notifications.updateOne(
-      { _id: notificationId }, // Find the notification by its ID
-      { $addToSet: { read: id } } // Add the id to the read array (avoids duplicates)
+    const [result] = await db.query(
+      `UPDATE notifications
+       SET read = JSON_ARRAY_APPEND(read, '$', ?)
+       WHERE id = ?
+         AND NOT JSON_CONTAINS(read, JSON_ARRAY(?))`,
+      [id, notificationId, id]
     );
 
-    if (result.modifiedCount === 0) {
+    if (result.affectedRows === 0) {
       return NextResponse.json(
         { message: "No notification was updated" },
         { status: 404 }
@@ -35,15 +37,15 @@ export async function PATCH(req, { params }) {
 }
 
 export async function GET(req, { params }) {
-  console.log(params);
-  const { id } = params; // Assuming the id is passed in the params
+  const { id } = params;
   try {
-    await connectMongoDB();
-
-    // Filter notifications based on the presence of the id in deleted and read arrays
-    const notifications = await Notifications.find({
-      $or: [{ deleted: { $ne: id } }],
-    }).sort({ createdAt: -1 });
+    const [notifications] = await db.query(
+      `SELECT id AS _id, title, description, read, deleted, url, type, created_at, updated_at
+       FROM notifications
+       WHERE NOT JSON_CONTAINS(deleted, JSON_ARRAY(?))
+       ORDER BY created_at DESC`,
+      [id]
+    );
 
     return NextResponse.json(
       {

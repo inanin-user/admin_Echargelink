@@ -1,304 +1,374 @@
-import Orders from "../../../models/orders";
-import Product from "@/models/products";
-import { connectMongoDB } from "../../../lib/mongodb";
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "../../../lib/getCurrentUser";
-import Log from "../../../models/Log";
+import crypto from "crypto";
+import db from "@/lib/db";
+import { getCurrentUser } from "@/lib/getCurrentUser";
+
+/** @typedef {import("@/mysql_types/orders").OrderRow} OrderRow */
+
+const objectIdHexRegex = /^[0-9a-f]{24}$/i;
+
+/**
+ * @template T
+ * @param {unknown} value
+ * @param {T} fallback
+ * @returns {T}
+ */
+function parseJsonOrFallback(value, fallback) {
+  if (value == null) return fallback;
+  if (typeof value === "string") {
+    try {
+      return /** @type {T} */ (JSON.parse(value));
+    } catch {
+      return fallback;
+    }
+  }
+  return /** @type {T} */ (structuredClone(value));
+}
+
+/**
+ * Maps a raw MySQL orders row into the OrderRow shape expected by consumers.
+ *
+ * @param {Record<string, any>} row
+ * @returns {OrderRow}
+ */
+function mapOrderRow(row) {
+  const name = parseJsonOrFallback(row.name, { english: "", chinese: "" });
+  const products = parseJsonOrFallback(row.products, []);
+  const delivery = parseJsonOrFallback(row.delivery, {});
+  const discount = parseJsonOrFallback(row.discount, {});
+  const orderActivity = parseJsonOrFallback(row.orderActivity, []);
+  const paypalObject =
+    row.paypalObject != null
+      ? parseJsonOrFallback(row.paypalObject, undefined)
+      : undefined;
+
+  return {
+    _id: String(row.id ?? row._id ?? ""),
+    name,
+    orderNumber: Number(row.orderNumber ?? 0),
+    email: String(row.email ?? ""),
+    phoneNumber: String(row.phoneNumber ?? ""),
+    products: Array.isArray(products) ? products : [],
+    tax: Number(row.tax ?? 0),
+    delivery,
+    discount,
+    total: Number(row.total ?? 0),
+    fulfillment: Boolean(row.fulfillment),
+    paid: Boolean(row.paid),
+    ...(row.paymentMethod != null ? { paymentMethod: String(row.paymentMethod) } : {}),
+    orderActivity: Array.isArray(orderActivity) ? orderActivity : [],
+    ...(row.client != null ? { client: String(row.client) } : {}),
+    ...(row.appendix != null ? { appendix: String(row.appendix) } : {}),
+    ...(row.void != null ? { void: Boolean(row.void) } : {}),
+    ...(row.voidRemark != null ? { voidRemark: String(row.voidRemark) } : {}),
+    ...(row.transactionId != null ? { transactionId: String(row.transactionId) } : {}),
+    ...(paypalObject !== undefined ? { paypalObject } : {}),
+  };
+}
 
 export async function GET() {
   try {
-    await connectMongoDB();
-    const orders = await Orders.find({ client: "Alalba" }).sort({
-      createdAt: -1,
-    });
+    const auth = await getCurrentUser();
+    console.log("auth:" + auth);
+    if (!auth) return {
+      ok: false,
+      response: NextResponse.json({ message: "Unauthorized" }, { status: 401 }),
+    };
+    const [rawRows] = await db.query(
+      `SELECT *
+       FROM orders
+       WHERE client = ?
+       ORDER BY created_at DESC`,
+      ["Alalba"]
+    );
+
+    const rows = /** @type {Record<string, any>[]} */ (rawRows);
+    /** @type {OrderRow[]} */
+    const orders = rows;
 
     return NextResponse.json(
       { message: "Fetched Orders", orders },
-      { status: 201 }
+      { status: 200 }
     );
   } catch (error) {
+    console.error("Failed to fetch Orders:", error);
     return NextResponse.json(
-      { message: "Failed to fetch Orders", error },
+      { message: "Failed to fetch Orders", error: error?.message ?? String(error) },
       { status: 500 }
     );
   }
 }
 
 export async function POST(req) {
+  const conn = await db.getConnection();
   try {
+    const auth = await getCurrentUser();
+    if (!auth) {
+      conn.release();
+      return {
+        ok: false,
+        response: NextResponse.json({ message: "Unauthorized" }, { status: 401 }),
+      };
+    }
+
     const data = await req.json();
-    const { products } = data;
-    await connectMongoDB();
-    const currentUser = await getCurrentUser();
-    const useWarehouseInventory = false;
-    
-    // Track products with serial keys to update after order creation
+    const products = Array.isArray(data?.products) ? data.products : [];
+    const username =
+      auth.currentUser?.username ??
+      auth.currentUser?.name ??
+      auth.sessionUser?.email ??
+      "system";
+
+    await conn.beginTransaction();
+
+    const [maxRaw] = await conn.query(
+      `SELECT COALESCE(MAX(orderNumber), 10000) AS maxOrderNumber
+       FROM orders
+       WHERE client = ?
+       FOR UPDATE`,
+      ["Alalba"]
+    );
+    const maxRows = /** @type {{ maxOrderNumber?: number }[]} */ (maxRaw);
+    const orderNumber = Number(maxRows?.[0]?.maxOrderNumber ?? 10000) + 1;
+
     const serialKeyUpdates = [];
 
     for (const product of products) {
-      if (product.itemType !== "product") {
-        continue;
-      }
-      
-      // Store serial key info for later processing
+      if (product.itemType !== "product") continue;
+
+      const productLookupId = product.productId ?? product.id;
+
       if (product.requiresSerialKeys && product.serialKey) {
         serialKeyUpdates.push({
           productId: product.id,
-          serialKeyId: product.serialKey.id,
-          key: product.serialKey.key
+          serialKeyId: product.serialKey.id ?? product.serialKey._id,
         });
-        continue; // Skip regular inventory processing for serial key products
+        continue;
       }
-      
+
+      const qty = Number(product.quantity ?? 0);
+      if (qty < 0) {
+        await conn.rollback();
+        return NextResponse.json({ message: "Quantity cannot be negative" }, { status: 400 });
+      }
+
       if (product.manageVariants) {
-        const productInDB = await Product.findOne({
-          "productVariants.id": product.id,
-        });
-
-        if (!productInDB) {
-          return NextResponse.json(404, "Product not found");
-        }
-        const variant = productInDB.productVariants.find(
-          (variant) => variant.id === product.id
+        const [variantRaw] = await conn.query(
+          `SELECT pv.id, pv.product_id, pv.title, pv.inventory, p.purchasedQuantity
+           FROM product_variants pv
+           INNER JOIN products p ON p.id = pv.product_id
+           WHERE pv.id = ?
+           LIMIT 1`,
+          [product.id]
         );
-
-        // Check if purchasedQuantity exists
-        if (productInDB.purchasedQuantity !== undefined) {
-          await Product.updateOne(
-            { "productVariants.id": product.productId },
-            { $inc: { purchasedQuantity: product.quantity } }
-          );
-        } else {
-          await Product.updateOne(
-            { "productVariants.id": product.productId },
-            { $set: { purchasedQuantity: product.quantity } }
-          );
+        const variant = /** @type {any[]} */ (variantRaw)?.[0];
+        if (!variant) {
+          await conn.rollback();
+          return NextResponse.json({ message: "Product not found" }, { status: 404 });
         }
+
+        await conn.query(
+          `UPDATE products
+           SET purchasedQuantity = COALESCE(purchasedQuantity, 0) + ?
+           WHERE id = ?`,
+          [qty, variant.product_id]
+        );
 
         if (product.variantTrackInventory) {
-          if (useWarehouseInventory) {
-            // Verify all warehouse quantities are valid
-            const invalidWarehouse = product.warehouseQuantity.find((wh) => {
-              const warehouseStock = variant.warehouseInventory.find(
-                (w) => w.warehouseCode === wh.warehouseCode
-              );
-              return !warehouseStock || warehouseStock.inventory < wh.quantity;
-            });
-
-            if (invalidWarehouse) {
-              return NextResponse.json({
-                message: `Insufficient inventory in warehouse ${invalidWarehouse.warehouseCode} for variant ${variant.title}`,
-                status: 400,
-              });
-            }
-
-            // Update all warehouse inventories for the variant
-            for (const wh of product.warehouseQuantity) {
-              if (wh.quantity > 0) {
-                await Product.updateOne(
-                  {
-                    "productVariants.id": product.id,
-                  },
-                  {
-                    $inc: {
-                      "productVariants.$[variant].warehouseInventory.$[warehouse].inventory":
-                        -wh.quantity,
-                    },
-                  },
-                  {
-                    arrayFilters: [
-                      { "variant.id": product.id },
-                      { "warehouse.warehouseCode": wh.warehouseCode },
-                    ],
-                  }
-                );
-              }
-            }
-          } else {
-            // Check if there's enough inventory
-            if (variant.inventory >= product.quantity) {
-              // Update inventory directly in the database
-              await Product.updateOne(
-                { "productVariants.id": product.id },
-                { $inc: { "productVariants.$.inventory": -product.quantity } }
-              );
-            } else {
-              return NextResponse.json(400, "Insufficient inventory");
-            }
+          if (Number(variant.inventory) < qty) {
+            await conn.rollback();
+            return NextResponse.json({ message: "Insufficient inventory" }, { status: 400 });
           }
+          await conn.query(
+            `UPDATE product_variants
+             SET inventory = inventory - ?
+             WHERE id = ?`,
+            [qty, product.id]
+          );
         }
       } else {
-        const productInDB = await Product.findById(product.id);
-
+        const [prodRaw] = await conn.query(
+          `SELECT id, inventory, purchasedQuantity
+           FROM products
+           WHERE id = ?
+           LIMIT 1`,
+          [product.id]
+        );
+        const productInDB = /** @type {any[]} */ (prodRaw)?.[0];
         if (!productInDB) {
-          return NextResponse.json(404, "Product not found");
+          await conn.rollback();
+          return NextResponse.json({ message: "Product not found" }, { status: 404 });
         }
 
-        // Check if purchasedQuantity exists
-        if (productInDB.purchasedQuantity !== undefined) {
-          await Product.updateOne(
-            { _id: product.productId },
-            { $inc: { purchasedQuantity: product.quantity } }
-          );
-        } else {
-          await Product.updateOne(
-            { _id: product.productId },
-            { $set: { purchasedQuantity: product.quantity } }
-          );
-        }
+        await conn.query(
+          `UPDATE products
+           SET purchasedQuantity = COALESCE(purchasedQuantity, 0) + ?
+           WHERE id = ?`,
+          [qty, productLookupId || product.id]
+        );
 
         if (product.trackInventory) {
-          if (useWarehouseInventory) {
-            // Verify all warehouse quantities are valid
-            const invalidWarehouse = product.warehouseQuantity.find((wh) => {
-              const warehouseStock = productInDB.warehouseInventory.find(
-                (w) => w.warehouseCode === wh.warehouseCode
-              );
-              return !warehouseStock || warehouseStock.inventory < wh.quantity;
-            });
-
-            if (invalidWarehouse) {
-              return NextResponse.json(
-                400,
-                `Insufficient inventory in warehouse ${invalidWarehouse.warehouseCode}`
-              );
-            }
-
-            // Update all warehouse inventories
-            for (const wh of product.warehouseQuantity) {
-              if (wh.quantity > 0) {
-                await Product.updateOne(
-                  {
-                    _id: product.id,
-                    "warehouseInventory.warehouseCode": wh.warehouseCode,
-                  },
-                  {
-                    $inc: {
-                      "warehouseInventory.$.inventory": -wh.quantity,
-                    },
-                  }
-                );
-              }
-            }
-          } else {
-            if (productInDB.inventory >= product.quantity) {
-              await Product.updateOne(
-                { _id: product.id },
-                { $inc: { inventory: -product.quantity } }
-              );
-            } else {
-              return NextResponse.json(400, "Insufficient inventory");
-            }
+          if (Number(productInDB.inventory) < qty) {
+            await conn.rollback();
+            return NextResponse.json({ message: "Insufficient inventory" }, { status: 400 });
           }
+          await conn.query(
+            `UPDATE products
+             SET inventory = inventory - ?
+             WHERE id = ?`,
+            [qty, product.id]
+          );
         }
-      }
-
-      // Handle serial keys for products
-      if (product.requiresSerialKeys && product.serialKey) {
-        const serialKeyId = product.serialKey.id;
-        
-        // Find the serial key in the product and mark it as assigned
-        await Product.updateOne(
-          { _id: product.id, "serialKeys._id": serialKeyId },
-          {
-            $set: {
-              "serialKeys.$.isAssigned": true,
-              "serialKeys.$.assignedAt": new Date(),
-              "serialKeys.$.assignedTo": orderNumber.toString() // Use the order number as reference
-            }
-          }
-        );
-        
-        // No need to decrease inventory as it's managed by serial key count
-        continue; // Skip regular inventory processing for serial key products
       }
     }
 
-    const highestOrder = await Orders.aggregate([
-      { $match: { client: "Alalba" } },
-      { $group: { _id: null, maxOrderNumber: { $max: "$orderNumber" } } },
-    ]);
+    const orderId = crypto.randomBytes(12).toString("hex");
+    const orderActivity = [
+      {
+        title: `${data?.name?.english ?? ""} placed an order (Created by ${username})`,
+        status: "create",
+        description: [],
+        createdAt: new Date().toISOString(),
+      },
+    ];
 
-    const orderNumber =
-      (highestOrder.length > 0 ? highestOrder[0].maxOrderNumber : 10000) + 1;
-
-    // Create a new order with the orderNumber included
-    const newOrder = await Orders.create({
-      ...data,
-      orderNumber, // Add the orderNumber to the new order
+    /** @type {OrderRow} */
+    const orderPayload = {
+      _id: orderId,
+      name: data?.name ?? { english: "", chinese: "" },
+      orderNumber,
+      email: String(data?.email ?? ""),
+      phoneNumber: String(data?.phoneNumber ?? ""),
+      products,
+      tax: Number(data?.tax ?? 0),
+      delivery: data?.delivery ?? {},
+      discount: data?.discount ?? {},
+      total: Number(data?.total ?? 0),
       fulfillment: false,
       paid: false,
-      orderActivity: [
-        {
-          title: `${data.name.english} placed an order (Created by ${currentUser.username})`,
-          status: "create",
-          description: [],
-          createdAt: new Date(),
-        },
-      ],
+      ...(data?.paymentMethod != null ? { paymentMethod: String(data.paymentMethod) } : {}),
+      orderActivity,
       client: "Alalba",
-    });
-    
-    // Now update the serial keys AFTER order creation
+      ...(data?.appendix != null ? { appendix: String(data.appendix) } : {}),
+      void: false,
+      ...(data?.voidRemark != null ? { voidRemark: String(data.voidRemark) } : {}),
+      ...(data?.transactionId != null ? { transactionId: String(data.transactionId) } : {}),
+      ...(data?.paypalObject != null ? { paypalObject: data.paypalObject } : {}),
+    };
+
+    await conn.query(
+      `INSERT INTO orders (
+         id, name, orderNumber, email, phoneNumber, products, tax, delivery, discount,
+         total, fulfillment, paid, paymentMethod, orderActivity, client, appendix,
+         void, voidRemark, transactionId, paypalObject
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        orderPayload._id,
+        JSON.stringify(orderPayload.name),
+        orderPayload.orderNumber,
+        orderPayload.email,
+        orderPayload.phoneNumber,
+        JSON.stringify(orderPayload.products),
+        orderPayload.tax,
+        JSON.stringify(orderPayload.delivery),
+        JSON.stringify(orderPayload.discount),
+        orderPayload.total,
+        orderPayload.fulfillment ? 1 : 0,
+        orderPayload.paid ? 1 : 0,
+        orderPayload.paymentMethod ?? null,
+        JSON.stringify(orderPayload.orderActivity),
+        orderPayload.client,
+        orderPayload.appendix ?? null,
+        orderPayload.void ? 1 : 0,
+        orderPayload.voidRemark ?? null,
+        orderPayload.transactionId ?? null,
+        orderPayload.paypalObject != null ? JSON.stringify(orderPayload.paypalObject) : null,
+      ]
+    );
+
     for (const update of serialKeyUpdates) {
-      await Product.updateOne(
-        { _id: update.productId, "serialKeys._id": update.serialKeyId },
-        {
-          $set: {
-            "serialKeys.$.isAssigned": true,
-            "serialKeys.$.assignedAt": new Date(),
-            "serialKeys.$.assignedTo": orderNumber.toString()
-          }
-        }
+      await conn.query(
+        `UPDATE product_serial_keys
+         SET isAssigned = 1, assignedAt = NOW(), assignedTo = ?
+         WHERE id = ? AND product_id = ?`,
+        [String(orderNumber), update.serialKeyId, update.productId]
       );
     }
 
-    await Log.create({
-      title: `Order #${orderNumber} is created`,
-      page: "Orders",
-      username: currentUser.username,
-      // client: "Alalba",
-    });
+    await conn.query(
+      `INSERT INTO audit_logs (title, page, username)
+       VALUES (?, ?, ?)`,
+      [`Order #${orderNumber} is created`, "Orders", username]
+    );
+
+    await conn.commit();
 
     return NextResponse.json(
       {
         message: "Order created",
-        id: newOrder._id,
-        orderNumber: newOrder.orderNumber,
+        id: orderPayload._id,
+        orderNumber: orderPayload.orderNumber,
       },
       { status: 201 }
     );
   } catch (error) {
+    await conn.rollback();
     console.error("Error creating order:", error);
     return NextResponse.json(
-      { message: error.message, stack: error.stack },
+      { message: error?.message ?? "Error creating order" },
       { status: 500 }
     );
+  } finally {
+    conn.release();
   }
 }
 
 export async function PATCH(req) {
+  const conn = await db.getConnection();
   try {
-    const { orderId, editProducts, newTotal, reasonForEditing } =
+    const auth = await getCurrentUser();
+    if (!auth) {
+      conn.release();
+      return {
+      ok: false,
+      response: NextResponse.json({ message: "Unauthorized" }, { status: 401 }),
+    };
+    }
+
+    const { orderId, editProducts, newTotal, reasonForEditing = "" } =
       await req.json();
 
-    await connectMongoDB();
-    const order = await Orders.findById(orderId);
-    if (!order) {
+    if (typeof orderId !== "string" || !objectIdHexRegex.test(orderId)) {
+      conn.release();
+      return NextResponse.json({ message: "Invalid order ID" }, { status: 400 });
+    }
+
+    if (!Array.isArray(editProducts) || editProducts.length === 0) {
+      conn.release();
+      return NextResponse.json({ message: "No products to edit" }, { status: 400 });
+    }
+
+    const username =
+      auth.currentUser?.username ??
+      auth.currentUser?.name ??
+      auth.sessionUser?.email ??
+      "system";
+
+    await conn.beginTransaction();
+
+    const [orderRaw] = await conn.query(
+      `SELECT * FROM orders WHERE id = ? LIMIT 1 FOR UPDATE`,
+      [orderId]
+    );
+    const rawOrder = /** @type {Record<string, any>[]} */ (orderRaw)?.[0];
+    if (!rawOrder) {
+      await conn.rollback();
       return NextResponse.json({ message: "Order not found" }, { status: 404 });
     }
 
-    if (editProducts.length === 0) {
-      return NextResponse.json(
-        { message: "No products to edit" },
-        { status: 400 }
-      );
-    }
+    /** @type {OrderRow} */
+    const order = rawOrder;
 
-    const currentUser = await getCurrentUser();
-    const useWarehouseInventory = false;
-
-    // Update order and product inventory
     for (const product of editProducts) {
       const {
         updateInventory,
@@ -309,408 +379,195 @@ export async function PATCH(req) {
         manageVariants,
         trackInventory,
         variantTrackInventory,
-        warehouseQuantity,
       } = product;
 
-      if (quantity < 0) {
-        return NextResponse.json(
-          { message: "Quantity cannot be negative" },
-          { status: 400 }
-        );
+      const qty = Number(quantity ?? 0);
+      if (qty < 0) {
+        await conn.rollback();
+        return NextResponse.json({ message: "Quantity cannot be negative" }, { status: 400 });
       }
 
-      // If product is being added during edit
       if (addDuringEdit) {
-        // Add this block to handle newly added serial key products
         if (product.requiresSerialKeys && product.serialKey) {
-          // Find the product and mark its serial key as assigned
-          await Product.updateOne(
-            { _id: id, "serialKeys._id": product.serialKey._id },
-            {
-              $set: {
-                "serialKeys.$.isAssigned": true,
-                "serialKeys.$.assignedAt": new Date(),
-                "serialKeys.$.assignedTo": order.orderNumber.toString()
-              }
-            }
+          const serialKeyId = product.serialKey.id ?? product.serialKey._id;
+          await conn.query(
+            `UPDATE product_serial_keys
+             SET isAssigned = 1, assignedAt = NOW(), assignedTo = ?
+             WHERE id = ? AND product_id = ?`,
+            [String(order.orderNumber), serialKeyId, id]
           );
-          
-          // Add product to order without inventory changes
           order.products.push({ ...product });
-          continue; // Skip the rest of inventory processing
+          continue;
         }
-        
+
         if (manageVariants) {
-          const productInDB = await Product.findOne({
-            "productVariants.id": id,
-          });
-          if (!productInDB) {
-            return NextResponse.json(
-              { message: "Product variant not found" },
-              { status: 404 }
-            );
+          const [vRaw] = await conn.query(
+            `SELECT id, inventory FROM product_variants WHERE id = ? LIMIT 1`,
+            [id]
+          );
+          const variant = /** @type {any[]} */ (vRaw)?.[0];
+          if (!variant) {
+            await conn.rollback();
+            return NextResponse.json({ message: "Product variant not found" }, { status: 404 });
           }
 
-          const variant = productInDB.productVariants.find((v) => v.id === id);
-          if (!variant) continue;
-
-          if (
-            useWarehouseInventory &&
-            variantTrackInventory &&
-            updateInventory
-          ) {
-            for (const newWh of warehouseQuantity) {
-              const warehouseStock = variant.warehouseInventory.find(
-                (w) => w.warehouseCode === newWh.warehouseCode
-              );
-              // Check if enough inventory
-              if (warehouseStock.inventory < newWh.quantity) {
-                return NextResponse.json(
-                  {
-                    message: `Insufficient inventory in warehouse ${newWh.warehouseCode}. Available: ${
-                      warehouseStock?.inventory || 0
-                    }`,
-                  },
-                  { status: 400 }
-                );
-              }
-
-              // Update warehouse inventory for the variant
-              await Product.updateOne(
-                {
-                  "productVariants.id": id,
-                },
-                {
-                  $inc: {
-                    "productVariants.$[variant].warehouseInventory.$[warehouse].inventory":
-                      -newWh.quantity,
-                  },
-                },
-                {
-                  arrayFilters: [
-                    { "variant.id": id },
-                    { "warehouse.warehouseCode": newWh.warehouseCode },
-                  ],
-                }
-              );
-            }
-          } else if (trackInventory && updateInventory) {
-            if (variant.inventory > quantity) {
-              await Product.updateOne(
-                { "productVariants.id": id },
-                { $inc: { "productVariants.$.inventory": -quantity } }
-              );
-            } else {
+          if (trackInventory && updateInventory) {
+            if (Number(variant.inventory) < qty) {
+              await conn.rollback();
               return NextResponse.json(
-                {
-                  message: `Insufficient inventory. Available: ${variant.inventory}, Requested: ${quantity}`,
-                },
+                { message: `Insufficient inventory. Available: ${variant.inventory}, Requested: ${qty}` },
                 { status: 400 }
               );
             }
+            await conn.query(
+              `UPDATE product_variants SET inventory = inventory - ? WHERE id = ?`,
+              [qty, id]
+            );
           }
         } else {
-          const productInDB = await Product.findById(id);
+          const [pRaw] = await conn.query(
+            `SELECT id, inventory FROM products WHERE id = ? LIMIT 1`,
+            [id]
+          );
+          const productInDB = /** @type {any[]} */ (pRaw)?.[0];
           if (!productInDB) {
-            return NextResponse.json(
-              { message: "Product not found" },
-              { status: 404 }
-            );
+            await conn.rollback();
+            return NextResponse.json({ message: "Product not found" }, { status: 404 });
           }
 
-          if (useWarehouseInventory && updateInventory) {
-            for (const newWh of warehouseQuantity) {
-              const warehouseStock = productInDB.warehouseInventory.find(
-                (w) => w.warehouseCode === newWh.warehouseCode
-              );
-
-              if (newWh.quantity > warehouseStock.inventory) {
-                return NextResponse.json(
-                  {
-                    message: `Insufficient inventory in warehouse ${newWh.warehouseCode}. Available: ${
-                      warehouseStock?.inventory || 0
-                    }`,
-                  },
-                  { status: 400 }
-                );
-              }
-
-              await Product.updateOne(
-                { _id: id },
-                {
-                  $inc: {
-                    "warehouseInventory.$[warehouse].inventory":
-                      -newWh.quantity,
-                  },
-                },
-                {
-                  arrayFilters: [
-                    { "warehouse.warehouseCode": newWh.warehouseCode },
-                  ],
-                }
-              );
-            }
-
-            // orderProduct.selectedWarehouse = product.selectedWarehouse;
-          } else if (updateInventory) {
-            if (productInDB.inventory >= quantity) {
-              await Product.updateOne(
-                { _id: id },
-                { $inc: { inventory: -quantity } }
-              );
-            } else {
+          if (updateInventory) {
+            if (Number(productInDB.inventory) < qty) {
+              await conn.rollback();
               return NextResponse.json(
-                {
-                  message: `Insufficient inventory. Available: ${productInDB.inventory}, Requested: ${quantity}`,
-                },
+                { message: `Insufficient inventory. Available: ${productInDB.inventory}, Requested: ${qty}` },
                 { status: 400 }
               );
             }
+            await conn.query(
+              `UPDATE products SET inventory = inventory - ? WHERE id = ?`,
+              [qty, id]
+            );
           }
         }
 
-        if (
-          (useWarehouseInventory && 
-           warehouseQuantity.reduce((acc, warehouse) => acc + warehouse.quantity, 0) > 0) ||
-          (!useWarehouseInventory && quantity > 0)
-        ) {
+        if (qty > 0) {
           order.products.push({ ...product });
         }
       }
 
-      // Find existing product in order
-      const orderProduct = order.products.find((p) => p.id === id);
-      if (!orderProduct) continue;
+      const idx = order.products.findIndex((p) => p.id === id);
+      if (idx === -1) continue;
 
-      // Prevent modifications to products with serial keys
-      if (orderProduct.requiresSerialKeys) {
-        // Only allow price changes for serial key products
-        orderProduct.price = price;
-        continue; // Skip quantity changes and inventory updates
+      const existing = order.products[idx];
+      if (existing.requiresSerialKeys) {
+        order.products[idx] = { ...existing, price };
+        continue;
       }
 
-      const originalQuantity = orderProduct.quantity;
-      const quantityDifference = quantity - originalQuantity;
+      const originalQuantity = Number(existing.quantity ?? 0);
+      const quantityDifference = qty - originalQuantity;
 
-      // Update order product quantity and price
-      orderProduct.quantity = quantity;
-      orderProduct.price = price;
+      existing.quantity = qty;
+      existing.price = price;
 
-      // Remove product if quantity is 0
-      const totalQuantity = useWarehouseInventory
-        ? warehouseQuantity.reduce(
-            (acc, warehouse) => acc + warehouse.quantity,
-            0
-          )
-        : quantity;
-
-      if (totalQuantity === 0) {
-        order.products = order.products.filter((p) => p.id !== id);
+      if (qty === 0) {
+        order.products.splice(idx, 1);
       }
 
-      // Update inventory if requested
       if (manageVariants) {
-        const productInDB = await Product.findOne({
-          "productVariants.id": id,
-        });
-        if (!productInDB) continue;
-
-        const variant = productInDB.productVariants.find((v) => v.id === id);
+        const [vRaw] = await conn.query(
+          `SELECT id, inventory FROM product_variants WHERE id = ? LIMIT 1`,
+          [id]
+        );
+        const variant = /** @type {any[]} */ (vRaw)?.[0];
         if (!variant) continue;
 
-        if (useWarehouseInventory) {
-          const originalWarehouseQty = orderProduct.warehouseQuantity || [];
-
-          if (updateInventory) {
-            // For each warehouse in the new quantities, verify and update inventory
-            for (const newWh of warehouseQuantity) {
-              // Find original quantity for this warehouse
-              const originalWh = originalWarehouseQty.find(
-                (w) => w.warehouseCode === newWh.warehouseCode
-              );
-              const originalQty = originalWh ? originalWh.quantity : 0;
-              const quantityDiff = newWh.quantity - originalQty;
-
-              if (quantityDiff !== 0) {
-                // Find warehouse stock in the variant
-                const warehouseStock = variant.warehouseInventory.find(
-                  (w) => w.warehouseCode === newWh.warehouseCode
-                );
-
-                // Check if enough inventory for increase
-                if (
-                  quantityDiff > 0 &&
-                  (!warehouseStock || warehouseStock.inventory < quantityDiff)
-                ) {
-                  return NextResponse.json(
-                    {
-                      message: `Insufficient inventory in warehouse ${newWh.warehouseCode}. Available: ${
-                        warehouseStock?.inventory || 0
-                      }, Additional requested: ${quantityDiff}`,
-                    },
-                    { status: 400 }
-                  );
-                }
-
-                // Update warehouse inventory for the variant
-                await Product.updateOne(
-                  {
-                    "productVariants.id": id,
-                  },
-                  {
-                    $inc: {
-                      "productVariants.$[variant].warehouseInventory.$[warehouse].inventory":
-                        -quantityDiff,
-                    },
-                  },
-                  {
-                    arrayFilters: [
-                      { "variant.id": id },
-                      { "warehouse.warehouseCode": newWh.warehouseCode },
-                    ],
-                  }
-                );
-              }
-            }
-          }
-
-          // Update the order product's warehouse quantities
-          orderProduct.warehouseQuantity = warehouseQuantity;
-        } else if (updateInventory) {
-          // Simple inventory update for variants without warehouse
-          if (
-            quantityDifference > 0 &&
-            variant.inventory < quantityDifference
-          ) {
+        if (variantTrackInventory && updateInventory) {
+          if (quantityDifference > 0 && Number(variant.inventory) < quantityDifference) {
+            await conn.rollback();
             return NextResponse.json(
-              {
-                message: `Insufficient inventory. Available: ${variant.inventory}, Requested: ${quantityDifference}`,
-              },
+              { message: `Insufficient inventory. Available: ${variant.inventory}, Requested: ${quantityDifference}` },
               { status: 400 }
             );
           }
-
-          await Product.updateOne(
-            { "productVariants.id": id },
-            { $inc: { "productVariants.$.inventory": -quantityDifference } }
+          await conn.query(
+            `UPDATE product_variants SET inventory = inventory - ? WHERE id = ?`,
+            [quantityDifference, id]
           );
         }
       } else {
-        // Handle standalone products
-        const productInDB = await Product.findById(id);
+        const [pRaw] = await conn.query(
+          `SELECT id, inventory FROM products WHERE id = ? LIMIT 1`,
+          [id]
+        );
+        const productInDB = /** @type {any[]} */ (pRaw)?.[0];
         if (!productInDB) continue;
 
-        if (useWarehouseInventory) {
-          const originalWarehouseQty = orderProduct.warehouseQuantity || [];
-
-          if (updateInventory) {
-            // For each warehouse in the new quantities, verify and update inventory
-            for (const newWh of warehouseQuantity) {
-              // Find original quantity for this warehouse
-              const originalWh = originalWarehouseQty.find(
-                (w) => w.warehouseCode === newWh.warehouseCode
-              );
-              const originalQty = originalWh ? originalWh.quantity : 0;
-              const quantityDiff = newWh.quantity - originalQty;
-
-              if (quantityDiff !== 0) {
-                // Find warehouse stock
-                const warehouseStock = productInDB.warehouseInventory.find(
-                  (w) => w.warehouseCode === newWh.warehouseCode
-                );
-
-                // Check if enough inventory for increase
-                if (
-                  quantityDiff > 0 &&
-                  (!warehouseStock || warehouseStock.inventory < quantityDiff)
-                ) {
-                  return NextResponse.json(
-                    {
-                      message: `Insufficient inventory in warehouse ${newWh.warehouseCode}. Available: ${
-                        warehouseStock?.inventory || 0
-                      }, Additional requested: ${quantityDiff}`,
-                    },
-                    { status: 400 }
-                  );
-                }
-
-                // Update warehouse inventory
-                await Product.updateOne(
-                  {
-                    _id: id,
-                    "warehouseInventory.warehouseCode": newWh.warehouseCode,
-                  },
-                  {
-                    $inc: {
-                      "warehouseInventory.$.inventory": -quantityDiff,
-                    },
-                  }
-                );
-              }
-            }
-          }
-
-          // Update the order product's warehouse quantities
-          orderProduct.warehouseQuantity = warehouseQuantity;
-        } else if (updateInventory) {
-          // Simple inventory update for products without warehouse
-          if (
-            quantityDifference > 0 &&
-            productInDB.inventory < quantityDifference
-          ) {
+        if (updateInventory) {
+          if (quantityDifference > 0 && Number(productInDB.inventory) < quantityDifference) {
+            await conn.rollback();
             return NextResponse.json(
-              {
-                message: `Insufficient inventory. Available: ${productInDB.inventory}, Requested: ${quantityDifference}`,
-              },
+              { message: `Insufficient inventory. Available: ${productInDB.inventory}, Requested: ${quantityDifference}` },
               { status: 400 }
             );
           }
-
-          await Product.updateOne(
-            { _id: id },
-            { $inc: { inventory: -quantityDifference } }
+          await conn.query(
+            `UPDATE products SET inventory = inventory - ? WHERE id = ?`,
+            [quantityDifference, id]
           );
         }
       }
     }
 
-    // Update order total
-    order.total = newTotal;
-    order.markModified("products");
-
-    const newOrderActivity = {
-      title: `Order was edited by ${currentUser.username}`,
+    const activityEntry = {
+      title: `Order was edited by ${username}`,
       status: "edit",
       description: [],
-      createdAt: new Date(),
+      createdAt: new Date().toISOString(),
     };
 
     if (reasonForEditing !== "") {
-      newOrderActivity.description.push({
+      activityEntry.description.push({
         title: "Reason",
         description: reasonForEditing,
       });
     }
 
-    order.orderActivity.push(newOrderActivity);
-    await order.save();
+    order.orderActivity.push(activityEntry);
+    order.total = Number(newTotal ?? order.total ?? 0);
 
-    await Log.create({
-      title: `Order #${order.orderNumber} is edited`,
-      page: "Orders",
-      username: currentUser.username,
-      // client: "Alalba",
-    });
+    await conn.query(
+      `UPDATE orders
+       SET total = ?, products = ?, orderActivity = ?
+       WHERE id = ?`,
+      [
+        order.total,
+        JSON.stringify(order.products),
+        JSON.stringify(order.orderActivity),
+        order._id,
+      ]
+    );
+
+    await conn.query(
+      `INSERT INTO audit_logs (title, page, username)
+       VALUES (?, ?, ?)`,
+      [`Order #${order.orderNumber} is edited`, "Orders", username]
+    );
+
+    await conn.commit();
 
     return NextResponse.json(
       { message: "Order updated successfully" },
       { status: 200 }
     );
   } catch (error) {
-    console.error(error);
+    await conn.rollback();
+    console.error("Error updating order:", error);
     return NextResponse.json(
-      { message: "Error updating order", error: error.message },
+      { message: "Error updating order", error: error?.message ?? String(error) },
       { status: 500 }
     );
+  } finally {
+    conn.release();
   }
 }

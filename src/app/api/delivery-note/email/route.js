@@ -3,15 +3,16 @@ import { NextResponse } from "next/server";
 import { render } from "@react-email/components";
 import { format } from "date-fns";
 import { getCurrentUser } from "../../../../lib/getCurrentUser";
-import { connectMongoDB } from "../../../../lib/mongodb";
-import Client from "../../../../models/client";
+import db from "@/lib/db";
+
+/** @typedef {import("@/mysql_types/client").ClientRow} ClientRow */
 
 export async function POST(req) {
   const order = await req.json();
   const currentUser = await getCurrentUser();
-  await connectMongoDB();
-  const client = await Client.findOne({ name: currentUser.client });
-  const useWarehouseInventory = client.useWarehouseInventory;
+
+  const clientQuery = "SELECT useWarehouseInventory FROM clients WHERE name = ?";
+  const [{ useWarehouseInventory }] = await db.query(clientQuery, [currentUser.client]);
 
   const {
     deliveryNumber,
@@ -23,7 +24,7 @@ export async function POST(req) {
     delivery,
   } = order;
 
-  const {name, email, phoneNumber} = customerInfo
+  const { name, email, phoneNumber } = customerInfo;
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
@@ -50,7 +51,7 @@ export async function POST(req) {
     let subtotal = 0;
 
     const emailHtml = await render(
-      <>
+<>
         <div style={{ fontFamily: "Arial, sans-serif" }}>
           <p>Hello {name.english},</p>
           <p>This is your delivery note:</p>
@@ -328,7 +329,8 @@ export async function POST(req) {
           <p style={{ margin: 0 }}>Alalba</p>
         </div>
       </>
-    );
+    
+);
 
     const mailOption = {
       from: `Alalba <${process.env.EMAIL_USER}>`,
@@ -339,7 +341,6 @@ export async function POST(req) {
 
     await transporter.sendMail(mailOption);
 
-    // If user found, send success response
     return NextResponse.json(
       { message: "email sent successfully" },
       { status: 200 }

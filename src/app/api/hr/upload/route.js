@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { writeFile } from "fs/promises";
 import path from "path";
-import { connectMongoDB } from "@/lib/mongodb";
-import Attachment from "@/models/attachment";
+import db from "@/lib/db";
+
+/** @typedef {import("@/mysql_types/attachment").AttachmentPayload} AttachmentPayload */
+/** @typedef {import("@/mysql_types/attachment").AttachmentRow} AttachmentRow */
 
 const uploadDir = path.join(process.cwd(), "/public/uploads");
 
@@ -23,19 +25,23 @@ export async function POST(request) {
     }
 
     console.log("Connecting to database...");
-    await connectMongoDB();
+    const connection = await db.getConnection();
     console.log("Connected to database");
 
     console.log("Creating attachment entry...");
-    const attachment = new Attachment({
-      employeeId,
-      fileName: file.name,
-    });
-    await attachment.save();
-    console.log("Attachment entry created:", attachment);
+    const payload = {
+      employee_id: Number(employeeId),
+      file_name: file.name,
+    };
+    const [result] = await connection.execute(
+      `INSERT INTO hr_attachments (employee_id, file_name, created_at, updated_at) VALUES (?, ?, NOW(), NOW())`,
+      [payload.employee_id, payload.file_name]
+    );
+    const attachmentId = result.insertId;
+    console.log("Attachment entry created:", attachmentId);
 
     const fileExtension = path.extname(file.name).toLowerCase();
-    const fileName = `${attachment._id}${fileExtension}`;
+    const fileName = `${attachmentId}${fileExtension}`;
     const filePath = path.join(uploadDir, fileName);
 
     console.log("Writing file to:", filePath);
@@ -47,7 +53,7 @@ export async function POST(request) {
     return NextResponse.json({
       fileUrl: `/uploads/${fileName}`,
       fileName: file.name,
-      attachmentId: attachment._id,
+      attachmentId,
     });
   } catch (error) {
     console.error("Error in file upload:", error);

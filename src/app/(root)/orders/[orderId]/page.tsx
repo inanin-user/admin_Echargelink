@@ -1,35 +1,45 @@
 import OrderDetailComponent from "@/components/orders/orderDetail/OrderDetailComponent";
-import { connectMongoDB } from "@/lib/mongodb";
-import Orders from "@/models/orders";
+import db from "@/lib/db";
 import { redirect } from "next/navigation";
 import React from "react";
-import mongoose from "mongoose";
-import { getCurrentUser } from "@/lib/getCurrentUser";
-import Client from "@/models/client";
+import { objectIdHexRegex } from "@/lib/objectIdHexRegex";
+import { toClient } from "@/lib/mongoCompat";
 
 export const revalidate = 0;
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
+
+/** @typedef {import("@/mysql_types/orders").OrderRow} OrderRow */
 
 interface Params {
   orderId: string;
 }
 
 const page = async ({ params }: { params: Params }) => {
-  await connectMongoDB();
+  const { orderId } = params;
 
-  if (!mongoose.isValidObjectId(params.orderId)) {
+  // Validate ObjectId format
+  if (!objectIdHexRegex.test(orderId)) {
     redirect("/orders");
+    return null;
   }
 
-  const order = await Orders.findById(params.orderId);
+  const [rows] = await db.query(
+    "SELECT * FROM orders WHERE id = ? LIMIT 1",
+    [orderId]
+  );
+  /** @type {OrderRow | undefined} */
+  const order = rows[0];
 
   if (!order) {
     redirect("/orders");
+    return null;
   }
 
-  // console.log(order);
-  return <OrderDetailComponent order={order} useWarehouseInventory={false} />;
+  // Convert MySQL row to client-friendly shape
+  const orderForClient = toClient(order);
+
+  return <OrderDetailComponent order={orderForClient} useWarehouseInventory={false} />;
 };
 
 export default page;

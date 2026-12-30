@@ -1,16 +1,17 @@
-import Orders from "../../../models/orders";
-import { connectMongoDB } from "../../../lib/mongodb";
 import { NextResponse } from "next/server";
+import db from "@/lib/db";
+
+/** @typedef {import("@/mysql_types/orders").OrdersRow} OrdersRow */
 
 export async function GET() {
   try {
-    await connectMongoDB();
-    const orders = await Orders.find({
-      client: "Alalba",
-      paymentMethod: "cash",
-    }).sort({
-      createdAt: -1,
-    });
+    const [orders] = await db.execute(
+      `SELECT *
+        FROM orders
+        WHERE client = ? AND paymentMethod = ?
+        ORDER BY created_at DESC`,
+      ["Alalba", "cash"]
+    );
 
     return NextResponse.json(
       { message: "Fetched Cash Sales", orders },

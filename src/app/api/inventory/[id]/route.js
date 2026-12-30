@@ -1,8 +1,8 @@
-import { connectMongoDB } from "../../../../lib/mongodb";
 import { NextResponse } from "next/server";
-import Product from "../../../../models/products";
-import InventoryInOut from "../../../../models/inventoryInOut";
+import db from "@/lib/db";
 import { getCurrentUser } from "../../../../lib/getCurrentUser";
+/** @typedef {import("@/mysql_types/products").ProductRow} ProductRow */
+/** @typedef {import("@/mysql_types/inventoryInOut").InventoryInOutRow} InventoryInOutRow */
 
 export async function PATCH(req, { params }) {
   const currentUser = await getCurrentUser();
@@ -10,82 +10,80 @@ export async function PATCH(req, { params }) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
 
-  await connectMongoDB();
-
   try {
-    const { id } = params; // The ID of the variant to update
-    const updateData = await req.json(); // Expecting { inventory: number } or { inStock: boolean }
+    const { id } = params;
+    const updateData = await req.json();
 
-    // Initialize the update operation
+    const [currentProductRows] = await db.query(
+      `SELECT inventory AS _inventory, title AS _title, inStock AS _inStock FROM products WHERE id = ? LIMIT 1`,
+      [id]
+    );
+    if (!currentProductRows || !currentProductRows.length) {
+      return NextResponse.json({ message: "Product not found" }, { status: 404 });
+    }
+    const currentProduct = currentProductRows[0];
+    const oldInventory = currentProduct._inventory ?? 0;
+    let newInventory = oldInventory;
+
     const updateOperation = {};
 
-    // Get current product to know the old inventory value
-    const currentProduct = await Product.findById(id);
-    if (!currentProduct) {
-      return NextResponse.json(
-        { message: "Product not found" },
-        { status: 404 }
+    if (typeof updateData.inventory === "number") {
+      updateOperation.inventory = updateData.inventory;
+      newInventory = updateData.inventory;
+
+      const type = newInventory > oldInventory ? "IN" : "OUT";
+      const quantityDiff = newInventory - oldInventory;
+      await db.execute(
+        `INSERT INTO inventory_in_out (productId, productName, quantity, oldQuantity, newQuantity, date, type, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          id,
+          currentProduct._title || "Unknown Product",
+          quantityDiff,
+          oldInventory,
+          newInventory,
+          new Date(),
+          type,
+          updateData.description ||
+            `Inventory ${type.toLowerCase()} by ${currentUser.username}`,
+        ]
       );
     }
 
-    const oldInventory = currentProduct.inventory || 0;
-    let newInventory = oldInventory;
-
-    // Check if inventory is provided and is a number
-    if (typeof updateData.inventory === "number") {
-      updateOperation.inventory = updateData.inventory; // Update operation
-      newInventory = updateData.inventory;
-
-      // Create inventory in/out record
-      const inventoryChange = new InventoryInOut({
-        productId: id,
-        productName: currentProduct.title || "Unknown Product", // Add product name
-        quantity: newInventory - oldInventory,
-        oldQuantity: oldInventory,
-        newQuantity: newInventory,
-        date: new Date(),
-        type: newInventory > oldInventory ? "IN" : "OUT",
-        description:
-          updateData.description ||
-          `Inventory ${newInventory > oldInventory ? "added" : "removed"} by ${currentUser.username}`,
-      });
-
-      // Save the inventory record
-      await inventoryChange.save();
-    }
-
-    // Check if inStock is provided and is a boolean
     if (typeof updateData.inStock === "boolean") {
-      updateOperation.inStock = updateData.inStock; // Directly update the product's inStock status
+      updateOperation.inStock = updateData.inStock;
     }
 
-    // If neither field is provided, return a bad request response
-    if (Object.keys(updateOperation).length === 0) {
+    if (!Object.keys(updateOperation).length) {
       return NextResponse.json(
         { message: "No valid fields to update" },
         { status: 400 }
       );
     }
 
-    // Update the product
-    const updatedProduct = await Product.updateOne(
-      { _id: id }, // Find the product by its ID
-      { $set: updateOperation } // Update the inventory and/or inStock fields
+    const setClauses = [];
+    const values = [];
+    for (const [key, val] of Object.entries(updateOperation)) {
+      setClauses.push(`${key} = ?`);
+      values.push(val);
+    }
+    values.push(id);
+    const [updateResult] = await db.query(
+      `UPDATE products SET ${setClauses.join(", ")} WHERE id = ?`,
+      values
     );
-
-    if (updatedProduct.modifiedCount === 0) {
+    if (updateResult.affectedRows === 0) {
       return NextResponse.json(
         { message: "Product not found or no change made" },
         { status: 404 }
       );
     }
 
-    // Optionally fetch the updated product to return it
-    const product = await Product.findById(id);
+    const [productRows] = await db.query(`SELECT * FROM products WHERE id = ?`, [id]);
+    const product = productRows[0];
 
     return NextResponse.json({
       message: "Product updated successfully",
-      product, // Include the updated product in the response
+      product,
     });
   } catch (err) {
     console.error("Error updating product variant:", err);

@@ -1,14 +1,13 @@
 import EditOrderComponent from "@/components/orders/edit/EditOrderComponent";
 import { getCurrentUser } from "@/lib/getCurrentUser";
-import { connectMongoDB } from "@/lib/mongodb";
-import Client from "@/models/client";
-import Orders from "@/models/orders";
-import Product from "@/models/products";
-import mongoose from "mongoose";
+import db from "@/lib/db";
 import { redirect } from "next/navigation";
-import React from "react";
-import { IProduct } from "../../../../../../types/orders";
-import { ProductVariantsItem } from "../../../../../../types/addProductComponent";
+import { objectIdHexRegex } from "@/lib/toClient";
+import { toClient } from "@/lib/toClient";
+import type { Client } from "@/mysql_types/clients";
+import type { OrderRow } from "@/mysql_types/orders";
+import type { Product } from "@/mysql_types/products";
+import type { Variant } from "@/mysql_types/products";
 
 export const revalidate = 0;
 export const dynamic = "force-dynamic";
@@ -18,82 +17,84 @@ interface Params {
   orderId: string;
 }
 
-// Helper function to safely convert Mongoose document to plain object
-const sanitizeMongooseObject = (obj: any) => {
-  const plainObj = JSON.parse(JSON.stringify(obj));
-  return plainObj;
-};
-
 const page = async ({ params }: { params: Params }) => {
-  await connectMongoDB();
-  if (!mongoose.isValidObjectId(params.orderId)) {
+  const isValidId = typeof params.orderId === "string" && objectIdHexRegex.test(params.orderId);
+  if (!isValidId) {
     redirect("/orders");
   }
 
   const currentUser = await getCurrentUser();
-  const client = await Client.findOne({ name: currentUser.client });
-  const order = await Orders.findById(params.orderId);
+  const [clientRows] = await db.query("SELECT * FROM clients WHERE name = ? LIMIT 1", [currentUser.client]);
+  const client = /** @type {Client | undefined} */ (
+    /** @type {Client[]} */ (clientRows)[0]
+  );
+  if (!client) {
+    redirect("/orders");
+  }
 
+  const [orderRows] = await db.query("SELECT * FROM orders WHERE id = ? LIMIT 1", [params.orderId]);
+  const order = /** @type {OrderRow | undefined} */ (
+    /** @type {OrderRow[]} */ (orderRows)[0]
+  );
   if (!order) {
     redirect("/orders");
   }
 
-  // Convert order to plain object first
-  const plainOrder = sanitizeMongooseObject(order);
+  const plainOrder = toClient(order);
 
-  // Create a new array to store updated products
   const updatedProducts = await Promise.all(
-    plainOrder.products.map(async (product: IProduct) => {
+    plainOrder.products.map(async (product) => {
       if (product.itemType === "product") {
-        try {
-          // First try to find variant product
-          const variantProduct = await Product.findOne({
-            "productVariants.id": product.id,
-          });
-
-          if (variantProduct) {
-            // Handle variant product
-            const variant = variantProduct.productVariants.find(
-              (v: ProductVariantsItem) => v.id === product.id
-            );
-
-            if (variant) {
-              return {
-                ...product,
-                manageVariants: true,
-                trackInventory: variantProduct.variantTrackInventory,
-                warehouseInventory: client.useWarehouseInventory
-                  ? sanitizeMongooseObject(variant.warehouseInventory)
-                  : undefined,
-                inventory: variant.inventory,
-              };
-            }
-          } else if (mongoose.isValidObjectId(product.id)) {
-            // Try to find standalone product
-            const standaloneProduct = await Product.findById(product.id);
-
-            if (standaloneProduct) {
-              return {
-                ...product,
-                manageVariants: false,
-                trackInventory: standaloneProduct.trackInventory,
-                warehouseInventory: client.useWarehouseInventory
-                  ? sanitizeMongooseObject(standaloneProduct.warehouseInventory)
-                  : undefined,
-                inventory: standaloneProduct.inventory,
-              };
-            }
+        const [variantRows] = await db.query(
+          "SELECT * FROM product_variants WHERE id = ? LIMIT 1",
+          [product.id]
+        );
+        const variant = /** @type {Variant | undefined} */ (
+          /** @type {Variant[]} */ (variantRows)[0]
+        );
+        if (variant) {
+          const [parentRows] = await db.query(
+            "SELECT * FROM products WHERE id = ? LIMIT 1",
+            [variant.product_id]
+          );
+          const parent = /** @type {Product | undefined} */ (
+            /** @type {Product[]} */ (parentRows)[0]
+          );
+          return {
+            ...product,
+            manageVariants: true,
+            trackInventory: Boolean(parent?.variant_track_inventory),
+            warehouseInventory: client.useWarehouseInventory
+              ? toClient(variant.warehouse_inventory)
+              : undefined,
+            inventory: variant.inventory,
+          };
+        }
+        if (objectIdHexRegex.test(product.id)) {
+          const [standaloneRows] = await db.query(
+            "SELECT * FROM products WHERE id = ? LIMIT 1",
+            [product.id]
+          );
+          const standalone = /** @type {Product | undefined} */ (
+            /** @type {Product[]} */ (standaloneRows)[0]
+          );
+          if (standalone) {
+            return {
+              ...product,
+              manageVariants: false,
+              trackInventory: Boolean(standalone.track_inventory),
+              warehouseInventory: client.useWarehouseInventory
+                ? toClient(standalone.warehouse_inventory)
+                : undefined,
+              inventory: standalone.inventory,
+            };
           }
-        } catch (error) {
-          console.error("Error processing product:", error);
-          return product; // Return original product if there's an error
         }
       }
-      return product; // Return original product if it's a custom item or product not found
+      return product;
     })
   );
 
-  // Create updated order object with new product information
   const updatedOrder = {
     ...plainOrder,
     products: updatedProducts,

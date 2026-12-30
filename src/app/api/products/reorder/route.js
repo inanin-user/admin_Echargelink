@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
-import mongoose from "mongoose";
-import { connectMongoDB } from "../../../../lib/mongodb";
-import Product from "../../../../models/products";
-import Log from "../../../../models/Log";
+import db from "@/lib/db";
+/** @typedef {import("@/mysql_types/product.js").Product} Product */
+/** @typedef {import("@/mysql_types/log.js").Log} Log */
 import { getCurrentUser } from "@/lib/getCurrentUser";
 
 export async function PATCH(req) {
   try {
     const { orderedIds } = await req.json();
-    await connectMongoDB();
     const currentUser = await getCurrentUser();
 
     if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
@@ -26,43 +24,50 @@ export async function PATCH(req) {
       );
     }
 
-    const objectIds = [];
+    // Validate that all ids are numeric
     for (const id of uniqueIds) {
-      if (!mongoose.Types.ObjectId.isValid(id)) {
+      if (!/^[0-9]+$/.test(id)) {
         return NextResponse.json(
           { message: `Invalid product id: ${id}` },
           { status: 400 }
         );
       }
-      objectIds.push(new mongoose.Types.ObjectId(id));
     }
 
-    const products = await Product.find({
-      _id: { $in: objectIds },
-      client: "Alalba",
-    }).select("_id");
-
-    if (products.length !== objectIds.length) {
+    // Verify products exist
+    const placeholders = uniqueIds.map(() => "?").join(", ");
+    const [products] = await db.query(
+      `SELECT id FROM products WHERE id IN (${placeholders}) AND client = ?`,
+      [...uniqueIds, "Alalba"]
+    );
+    if (products.length !== uniqueIds.length) {
       return NextResponse.json(
         { message: "One or more products were not found" },
         { status: 404 }
       );
     }
 
-    const operations = uniqueIds.map((id, index) => ({
-      updateOne: {
-        filter: { _id: new mongoose.Types.ObjectId(id), client: "Alalba" },
-        update: { $set: { sortOrder: index + 1 } },
-      },
-    }));
-
-    await Product.collection.bulkWrite(operations);
-
-    await Log.create({
-      title: `Product list order updated (${uniqueIds.length} products)`,
-      page: "Product",
-      username: currentUser.username,
+    // Build CASE expression for bulk update
+    const caseStatements = uniqueIds
+      .map((id, idx) => `WHEN id = ? THEN ?`)
+      .join(" ");
+    const caseParams = [];
+    uniqueIds.forEach((id, idx) => {
+      caseParams.push(id, idx + 1);
     });
+    const updateParams = ["Alalba", ...caseParams];
+    const updateSql = `UPDATE products SET sortOrder = CASE ${caseStatements} END WHERE client = ? AND id IN (${placeholders})`;
+    await db.query(updateSql, updateParams);
+
+    // Log the action
+    await db.query(
+      `INSERT INTO logs (title, page, username, created_at, updated_at) VALUES (?, ?, ?, NOW(), NOW())`,
+      [
+        `Product list order updated (${uniqueIds.length} products)`,
+        "Product",
+        currentUser.username,
+      ]
+    );
 
     return NextResponse.json({
       message: "Product order updated",

@@ -1,49 +1,41 @@
 import { NextResponse } from "next/server";
-import { connectMongoDB } from "../../../../lib/mongodb";
-import Quotations from "../../../../models/quotations";
-import Orders from "../../../../models/orders";
-import Customers from "../../../../models/customers";
-import Product from "../../../../models/products";
+import db from "@/lib/db";
 import { getCurrentUser } from "@/lib/getCurrentUser";
-import Client from "@/models/client";
 
 export async function POST(req) {
   try {
     const { quotationId } = await req.json();
-    await connectMongoDB();
     const currentUser = await getCurrentUser();
-    const client = await Client.findOne({ name: currentUser.client });
-    const useWarehouseInventory = client.useWarehouseInventory;
+    const client = await db.query("SELECT * FROM clients WHERE name = ?", [currentUser.client]);
+    const useWarehouseInventory = client[0]?.useWarehouseInventory;
 
     // Fetch existing orders to determine the order number
-    const quotation = await Quotations.findById(quotationId);
+    const quotation = await db.query("SELECT * FROM quotations WHERE id = ?", [quotationId]);
     console.log(quotation);
 
-    if (!quotation) {
+    if (!quotation[0]) {
       return NextResponse.json(
         { error: "Quotation not found" },
         { status: 404 }
       );
     }
 
-    const customer = await Customers.findOne({ email: quotation.email });
+    const customer = await db.query("SELECT * FROM customers WHERE email = ?", [quotation[0].email]);
     console.log(customer);
-    if (!customer) {
+    if (!customer[0]) {
       return NextResponse.json(
         { error: "Customer not found" },
         { status: 404 }
       );
     }
 
-    const { products } = quotation;
+    const { products } = quotation[0];
     for (const product of products) {
       if (product.manageVariants) {
-        const productInDB = await Product.findOne({
-          "productVariants.id": product.id,
-        });
+        const productInDB = await db.query("SELECT * FROM products WHERE id = ?", [product.id]);
 
-        if (!productInDB) {
-          if (!productInDB) {
+        if (!productInDB[0]) {
+          if (!productInDB[0]) {
             return NextResponse.json(
               { error: "Product not found" },
               { status: 404 }
@@ -52,26 +44,26 @@ export async function POST(req) {
         }
 
         // Check if purchasedQuantity exists
-        if (productInDB.purchasedQuantity !== undefined) {
-          await Product.updateOne(
-            { "productVariants.id": product.productId },
-            { $inc: { purchasedQuantity: product.quantity } }
+        if (productInDB[0]?.purchasedQuantity !== undefined) {
+          await db.query(
+            "UPDATE products SET purchasedQuantity = purchasedQuantity + ? WHERE id = ?",
+            [product.quantity, product.id]
           );
         } else {
-          await Product.updateOne(
-            { "productVariants.id": product.productId },
-            { $set: { purchasedQuantity: product.quantity } }
+          await db.query(
+            "UPDATE products SET purchasedQuantity = ? WHERE id = ?",
+            [product.quantity, product.id]
           );
         }
 
-        const variant = productInDB.productVariants.find(
+        const variant = productInDB[0]?.productVariants?.find(
           (variant) => variant.id === product.id
         );
         if (product.variantTrackInventory) {
           if (useWarehouseInventory) {
             // Verify all warehouse quantities are valid
             const invalidWarehouse = product.warehouseQuantity.find((wh) => {
-              const warehouseStock = variant.warehouseInventory.find(
+              const warehouseStock = variant?.warehouseInventory?.find(
                 (w) => w.warehouseCode === wh.warehouseCode
               );
               return !warehouseStock || warehouseStock.inventory < wh.quantity;
@@ -87,45 +79,36 @@ export async function POST(req) {
             // Update all warehouse inventories for the variant
             for (const wh of product.warehouseQuantity) {
               if (wh.quantity > 0) {
-                await Product.updateOne(
-                  {
-                    "productVariants.id": product.id,
-                  },
-                  {
-                    $inc: {
-                      "productVariants.$[variant].warehouseInventory.$[warehouse].inventory":
-                        -wh.quantity,
-                    },
-                  },
-                  {
-                    arrayFilters: [
-                      { "variant.id": product.id },
-                      { "warehouse.warehouseCode": wh.warehouseCode },
-                    ],
-                  }
+                await db.query(
+                  "UPDATE product_warehouse_inventory SET inventory = inventory - ? WHERE productVariantId = ? AND warehouseCode = ?",
+                  [wh.quantity, product.id, wh.warehouseCode]
                 );
               }
             }
           } else {
             // Check if there's enough inventory
-            if (variant.inventory >= product.quantity) {
+            const variantResult = await db.query(
+              "SELECT pv.inventory, pv.title FROM product_variants pv WHERE pv.id = ? AND pv.productId = ?",
+              [product.id, product.id]
+            );
+            if (variantResult[0] && variantResult[0].inventory >= product.quantity) {
               // Update inventory directly in the database
-              await Product.updateOne(
-                { "productVariants.id": product.id },
-                { $inc: { "productVariants.$.inventory": -product.quantity } }
+              await db.query(
+                "UPDATE product_variants SET inventory = inventory - ? WHERE id = ?",
+                [product.quantity, product.id]
               );
             } else {
               return NextResponse.json({
-                error: `Insufficient inventory for ${variant.title}`,
+                error: `Insufficient inventory for ${variantResult[0]?.title ?? "unknown"}`,
                 status: 400,
               });
             }
           }
         }
       } else {
-        const productInDB = await Product.findById(product.id);
+        const productInDB = await db.query("SELECT * FROM products WHERE id = ?", [product.id]);
 
-        if (!productInDB) {
+        if (!productInDB[0]) {
           return NextResponse.json(
             { error: "Product not found" },
             { status: 404 }
@@ -133,26 +116,27 @@ export async function POST(req) {
         }
 
         // Check if purchasedQuantity exists
-        if (productInDB.purchasedQuantity !== undefined) {
-          await Product.updateOne(
-            { _id: product.productId },
-            { $inc: { purchasedQuantity: product.quantity } }
+        if (productInDB[0].purchasedQuantity !== undefined) {
+          await db.query(
+            "UPDATE products SET purchasedQuantity = purchasedQuantity + ? WHERE id = ?",
+            [product.quantity, product.id]
           );
         } else {
-          await Product.updateOne(
-            { _id: product.productId },
-            { $set: { purchasedQuantity: product.quantity } }
+          await db.query(
+            "UPDATE products SET purchasedQuantity = ? WHERE id = ?",
+            [product.quantity, product.id]
           );
         }
 
         if (product.trackInventory) {
           if (useWarehouseInventory) {
             // Verify all warehouse quantities are valid
-            const invalidWarehouse = product.warehouseQuantity.find((wh) => {
-              const warehouseStock = productInDB.warehouseInventory.find(
-                (w) => w.warehouseCode === wh.warehouseCode
+            const invalidWarehouse = product.warehouseQuantity.find(async (wh) => {
+              const warehouseStock = await db.query(
+                "SELECT inventory FROM product_warehouse_inventory WHERE productVariantId = ? AND warehouseCode = ?",
+                [product.id, wh.warehouseCode]
               );
-              return !warehouseStock || warehouseStock.inventory < wh.quantity;
+              return !warehouseStock[0] || warehouseStock[0].inventory < wh.quantity;
             });
 
             if (invalidWarehouse) {
@@ -165,24 +149,17 @@ export async function POST(req) {
             // Update all warehouse inventories
             for (const wh of product.warehouseQuantity) {
               if (wh.quantity > 0) {
-                await Product.updateOne(
-                  {
-                    _id: product.id,
-                    "warehouseInventory.warehouseCode": wh.warehouseCode,
-                  },
-                  {
-                    $inc: {
-                      "warehouseInventory.$.inventory": -wh.quantity,
-                    },
-                  }
+                await db.query(
+                  "UPDATE product_warehouse_inventory SET inventory = inventory - ? WHERE productVariantId = ? AND warehouseCode = ?",
+                  [wh.quantity, product.id, wh.warehouseCode]
                 );
               }
             }
           } else {
-            if (productInDB.inventory >= product.quantity) {
-              await Product.updateOne(
-                { _id: product.id },
-                { $inc: { inventory: -product.quantity } }
+            if (productInDB[0].inventory >= product.quantity) {
+              await db.query(
+                "UPDATE products SET inventory = inventory - ? WHERE id = ?",
+                [product.quantity, product.id]
               );
             } else {
               return NextResponse.json({
@@ -195,48 +172,50 @@ export async function POST(req) {
       }
     }
 
-    const highestOrder = await Orders.aggregate([
-      { $group: { _id: null, maxOrderNumber: { $max: "$orderNumber" } } },
-    ]);
-
+    const highestOrderResult = await db.query(
+      "SELECT MAX(orderNumber) AS maxOrderNumber FROM orders"
+    );
     const orderNumber =
-      (highestOrder.length > 0 ? highestOrder[0].maxOrderNumber : 10000) + 1;
+      (highestOrderResult[0] && highestOrderResult[0].maxOrderNumber
+        ? highestOrderResult[0].maxOrderNumber
+        : 10000) + 1;
 
-    const newOrder = await Orders.create({
-      client: currentUser.client,
-      name: customer.name,
-      email: quotation.email,
-      phoneNumber: customer.phoneNumber,
-      products: quotation.products,
-      tax: quotation.tax,
-      delivery: {
-        name: "",
-        rate: 0,
-      },
-      discount: quotation.discount,
-      total: quotation.total,
-      orderNumber,
-      paid: false,
-      fulfillment: false,
-      paymentMethod: "",
-      orderActivity: [
-        {
-          title: `${customer.name} placed an order`,
-          status: "create",
-          description: [],
-          createdAt: new Date(),
-        },
-      ],
-    });
+    const newOrderResult = await db.query(
+      `INSERT INTO orders (client, name, email, phoneNumber, products, tax, delivery, discount, total, orderNumber, paid, fulfillment, paymentMethod, orderActivity)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        currentUser.client,
+        customer[0].name,
+        quotation[0].email,
+        customer[0].phoneNumber,
+        JSON.stringify(quotation[0].products),
+        quotation[0].tax,
+        JSON.stringify({ name: "", rate: 0 }),
+        JSON.stringify(quotation[0].discount),
+        quotation[0].total,
+        orderNumber,
+        false,
+        false,
+        "",
+        JSON.stringify([
+          {
+            title: `${customer[0].name} placed an order`,
+            status: "create",
+            description: [],
+            createdAt: new Date(),
+          },
+        ]),
+      ]
+    );
+    const newOrderId = newOrderResult.insertId;
 
-    quotation.status = "accepted";
-    await quotation.save();
+    await db.query("UPDATE quotations SET status = ? WHERE id = ?", ["accepted", quotationId]);
 
     return NextResponse.json(
       {
         message: "Order created",
-        id: newOrder._id,
-        orderNumber: newOrder.orderNumber,
+        id: newOrderId,
+        orderNumber,
       },
       { status: 201 }
     );

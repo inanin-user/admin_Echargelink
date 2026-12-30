@@ -1,16 +1,18 @@
-import { connectMongoDB } from "../../../../lib/mongodb";
-import Quotation from "../../../../models/quotations";
+import db from "@/lib/db";
 import { getCurrentUser } from "../../../../lib/getCurrentUser";
 import { NextResponse } from "next/server";
+
+/** @typedef {import("@/mysql_types/quotations").QuotationRow} QuotationRow */
+
 export async function GET(req) {
-  await connectMongoDB();
   const currentUser = await getCurrentUser();
   try {
-    const quotations = await Quotation.find({
-      client: currentUser.client,
-      validDate: { $lt: new Date() },
-    });
-
+    const rows = await db.query(
+      `SELECT * FROM quotations WHERE client = ? AND valid_date < ?`,
+      [currentUser.client, new Date()]
+    );
+    /** @type {QuotationRow[]} */
+    const quotations = rows;
     return NextResponse.json({
       number: quotations.length,
     });

@@ -1,15 +1,24 @@
 import StockTransferComponent from "@/components/stocktransfer/StockTransferComponent";
 import { getCurrentUser } from "@/lib/getCurrentUser";
-import { connectMongoDB } from "@/lib/mongodb";
-import Client from "@/models/client";
+import db from "@/lib/db";
+import { type Client } from "@/mysql_types/clients";
 import React from "react";
 import { IoWarningOutline } from "react-icons/io5";
 
+/** @typedef {import("@/mysql_types/clients").Client} Client */
+
 const page = async () => {
   const currentUser = await getCurrentUser();
-  await connectMongoDB();
-
-  const client = await Client.findOne({ name: currentUser.client });
+  const [clientRows] = await db.query(
+    "SELECT * FROM clients WHERE name = ? LIMIT 1",
+    [currentUser.client]
+  );
+  const client = /** @type {Client | undefined} */ (
+    /** @type {Client[]} */ (clientRows)[0]
+  );
+  if (!client) {
+    return <div>Client not found</div>;
+  }
   return client.useWarehouseInventory ? (
     <StockTransferComponent
       useWarehouseInventory={client.useWarehouseInventory}

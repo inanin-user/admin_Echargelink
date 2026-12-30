@@ -1,0 +1,10 @@
+{
+  "language": "js",
+  "api_dir": "src/app/api",
+  "schema_dir": "src/models",
+  "types_alias": "@/mysql_types",
+  "normalize": {
+  "products.productVariants": "product_variants",
+  "productVariants.warehouseInventory": "product_warehouse_inventory"
+}
+}

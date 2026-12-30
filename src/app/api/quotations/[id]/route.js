@@ -1,15 +1,20 @@
-import { connectMongoDB } from "../../../../lib/mongodb";
-import Quotations from '../../../../models/quotations'
 import { NextResponse } from "next/server";
+import db from "@/lib/db";
 
-export async function DELETE(req, {params}) {
-  const { id } = params
+/**
+ * @typedef {import("@/mysql_types/quotations").QuotationsRow} QuotationsRow
+ */
+
+export async function DELETE(req, { params }) {
+  const { id } = params;
   console.log(id);
-  
+
   try {
-    await connectMongoDB();
-    const quotation = await Quotations.findByIdAndDelete(id);
-    if (!quotation) {
+    const result = await db.query(
+      "DELETE FROM quotations WHERE id = ?",
+      [id]
+    );
+    if (result.affectedRows === 0) {
       return NextResponse.json(
         { message: "Quotation not found" },
         { status: 404 }

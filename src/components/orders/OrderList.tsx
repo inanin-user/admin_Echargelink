@@ -171,8 +171,12 @@ const OrderList = () => {
       accessorKey: "total",
       header: "Total",
       cell: ({ row }) => {
-        const total: number = row.getValue("total");
-        return `$${total.toFixed(2)}`;
+        const rawTotal: number = row.getValue("total");
+        const numericTotal =
+          typeof rawTotal === "number"
+            ? rawTotal
+            : Number(String(rawTotal ?? 0).replace(/,/g, ""));
+        return `$${numericTotal.toFixed(2)}`;
       },
     },
     {

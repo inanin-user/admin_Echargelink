@@ -2,15 +2,15 @@ import nodemailer from "nodemailer";
 import { NextResponse } from "next/server";
 import { render } from "@react-email/components";
 import { format } from "date-fns";
-import { getCurrentUser } from "../../../../lib/getCurrentUser";
-import { connectMongoDB } from "../../../../lib/mongodb";
-import Client from "../../../../models/client";
+import db from "@/lib/db";
+/** @typedef {import("@/mysql_types/client").Client} Client */
+/** @typedef {import("@/mysql_types/quotations").Quotation} Quotation */
 
 export async function POST(req) {
-  const quotation = await req.json();
-  const currentUser = await getCurrentUser();
-  await connectMongoDB();
-  const client = await Client.findOne({ name: currentUser.client });
+  const quotation = /** @type {Quotation} */ (await req.json());
+  const currentUser = /** @type {{client:string}} */ (await (await db.query('SELECT client FROM users WHERE id = ?', [/** @type {number} */(req.headers.get('x-user-id'))])).rows[0]);
+  const { rows } = await db.query('SELECT * FROM clients WHERE name = ?', [currentUser.client]);
+  const client = /** @type {Client} */ (rows[0]);
   const useWarehouseInventory = client.useWarehouseInventory;
 
   const {
@@ -36,12 +36,10 @@ export async function POST(req) {
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
-
     if (isNaN(date.getTime())) {
       console.error("Invalid date:", dateString);
       return "Invalid date";
     }
-
     return format(date, "MMM dd, yyyy");
   };
 
@@ -58,7 +56,7 @@ export async function POST(req) {
     });
 
     const emailHtml = await render(
-      <>
+<>
         <div style={{ fontFamily: "Arial, sans-serif" }}>
           <p>Hello {name.english},</p>
           <p>This is your quotation:</p>
@@ -351,6 +349,7 @@ export async function POST(req) {
           <p style={{ margin: 0 }}>Alalba</p>
         </div>
       </>
+    
     );
 
     const mailOption = {
@@ -362,7 +361,6 @@ export async function POST(req) {
 
     await transporter.sendMail(mailOption);
 
-    // If user found, send success response
     return NextResponse.json(
       { message: "email sent successfully" },
       { status: 200 }

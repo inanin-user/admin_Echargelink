@@ -1,43 +1,48 @@
-import { connectMongoDB } from "@/lib/mongodb";
+import db from "@/lib/db";
 import { redirect } from "next/navigation";
 import React from "react";
-import mongoose from "mongoose";
+import { objectIdHexRegex } from "@/lib/regex";
 import { getCurrentUser } from "@/lib/getCurrentUser";
-import Client from "@/models/client";
-import DeliveryNote from "@/models/deliveryNote";
-import { DeliveryNote as DeliveryNoteType } from "../../../../../types/deliveryNote";
+import { toClient } from "@/lib/mongoCompat";
+import { Client } from "@/mysql_types/clients";
+import { DeliveryNote } from "@/mysql_types/deliveryNote";
 import DeliveryDetailComponent from "@/components/deliveryNote/deliveryNoteDetail/DeliveryDetailComponent";
 
 export const revalidate = 0;
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 
+/** @typedef {import("@/mysql_types/deliveryNote").DeliveryNote} DeliveryNoteType */
+
 interface Params {
   deliveryId: string;
 }
 
 const page = async ({ params }: { params: Params }) => {
-  await connectMongoDB();
-
-  if (!mongoose.isValidObjectId(params.deliveryId)) {
+  const isValidId = typeof params.deliveryId === "string" && objectIdHexRegex.test(params.deliveryId);
+  if (!isValidId) {
     redirect("/deliverynote");
   }
 
-  const deliveryNote = (await DeliveryNote.findById(
-    params.deliveryId
-  ).lean()) as DeliveryNoteType;
+  const [deliveryRows] = await db.query("SELECT * FROM delivery_notes WHERE id = ? LIMIT 1", [params.deliveryId]);
+  const deliveryNote = /** @type {DeliveryNoteType | undefined} */ (
+    /** @type {DeliveryNote[]} */ (deliveryRows)[0]
+  );
 
   if (!deliveryNote) {
     redirect("/deliverynote");
   }
-  const currentUser = await getCurrentUser();
-  const client = await Client.findOne({ name: currentUser.client });
 
-  // console.log(order);
+  const currentUser = await getCurrentUser();
+  const [clientRows] = await db.query("SELECT * FROM clients WHERE name = ? LIMIT 1", [currentUser.client]);
+  const client = /** @type {Client | undefined} */ (
+    /** @type {Client[]} */ (clientRows)[0]
+  );
+
   return (
     <DeliveryDetailComponent
-      deliveryNote={deliveryNote}
-      useWarehouseInventory={client.useWarehouseInventory}
+      deliveryNote={toClient(deliveryNote)}
+      useWarehouseInventory={client?.useWarehouseInventory ?? false}
     />
   );
 };

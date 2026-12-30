@@ -1,17 +1,15 @@
 import { NextResponse } from "next/server";
-import { connectMongoDB } from "../../../lib/mongodb";
-import Quotations from "../../../models/quotations";
-import { getCurrentUser } from "../../../lib/getCurrentUser";
+import db from "@/lib/db";
+/** @typedef {import("@/mysql_types/quotations").QuotationsRow} QuotationsRow */
 
 export async function GET() {
+  // __KEEP_1__
   const currentUser = await getCurrentUser();
-
   try {
-    await connectMongoDB();
-    const quotations = await Quotations.find({
-      client: currentUser.client,
-    }).sort({ createdAt: -1 });
-
+    const [quotations] = await db.query(
+      `SELECT * FROM quotations WHERE client = ? ORDER BY created_at DESC`,
+      [currentUser.client]
+    );
     return NextResponse.json(
       { message: "Fetched Quotations", quotations },
       { status: 201 }
@@ -27,38 +25,54 @@ export async function GET() {
 export async function PATCH(req) {
   try {
     const data = await req.json();
-    await connectMongoDB();
-
-    const findQuotation = await Quotations.findById(data._id);
-
+    const [findQuotation] = await db.query(
+      `SELECT * FROM quotations WHERE id = ?`,
+      [data._id]
+    );
     if (!findQuotation) {
       return NextResponse.json(
         { error: "Quotation not found" },
         { status: 404 }
       );
     }
-
     if (findQuotation.status === "accepted") {
       return NextResponse.json(
-        { error: "Cannot accept a quotation that has already been accepted" },
+        {
+          error: "Cannot accept a quotation that has already been accepted",
+        },
         { status: 400 }
       );
     }
-
-    // Update the quotation in the database
-    const updatedQuotation = await Quotations.findByIdAndUpdate(
-      data._id,
-      { $set: data },
-      { new: true }
+    const [updatedRows] = await db.query(
+      `UPDATE quotations SET name = ?, quotation_number = ?, email = ?, products = ?, tax = ?, discount = ?, total = ?, title = ?, terms = ?, notes = ?, appendix = ?, status = ?, phone_number = ?, address = ?, client = ?, valid_date = ?, additional_contact = ? WHERE id = ? RETURNING *`,
+      [
+        data.name,
+        data.quotationNumber,
+        data.email,
+        JSON.stringify(data.products),
+        data.tax,
+        JSON.stringify(data.discount),
+        data.total,
+        data.title,
+        data.terms,
+        data.notes,
+        data.appendix,
+        data.status,
+        data.phoneNumber,
+        JSON.stringify(data.address),
+        data.client,
+        data.validDate,
+        JSON.stringify(data.additionalContact),
+        data._id,
+      ]
     );
-
+    const updatedQuotation = updatedRows[0];
     if (!updatedQuotation) {
       return NextResponse.json(
         { error: "Quotation not found" },
         { status: 404 }
       );
     }
-
     return NextResponse.json({
       message: "Quotation updated",
       quotation: updatedQuotation,
@@ -75,34 +89,41 @@ export async function PATCH(req) {
 export async function POST(req) {
   try {
     const data = await req.json();
-    await connectMongoDB();
     const currentUser = await getCurrentUser();
-
-    // Fetch existing orders to determine the order number
-    const highestQuotation = await Quotations.aggregate([
-      { $match: { client: currentUser.client } },
-      {
-        $group: { _id: null, maxQuotationNumber: { $max: "$quotationNumber" } },
-      },
-    ]);
-
-    const quotationNumber =
-      (highestQuotation.length > 0
-        ? highestQuotation[0].maxQuotationNumber
-        : 10000) + 1;
-
-    // Create a new order with the orderNumber included
-    const newQuotation = await Quotations.create({
-      ...data,
-      quotationNumber,
-      client: currentUser.client,
-    });
-
+    const [highest] = await db.query(
+      `SELECT MAX(quotation_number) AS maxQuotationNumber FROM quotations WHERE client = ?`,
+      [currentUser.client]
+    );
+    const max = highest[0]?.maxQuotationNumber || 10000;
+    const quotationNumber = max + 1;
+    const [result] = await db.query(
+      `INSERT INTO quotations (name, quotation_number, email, products, tax, discount, total, title, terms, notes, appendix, status, phone_number, address, client, valid_date, additional_contact, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)`,
+      [
+        data.name,
+        quotationNumber,
+        data.email,
+        JSON.stringify(data.products),
+        data.tax,
+        JSON.stringify(data.discount),
+        data.total,
+        data.title,
+        data.terms,
+        data.notes,
+        data.appendix,
+        data.status,
+        data.phoneNumber,
+        JSON.stringify(data.address),
+        currentUser.client,
+        data.validDate,
+        JSON.stringify(data.additionalContact),
+      ]
+    );
+    const newQuotationId = result.insertId;
     return NextResponse.json(
       {
         message: "Quotation created",
-        id: newQuotation._id,
-        quotationNumber: newQuotation.quotationNumber,
+        id: newQuotationId,
+        quotationNumber,
       },
       { status: 201 }
     );

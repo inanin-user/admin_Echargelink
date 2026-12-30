@@ -1,14 +1,22 @@
-import { connectMongoDB } from "@/lib/mongodb";
-import BackendUser from '../../../../models/BackendUser'
+import db from "@/lib/db";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 
+/**
+ * @typedef {import("@/mysql_types/backendUser").BackendUserRow} BackendUserRow
+ */
+
 export async function PATCH(req) {
   try {
-    await connectMongoDB();
     const { id, currentPassword, password, confirmPassword } = await req.json();
 
-    const account = await BackendUser.findById(id);
+    // Fetch account
+    const [accountRows] = await db.query(
+      `SELECT * FROM backend_users WHERE id = ?`,
+      [id]
+    );
+    /** @type {BackendUserRow | undefined} */
+    const account = accountRows[0];
 
     if (!account) {
       return NextResponse.json(
@@ -17,9 +25,7 @@ export async function PATCH(req) {
       );
     }
 
-    // Use bcrypt.compare to verify the current password
     const isMatch = await bcrypt.compare(currentPassword, account.password);
-    
     if (!isMatch) {
       return NextResponse.json(
         { message: "Current password is incorrect" },
@@ -43,14 +49,17 @@ export async function PATCH(req) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    account.password = hashedPassword;
-    await account.save();
+    await db.query(
+      `UPDATE backend_users SET password = ? WHERE id = ?`,
+      [hashedPassword, id]
+    );
+
     return NextResponse.json(
       { message: "Password changed successfully" },
-      { status: 200 } // Change to 200 OK
+      { status: 200 }
     );
   } catch (error) {
-    console.error("Error changing password:", error); // Log the error for debugging
+    console.error("Error changing password:", error);
     return NextResponse.json({ message: "Internal server error" }, { status: 500 });
   }
 }

@@ -1,18 +1,19 @@
 import { NextResponse } from "next/server";
-import { connectMongoDB } from "../../../../lib/mongodb";
-import StakeholderType from "../../../../models/stakeholderType";
-import Stakeholders from "../../../../models/stakeholders";
+import db from "@/lib/db";
+
+/** @typedef {import("@/mysql_types/stakeholderType").Row} StakeholderTypeRow */
+/** @typedef {import("@/mysql_types/stakeholders").Row} StakeholderRow */
 
 // Delete a stakeholder type and all associated stakeholders
 export async function DELETE(req, { params }) {
   try {
-    await connectMongoDB();
     const { name } = params;
 
     // First, find all stakeholders with this type to handle image deletion
-    const stakeholdersToDelete = await Stakeholders.find({
-      type: name,
-    });
+    const [stakeholdersToDelete] = await db.query(
+      `SELECT id, image FROM stakeholders WHERE type = ?`,
+      [name]
+    );
 
     // Track successful and failed image deletions
     const imageResults = {
@@ -26,11 +27,9 @@ export async function DELETE(req, { params }) {
       if (stakeholder.image) {
         // Extract the filename from the image path
         const fileName = stakeholder.image.split('/').pop();
-        
         if (fileName) {
           imageResults.processed++;
           try {
-            // Call the image deletion API
             const response = await fetch(
               `${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/stakeholders/image?fileName=${encodeURIComponent(fileName)}`,
               {
@@ -38,33 +37,33 @@ export async function DELETE(req, { params }) {
                 headers: { "Content-Type": "application/json" },
               }
             );
-            
             if (response.ok) {
               const data = await response.json();
               if (data.deleted) {
                 imageResults.success++;
               } else {
                 imageResults.failed++;
-                console.warn(`Image not found for stakeholder ${stakeholder._id}: ${fileName}`);
+                console.warn(`Image not found for stakeholder ${stakeholder.id}: ${fileName}`);
               }
             } else {
               imageResults.failed++;
-              console.warn(`Failed to delete image for stakeholder ${stakeholder._id}: ${fileName}, Status: ${response.status}`);
+              console.warn(`Failed to delete image for stakeholder ${stakeholder.id}: ${fileName}, Status: ${response.status}`);
             }
           } catch (imageError) {
             imageResults.failed++;
-            console.error(`Error deleting image for stakeholder ${stakeholder._id}:`, imageError);
+            console.error(`Error deleting image for stakeholder ${stakeholder.id}:`, imageError);
           }
         }
       }
     }
 
     // Delete the stakeholder type
-    const typeResult = await StakeholderType.deleteOne({
-      name,
-    });
+    const [typeResult] = await db.query(
+      `DELETE FROM stakeholder_types WHERE name = ?`,
+      [name]
+    );
 
-    if (typeResult.deletedCount === 0) {
+    if (!typeResult.affectedRows) {
       return NextResponse.json(
         { message: "Stakeholder type not found" },
         { status: 404 }
@@ -72,15 +71,16 @@ export async function DELETE(req, { params }) {
     }
 
     // Delete all stakeholders with this type
-    const stakeholderResult = await Stakeholders.deleteMany({
-      type: name,
-    });
+    const [stakeholderResult] = await db.query(
+      `DELETE FROM stakeholders WHERE type = ?`,
+      [name]
+    );
 
     return NextResponse.json(
       {
         message: "Stakeholder type and associated stakeholders deleted successfully",
         typeDeleted: true,
-        stakeholdersDeleted: stakeholderResult.deletedCount,
+        stakeholdersDeleted: stakeholderResult.affectedRows,
         imageResults
       },
       { status: 200 }

@@ -1,75 +1,86 @@
 import { NextResponse } from "next/server";
-import { connectMongoDB } from "../../../../../lib/mongodb";
-import { getCurrentUser } from "../../../../../lib/getCurrentUser";
-import DeliveryNote from "../../../../../models/deliveryNote";
-import Invoice from "../../../../../models/invoice";
+import db from "@/lib/db";
+import getCurrentUser from "../../../../../lib/getCurrentUser";
+
+/** @typedef {import("@/mysql_types/invoice").InvoiceRow} InvoiceRow */
+/** @typedef {import("@/mysql_types/deliveryNote").DeliveryNoteRow} DeliveryNoteRow */
+
 export async function POST(req) {
   try {
     const { id } = await req.json();
-    await connectMongoDB();
+
     const currentUser = await getCurrentUser();
 
-    const deliveryNote = await DeliveryNote.findById(id);
+    const deliveryNoteRows = await db.query(
+      `SELECT id AS _id, delivery_number, products, tax, delivery, discount, total, customer_info, appendix FROM delivery_notes WHERE id = ?`,
+      [id]
+    );
+    const deliveryNote = deliveryNoteRows[0];
 
     if (!deliveryNote) {
       return NextResponse.json({ message: "Order not found" }, { status: 404 });
     }
 
-    // Fetch existing orders to determine the order number
-    const highestInvoice = await Invoice.aggregate([
-      {
-        $group: { _id: null, maxInvoiceNumber: { $max: "$invoiceNumber" } },
-      },
-    ]);
+    const highestInvoiceRows = await db.query(
+      `SELECT MAX(invoice_number) AS max_invoice_number FROM invoices`,
+      []
+    );
+    const maxInvoiceNumber = highestInvoiceRows[0].max_invoice_number;
+    const invoiceNumber = (maxInvoiceNumber ? parseInt(maxInvoiceNumber, 10) : 9999) + 1;
 
-    const invoiceNumber =
-      (highestInvoice.length > 0
-        ? parseInt(highestInvoice[0].maxInvoiceNumber)
-        : 10000) + 1;
-
-    const modifiedProducts = deliveryNote.products.map((product) => {
-      const copiedProduct = structuredClone(
-        product.toObject ? product.toObject() : product
-      );
-
+    const modifiedProducts = JSON.parse(deliveryNote.products).map((product) => {
       const quantity = product.warehouseQuantity.reduce(
         (acc, warehouse) => acc + warehouse.quantity,
         0
       );
-
-      copiedProduct.quantity = quantity;
-      return copiedProduct;
+      return { ...product, quantity };
     });
 
-    const invoice = await Invoice.create({
-      invoiceNumber,
-      client: currentUser.client,
-      title: `Delivery Note #${deliveryNote.deliveryNumber}`,
-      products: modifiedProducts,
-      customerInfo: deliveryNote.customerInfo,
-      discount: deliveryNote.discount,
-      status: "draft",
-      paymentType: "balance",
-      total: deliveryNote.total,
-      dueDate: Date(),
-      appendix: deliveryNote.appendix,
-      subtotal:
-        deliveryNote.total +
-        deliveryNote.tax -
-        deliveryNote.discount.value +
-        deliveryNote.delivery.rate,
-    });
+    const [insertResult] = await db.query(
+      `INSERT INTO invoices (invoice_number, client, title, products, customer_info, discount, status, payment_type, total, due_date, appendix, subtotal)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        invoiceNumber,
+        currentUser.client,
+        `Delivery Note #${deliveryNote.delivery_number}`,
+        JSON.stringify(modifiedProducts),
+        JSON.stringify(deliveryNote.customer_info),
+        JSON.stringify(deliveryNote.discount),
+        "draft",
+        "balance",
+        deliveryNote.total,
+        new Date(),
+        deliveryNote.appendix,
+        deliveryNote.total + deliveryNote.tax - deliveryNote.discount.value + deliveryNote.delivery.rate
+      ]
+    );
 
-    if (!invoice) {
+    if (!insertResult || !insertResult.insertId) {
       return NextResponse.json(
         { message: "Failed to convert delivery note to invoice" },
         { status: 500 }
       );
     }
 
+    const invoice = {
+      _id: insertResult.insertId,
+      invoiceNumber,
+      client: currentUser.client,
+      title: `Delivery Note #${deliveryNote.delivery_number}`,
+      products: modifiedProducts,
+      customerInfo: deliveryNote.customer_info,
+      discount: deliveryNote.discount,
+      status: "draft",
+      paymentType: "balance",
+      total: deliveryNote.total,
+      dueDate: new Date(),
+      appendix: deliveryNote.appendix,
+      subtotal: deliveryNote.total + deliveryNote.tax - deliveryNote.discount.value + deliveryNote.delivery.rate
+    };
+
     return NextResponse.json({
       message: "delivery note converted to invoice successfully",
-      invoice,
+      invoice
     });
   } catch (err) {
     console.error("Error converting delivery note to invoice:", err);

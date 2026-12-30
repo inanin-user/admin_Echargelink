@@ -1,11 +1,20 @@
 import { getSession } from "@/lib/session";
-import BackendUser from "@/models/BackendUser";
+import db from "@/lib/db";
 import { NextResponse } from "next/server";
+/** @typedef {import("@/mysql_types/backendUser").BackendUserRow} BackendUserRow */
 
 export async function GET() {
   const session = await getSession();
   if (session && session.user) {
-    const user = await BackendUser.findById(session.user.id);
+    const [rows] = await db.query(
+      `SELECT id, username, password, email, first_name, last_name, level, restriction, client, created_at, updated_at
+       FROM backend_users
+       WHERE id = ?`,
+       [session.user.id]
+    );
+    const user = /** @type {BackendUserRow | undefined} */ (
+      /** @type {BackendUserRow[]} */ (rows)[0]
+    );
     if (!user) {
       return NextResponse.json(
         { message: "Account not found" },

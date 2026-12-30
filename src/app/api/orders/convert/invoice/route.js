@@ -1,92 +1,50 @@
 import { NextResponse } from "next/server";
-import { connectMongoDB } from "../../../../../lib/mongodb";
+import db from "@/lib/db";
 import { getCurrentUser } from "../../../../../lib/getCurrentUser";
-import Order from "../../../../../models/orders";
-import Invoice from "../../../../../models/invoice";
+/** @typedef {import("@/mysql_types/invoice").Invoice} Invoice */
+/** @typedef {import("@/mysql_types/orders").Order} Order */
 export async function POST(req) {
   try {
     const { id } = await req.json();
-    await connectMongoDB();
     const currentUser = await getCurrentUser();
-
-    const order = await Order.findById(id);
-
-    if (!order) {
+    const orderRow = await db.query("SELECT * FROM orders WHERE id = ? AND client = ?", [id, currentUser.client]);
+    if (!orderRow.length) {
       return NextResponse.json({ message: "Order not found" }, { status: 404 });
     }
-
+    const order = orderRow[0];
     if (order.client !== currentUser.client) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
-
     if (order.void) {
       return NextResponse.json({ message: "Order is void" }, { status: 404 });
     }
-
-    // Fetch existing orders to determine the order number
-    const highestInvoice = await Invoice.aggregate([
-      { $match: { client: currentUser.client } },
-      {
-        $group: { _id: null, maxInvoiceNumber: { $max: "$invoiceNumber" } },
-      },
-    ]);
-
-    const invoiceNumber =
-      (highestInvoice.length > 0
-        ? parseInt(highestInvoice[0].maxInvoiceNumber)
-        : 10000) + 1;
-
+    const highestInvoiceRow = await db.query("SELECT MAX(invoiceNumber) as maxInvoiceNumber FROM invoices WHERE client = ?", [currentUser.client]);
+    const maxInvoiceNumber = highestInvoiceRow[0].maxInvoiceNumber ? parseInt(highestInvoiceRow[0].maxInvoiceNumber) : 10000;
+    const invoiceNumber = maxInvoiceNumber + 1;
     const modifiedProducts = order.products.map((product) => {
-      const copiedProduct = structuredClone(
-        product.toObject ? product.toObject() : product
-      );
-
-      const quantity = product.warehouseQuantity.reduce(
-        (acc, warehouse) => acc + warehouse.quantity,
-        0
-      );
-
-      copiedProduct.quantity = quantity;
-      return copiedProduct;
+      const quantity = product.warehouseQuantity.reduce((acc, warehouse) => acc + warehouse.quantity, 0);
+      return { ...product, quantity };
     });
-
-    const invoice = await Invoice.create({
-      invoiceNumber,
-      client: currentUser.client,
-      title: `Order #${order.orderNumber}`,
-      products: modifiedProducts,
-      customerInfo: {
-        email: order.email,
-        name: order.name,
-
-        address: order.address,
-        phoneNumber: order.phoneNumber,
-      },
-      discount: order.discount,
-      status: "draft",
-      paymentType: "balance",
-      total: order.total,
-      dueDate: Date(),
-      appendix: order.appendix,
-      subtotal:
-        order.total + order.tax - order.discount.value + order.delivery.rate,
-    });
-
-    if (!invoice) {
-      return NextResponse.json(
-        { message: "Failed to convert order to invoice" },
-        { status: 500 }
-      );
-    }
-
-    order.paid = true;
-    order.fulfillment = true;
-    await order.save();
-
-    return NextResponse.json({
-      message: "order converted to invoice successfully",
-      invoice,
-    });
+    const invoiceRow = await db.query(
+      "INSERT INTO invoices (invoiceNumber, client, title, products, customerInfo, discount, status, paymentType, total, dueDate, appendix, subtotal) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+      [
+        invoiceNumber,
+        currentUser.client,
+        `Order #${order.orderNumber}`,
+        JSON.stringify(modifiedProducts),
+        JSON.stringify({ email: order.email, name: order.name, address: order.address, phoneNumber: order.phoneNumber }),
+        JSON.stringify(order.discount),
+        "draft",
+        "balance",
+        order.total,
+        new Date(),
+        order.appendix,
+        order.total + order.tax - order.discount.value + order.delivery.rate
+      ]
+    );
+    const invoiceId = invoiceRow.insertId;
+    await db.query("UPDATE orders SET paid = 1, fulfillment = 1 WHERE id = ?", [id]);
+    return NextResponse.json({ message: "order converted to invoice successfully", invoice: { id: invoiceId } });
   } catch (err) {
     console.error("Error converting order to invoice:", err);
     return NextResponse.json({ message: err.message }, { status: 500 });

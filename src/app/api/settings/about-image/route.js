@@ -1,67 +1,18 @@
 import { NextResponse } from "next/server";
-import { connectMongoDB } from "../../../../lib/mongodb";
-import Settings from "../../../../models/settings";
+import path from "path";
+import { mkdir, writeFile } from "node:fs/promises";
+import db from "@/lib/db";
 
-// export async function POST(req) {
-//   try {
-//     const formData = await req.formData();
-//     const file = formData.get("file");
+/**
+ * @typedef {import("@/mysql_types/settings").SettingsRow} SettingsRow
+ */
 
-//     if (!file) {
-//       return NextResponse.json(
-//         { error: "No file uploaded" },
-//         { status: 400 }
-//       );
-//     }
-
-//     const bytes = await file.arrayBuffer();
-//     const buffer = Buffer.from(bytes);
-
-//     // Create uploads directory if it doesn't exist
-//     const uploadDir = path.join(process.cwd(), "public", "uploads", "about");
-//     await mkdir(uploadDir, { recursive: true });
-
-//     const fileName = `${Date.now()}-${file.name}`;
-//     const filePath = path.join(uploadDir, fileName);
-
-//     await writeFile(filePath, buffer);
-
-//     // Update settings in database
-//     await connectMongoDB();
-//     await Settings.findOneAndUpdate(
-//       {},
-//       { $set: { aboutUsImage: fileName } },
-//       { upsert: true }
-//     );
-
-//     const imageUrl = `/uploads/about/${fileName}`;
-
-//     return NextResponse.json({
-//       message: "File uploaded successfully",
-//       fileName,
-//       imageUrl
-//     });
-//   } catch (error) {
-//     console.error("Error uploading file:", error);
-//     return NextResponse.json(
-//       { error: "Error uploading file" },
-//       { status: 500 }
-//     );
-//   }
-// }
+/**
+ * Handles uploading an image for the "About Us" section.
+ */
 export async function POST(req) {
   try {
-    // Step 1: Connect to MongoDB first (validation/business logic)
-    await connectMongoDB();
-
-    // Get current settings for validation or backup
-    const currentSettings = await Settings.findOne({});
-    console.log(
-      "Current about settings retrieved:",
-      currentSettings?.aboutUsImage
-    );
-
-    // Step 2: Get the uploaded file from request
+    // Step 1: Get the uploaded file from request
     const formData = await req.formData();
     const file = formData.get("file");
 
@@ -69,49 +20,48 @@ export async function POST(req) {
       return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
     }
 
-    // Step 3: Call the file upload route internally
-    const uploadUrl = `${process.env.NEXT_PUBLIC_UPLOAD_URL}/api/settings/about-image`;
+    // Step 2: Store the file locally
+    const uploadDir = path.join(process.cwd(), "public", "uploads", "about");
+    await mkdir(uploadDir, { recursive: true });
 
-    const uploadFormData = new FormData();
-    uploadFormData.append("file", file);
+    const fileName = `${Date.now()}-${file.name}`;
+    const filePath = path.join(uploadDir, fileName);
 
-    const uploadResponse = await fetch(uploadUrl, {
-      method: "POST",
-      body: uploadFormData,
-    });
+    const bytes = await file.arrayBuffer();
+    const buffer = Buffer.from(bytes);
+    await writeFile(filePath, buffer);
 
-    if (!uploadResponse.ok) {
-      const uploadError = await uploadResponse.json();
-      return NextResponse.json(
-        { error: `File upload failed: ${uploadError.error}` },
-        { status: uploadResponse.status }
-      );
-    }
+    const imageUrl = `/uploads/about/${fileName}`;
 
-    const uploadResult = await uploadResponse.json();
+    // Step 3: Update settings in MySQL
+    const currentSettingsResult = await db.execute(
+      'SELECT * FROM settings WHERE id = 1 LIMIT 1'
+    );
+    const currentSettings = currentSettingsResult[0][0];
 
-    // Step 4: Update MongoDB with the new filename
-    await Settings.findOneAndUpdate(
-      {},
-      { $set: { aboutUsImage: uploadResult.fileName } },
-      { upsert: true }
+    await db.execute(
+      'UPDATE settings SET aboutUsImage = ?, updated_at = NOW() WHERE id = 1',
+      [fileName]
     );
 
     return NextResponse.json({
-      message: "About image updated successfully",
-      fileName: uploadResult.fileName,
-      imageUrl: uploadResult.imageUrl,
+      message: "File uploaded successfully",
+      fileName,
+      imageUrl,
       previousAboutImage: currentSettings?.aboutUsImage || null,
     });
   } catch (error) {
-    console.error("Error in about image update:", error);
+    console.error("Error uploading file:", error);
     return NextResponse.json(
-      { error: "Error updating about image" },
+      { error: "Error uploading file" },
       { status: 500 }
     );
   }
 }
 
+/**
+ * Handles deleting the image reference from settings.
+ */
 export async function DELETE(req) {
   try {
     const { searchParams } = new URL(req.url);
@@ -125,16 +75,11 @@ export async function DELETE(req) {
     }
 
     // Update database to remove image reference
-    await connectMongoDB();
-    await Settings.findOneAndUpdate(
-      {},
-      { $set: { aboutUsImage: null } },
-      { upsert: true }
+    await db.execute(
+      'UPDATE settings SET aboutUsImage = NULL, updated_at = NOW() WHERE id = 1'
     );
 
-    return NextResponse.json({
-      message: "Image reference removed successfully",
-    });
+    return NextResponse.json({ message: "Image reference removed successfully" });
   } catch (error) {
     console.error("Error deleting image:", error);
     return NextResponse.json(

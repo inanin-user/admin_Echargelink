@@ -21,6 +21,6 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "src/constant/index.js", "src/lib/schedulerService.js", "src/app/api/entrust/refund/route.js"],
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "src/constant/index.js", "src/lib/schedulerService.js", "src/app/api/entrust/refund/route.js", "src/lib/mongoCompat.js"],
   "exclude": ["node_modules"]
 }
